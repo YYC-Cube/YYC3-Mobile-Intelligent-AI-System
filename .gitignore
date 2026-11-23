@@ -8,3 +8,6 @@ coverage/
 
 # NVIDIA/skills 上游参考克隆（三源四区 upstream 规则：只读参考不版本化）
 docs/skills/
+
+# 会话工具运行时状态（不入库）
+.mimosa/
