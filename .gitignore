@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+
+# NVIDIA/skills 上游参考克隆（三源四区 upstream 规则：只读参考不版本化）
+docs/skills/

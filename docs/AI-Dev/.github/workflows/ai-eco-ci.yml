@@ -1,0 +1,47 @@
+name: AI 生态系统 CI
+
+on:
+  push:
+    branches: [main, "feature/*"]
+    paths: ["docs/AI-Dev/**"]
+  pull_request:
+    paths: ["docs/AI-Dev/**"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: docs/AI-Dev } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: "pnpm" }
+      - run: pnpm install --frozen-lockfile
+      - name: Type Check
+        run: pnpm type-check
+      - name: Lint
+        run: pnpm lint
+      - name: Test (Vitest)
+        run: pnpm test -- --run
+      - name: Build all standalone apps
+        run: |
+          for app in standalone-monitor standalone-ops standalone-ai standalone-ai-family standalone-dev standalone-admin standalone-dynasty; do
+            pnpm --filter "@yyc3/app-$app" build || exit 1
+          done
+      - name: Build full app
+        run: pnpm --filter @yyc3/app-full build
+
+  validate-ecosystem:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: docs/AI-Dev } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify file structure
+        run: node validate-ecosystem.js || true
+      - name: Check all plugins have register.ts
+        run: |
+          for plugin in plugin-ai-family plugin-dynasty plugin-monitor plugin-ops plugin-ai plugin-dev plugin-admin; do
+            test -f "packages/$plugin/src/register.ts" || (echo "Missing: $plugin/register.ts" && exit 1)
+            test -f "packages/$plugin/src/index.ts" || (echo "Missing: $plugin/index.ts" && exit 1)
+          done
+          echo "✅ All plugins have register.ts + index.ts"

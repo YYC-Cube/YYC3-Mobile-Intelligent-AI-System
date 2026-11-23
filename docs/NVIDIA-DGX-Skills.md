@@ -1,0 +1,405 @@
+# NVIDIA-DGX-Skills
+
+npx skills add NVIDIA/skills --skill 
+
+│    - accelerated-computing-cudf
+│
+│    - aiq-deploy
+│
+│    - aiq-research
+│
+│    - cudaq-guide
+│
+│    - cufolio
+│
+│    - cuopt-developer
+│
+│    - cuopt-install
+│
+│    - cuopt-numerical-optimization-api-c
+│
+│    - cuopt-numerical-optimization-api-cli
+│
+│    - cuopt-numerical-optimization-api-python
+│
+│    - cuopt-numerical-optimization-formulation
+│
+│    - cuopt-routing-api-python
+│
+│    - cuopt-routing-formulation
+│
+│    - cuopt-server-api-python
+│
+│    - cuopt-server-common
+│
+│    - cuopt-skill-evolution
+│
+│    - cuopt-user-rules
+│
+│    - cupynumeric-hdf5
+│
+│    - cupynumeric-install
+│
+│    - cupynumeric-migration-readiness
+│
+│    - cupynumeric-parallel-data-load
+│
+│    - dali-dynamic-mode
+│
+│    - data-designer
+│
+│    - deepstream-dev
+│
+│    - deepstream-import-vision-model
+│
+│    - dicom-metadata-extract
+│
+│    - dicom-series-preflight
+│
+│    - dicom-series-to-volume
+│
+│    - digital-health-clinical-asr-build
+│
+│    - digital-health-clinical-asr-eval
+│
+│    - digital-health-clinical-asr-finetune
+│
+│    - digital-health-clinical-asr-setup
+│
+│    - dynamo-interconnect-check
+│
+│    - dynamo-recipe-runner
+│
+│    - dynamo-router-starter
+│
+│    - dynamo-troubleshoot
+│
+│    - earth2studio-data-fetch
+│
+│    - earth2studio-deterministic-forecast
+│
+│    - earth2studio-discover
+│
+│    - earth2studio-install
+│
+│    - holoscan-install-conda
+│
+│    - holoscan-install-container
+│
+│    - holoscan-install-debian
+│
+│    - holoscan-install-source
+│
+│    - holoscan-install-wheel
+│
+│    - holoscan-setup
+│
+│    - hsb-app
+│
+│    - hsb-flash
+│
+│    - hsb-setup
+│
+│    - hsb-test
+│
+│    - launch-nemo-rl
+│
+│    - mcore-create-issue
+│
+│    - mcore-linting-and-formatting
+│
+│    - mcore-run-on-slurm
+│
+│    - mcore-split-pr
+│
+│    - mcore-testing
+│
+│    - nemo-automodel-distributed-training
+│
+│    - nemo-automodel-launcher-config
+│
+│    - nemo-automodel-model-onboarding
+│
+│    - nemo-automodel-recipe-development
+│
+│    - nemo-data-designer-plugin
+│
+│    - nemo-evaluator-plugin
+│
+│    - nemo-mbridge-mlm-bridge-training
+│
+│    - nemo-mbridge-multi-node-slurm
+│
+│    - nemo-mbridge-perf-activation-recompute
+│
+│    - nemo-mbridge-perf-cpu-offloading
+│
+│    - nemo-mbridge-perf-cuda-graphs
+│
+│    - nemo-mbridge-perf-expert-parallel-overlap
+│
+│    - nemo-mbridge-perf-hierarchical-context-parallel
+│
+│    - nemo-mbridge-perf-megatron-fsdp
+│
+│    - nemo-mbridge-perf-memory-tuning
+│
+│    - nemo-mbridge-perf-moe-comm-overlap
+│
+│    - nemo-mbridge-perf-moe-dispatcher-selection
+│
+│    - nemo-mbridge-perf-moe-hardware-configs
+│
+│    - nemo-mbridge-perf-moe-long-context
+│
+│    - nemo-mbridge-perf-moe-optimization-workflow
+│
+│    - nemo-mbridge-perf-moe-vlm-training
+│
+│    - nemo-mbridge-perf-parallelism-strategies
+│
+│    - nemo-mbridge-perf-sequence-packing
+│
+│    - nemo-mbridge-perf-tp-dp-comm-overlap
+│
+│    - nemo-mbridge-recipe-recommender
+│
+│    - nemo-mbridge-resiliency
+│
+│    - nemo-retriever
+│
+│    - nemo-rl-auto-research
+│
+│    - nemo-rl-brev-etiquette
+│
+│    - nemo-rl-docs
+│
+│    - nemo-rl-session-memory
+│
+│    - nemoclaw-user-agent-skills
+│
+│    - nemoclaw-user-configure-inference
+│
+│    - nemoclaw-user-configure-security
+│
+│    - nemoclaw-user-deploy-remote
+│
+│    - nemoclaw-user-get-started
+│
+│    - nemoclaw-user-manage-policy
+│
+│    - nemoclaw-user-manage-sandboxes
+│
+│    - nemoclaw-user-monitor-sandbox
+│
+│    - nemoclaw-user-overview
+│
+│    - nemoclaw-user-reference
+│
+│    - nemotron-customize
+│
+│    - nemotron-policy-generator
+│
+│    - nemotron-retrieval-recipes
+│
+│    - nemotron-speech
+│
+│    - nv-generate-ct-rflow
+│
+│    - nv-generate-mr
+│
+│    - nv-generate-mr-brain
+│
+│    - nv-generate-mr-brain-finetune
+│
+│    - nv-generate-vae-finetune
+│
+│    - nv-reason-cxr
+│
+│    - nv-segment-ct
+│
+│    - nv-segment-ct-finetune
+│
+│    - nv-segment-ctmr
+│
+│    - omniverse-cad-to-simready
+│
+│    - omniverse-realtime-viewer
+│
+│    - omniverse-usd-performance-tuning
+│
+│    - physical-ai-defect-image-generation
+│
+│    - physical-ai-infrastructure-setup-and-resilient-scaling
+│
+│    - physical-ai-neural-reconstruction
+│
+│    - physical-ai-video-data-augmentation
+│
+│    - physicsnemo-discover
+│
+│    - rag-blueprint
+│
+│    - rag-eval
+│
+│    - rag-perf
+│
+│    - skill-card-generator
+│
+│    - tao-analyze-changenet-rca
+│
+│    - tao-analyze-gaps-visual-changenet
+│
+│    - tao-analyze-gaps-vlm-bcq
+│
+│    - tao-convert-dataset-format
+│
+│    - tao-finetune-clip
+│
+│    - tao-finetune-cosmos-embed
+│
+│    - tao-finetune-cosmos-reason
+│
+│    - tao-finetune-huggingface-model
+│
+│    - tao-generate-image-grounding
+│
+│    - tao-generate-referring-expressions
+│
+│    - tao-generate-video-reasoning-annotations
+│
+│    - tao-launch-workflow
+│
+│    - tao-list-capabilities
+│
+│    - tao-mine-aoi-images
+│
+│    - tao-port-huggingface-model
+│
+│    - tao-route-visual-changenet-samples
+│
+│    - tao-run-automl
+│
+│    - tao-run-automl-deft-pipeline
+│
+│    - tao-run-deft-aoi
+│
+│    - tao-run-inference-service
+│
+│    - tao-run-on-brev
+│
+│    - tao-run-on-kubernetes
+│
+│    - tao-run-on-lepton
+│
+│    - tao-run-on-local-docker
+│
+│    - tao-run-on-slurm
+│
+│    - tao-run-platform
+│
+│    - tao-setup-nvidia-gpu-host
+│
+│    - tao-train-action-recognition
+│
+│    - tao-train-bevfusion
+│
+│    - tao-train-centerpose
+│
+│    - tao-train-deformable-detr
+│
+│    - tao-train-depth-anything-v2
+│
+│    - tao-train-dino
+│
+│    - tao-train-fast-foundation-stereo
+│
+│    - tao-train-foundation-stereo
+│
+│    - tao-train-grounding-dino
+│
+│    - tao-train-image-classification
+│
+│    - tao-train-mask-auto-encoder
+│
+│    - tao-train-mask-auto-label
+│
+│    - tao-train-mask-grounding-dino
+│
+│    - tao-train-mask2former
+│
+│    - tao-train-metric-learning-recognition
+│
+│    - tao-train-nvdinov2
+│
+│    - tao-train-nvpanoptix3d
+│
+│    - tao-train-ocdnet
+│
+│    - tao-train-ocrnet
+│
+│    - tao-train-oneformer
+│
+│    - tao-train-optical-inspection
+│
+│    - tao-train-pointpillars
+│
+│    - tao-train-pose-classification
+│
+│    - tao-train-reid
+│
+│    - tao-train-rtdetr
+│
+│    - tao-train-segformer
+│
+│    - tao-train-single-step
+│
+│    - tao-train-sparse4d
+│
+│    - tao-train-visual-changenet
+│
+│    - tao-validate-dataset-format
+│
+│    - tilegym-adding-cutile-kernel
+│
+│    - tilegym-converting-cutile-to-julia
+│
+│    - tilegym-converting-cutile-to-triton
+│
+│    - tilegym-cutile-autotuning
+│
+│    - tilegym-cutile-python
+│
+│    - tilegym-improve-cutile-kernel-perf
+│
+│    - tilegym-monkey-patch-kernels-to-transformers
+│
+│    - vss-ask-video
+│
+│    - vss-deploy-dense-captioning
+│
+│    - vss-deploy-detection-tracking-2d
+│
+│    - vss-deploy-detection-tracking-3d
+│
+│    - vss-deploy-profile
+│
+│    - vss-deploy-video-embedding
+│
+│    - vss-generate-video-calibration
+│
+│    - vss-generate-video-report
+│
+│    - vss-manage-alerts
+│
+│    - vss-manage-video-io-storage
+│
+│    - vss-query-analytics
+│
+│    - vss-search-archive
+│
+│    - vss-setup-behavior-analytics
+│
+│    - vss-setup-video-analytics-api
+│
+│    - vss-summarize-video

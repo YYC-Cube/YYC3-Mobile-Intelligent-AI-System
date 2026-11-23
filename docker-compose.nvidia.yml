@@ -1,0 +1,48 @@
+# YYC³ NVIDIA AI Enterprise 扩展
+# 使用方式: docker compose -f docker-compose.yml -f docker-compose.nvidia.yml up -d
+
+services:
+  nvidia-nim:
+    image: nvcr.io/nvidia/nim/llama3-70b:latest
+    container_name: yyc3-nim
+    runtime: nvidia
+    ports:
+      - "${NIM_PORT:-8000}:8000"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - MODEL_NAME=${NIM_MODEL:-meta/llama3-70b}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  nvidia-riva:
+    image: nvcr.io/nvidia/riva-speech:latest
+    container_name: yyc3-riva
+    runtime: nvidia
+    ports:
+      - "${RIVA_PORT:-50051}:50051"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    healthcheck:
+      test: ["CMD", "grpc_health_probe", "-addr=localhost:50051"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  nvidia-nemo:
+    image: nvcr.io/nvidia/nemo-guardrails:latest
+    container_name: yyc3-nemo
+    ports:
+      - "${NEMO_PORT:-8001}:8001"
+    restart: unless-stopped

@@ -1,0 +1,140 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "title": "YYC³ Family Core",
+  "uid": "yyc3-family-core",
+  "version": 1,
+  "timezone": "browser",
+  "editable": true,
+  "panels": [
+    {
+      "title": "消息吞吐量",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(yyc3_message_bus_published[1m])",
+          "legendFormat": "发布",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(yyc3_message_bus_processed[1m])",
+          "legendFormat": "处理",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(yyc3_message_bus_failed[1m])",
+          "legendFormat": "失败",
+          "refId": "C"
+        }
+      ],
+      "description": "消息总线每秒发布/处理/失败速率"
+    },
+    {
+      "title": "模型调用延迟 (P50/P95/P99)",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "yyc3_model_latency_p50",
+          "legendFormat": "P50",
+          "refId": "A"
+        },
+        {
+          "expr": "yyc3_model_latency_p95",
+          "legendFormat": "P95",
+          "refId": "B"
+        },
+        {
+          "expr": "yyc3_model_latency_p99",
+          "legendFormat": "P99",
+          "refId": "C"
+        }
+      ],
+      "description": "AI 模型调用延迟百分位"
+    },
+    {
+      "title": "Agent 活跃数",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "yyc3_agent_active_count",
+          "refId": "A"
+        }
+      ],
+      "description": "当前活跃 Agent 数量"
+    },
+    {
+      "title": "错误率",
+      "type": "graph",
+      "gridPos": { "h": 6, "w": 12, "x": 6, "y": 8 },
+      "targets": [
+        {
+          "expr": "rate(yyc3_errors_total[5m])",
+          "legendFormat": "错误率",
+          "refId": "A"
+        }
+      ],
+      "description": "系统错误率（5分钟窗口）"
+    },
+    {
+      "title": "缓存命中率",
+      "type": "gauge",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 8 },
+      "targets": [
+        {
+          "expr": "yyc3_cache_hit_rate",
+          "refId": "A"
+        }
+      ],
+      "description": "LRU 缓存命中率"
+    },
+    {
+      "title": "资源使用",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes",
+          "legendFormat": "内存",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(process_cpu_seconds_total[1m])",
+          "legendFormat": "CPU",
+          "refId": "B"
+        }
+      ],
+      "description": "进程内存和 CPU 使用"
+    },
+    {
+      "title": "模型调用成本（按提供商）",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 22 },
+      "targets": [
+        {
+          "expr": "yyc3_model_cost_total",
+          "legendFormat": "{{provider}}",
+          "refId": "A"
+        }
+      ],
+      "description": "MultiModelManager 累计成本（costByProvider）"
+    },
+    {
+      "title": "审计日志条目数",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 22 },
+      "targets": [
+        {
+          "expr": "yyc3_audit_log_entries_total",
+          "legendFormat": "{{level}} / {{category}}",
+          "refId": "A"
+        }
+      ],
+      "description": "AuditLogger 写入条目数（按 level/category）"
+    }
+  ],
+  "tags": ["yyc3", "family-core"],
+  "schemaVersion": 38
+}

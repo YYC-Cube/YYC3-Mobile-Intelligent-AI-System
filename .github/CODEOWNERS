@@ -1,0 +1,16 @@
+# CODEOWNERS — YYC³ MovPlug-AI
+# These owners will be automatically requested for review on PRs
+
+# Default owners for everything
+* @YanYuCloudCube/core
+
+# Per-package ownership
+/packages/family-core/     @YanYuCloudCube/core
+/packages/family-agents/   @YanYuCloudCube/core
+/packages/family-skills/   @YanYuCloudCube/core
+/packages/dynasty-core/    @YanYuCloudCube/core
+/packages/dynasty-bridge/  @YanYuCloudCube/core
+/packages/family-ui/       @YanYuCloudCube/core
+
+# CI/CD and infrastructure
+/.github/                  @YanYuCloudCube/core

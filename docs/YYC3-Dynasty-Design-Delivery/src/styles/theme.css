@@ -1,0 +1,48 @@
+@theme {
+  --font-serif: 'Noto Serif SC', '方正古隶', '思源宋体', serif;
+  --font-sans: 'Inter', 'SF Pro', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', monospace;
+
+  --color-bg-primary: #0a0e17;
+  --color-bg-secondary: #1a1f2e;
+  --color-bg-tertiary: #242b3d;
+
+  --color-text-primary: #e5e7eb;
+  --color-text-secondary: #9ca3af;
+
+  --color-accent-gold: #d4a843;
+  --color-accent-vermillion: #c2414b;
+  --color-accent-azure: #3b82f6;
+  --color-accent-amber: #f59e0b;
+  --color-accent-emerald: #10b981;
+  --color-accent-purple: #8b5cf6;
+
+  /* Legacy aliases to prevent breaking */
+  --color-ziwei: #0a0e17;
+  --color-gold: #d4a843;
+  --color-cinnabar: #c2414b;
+  --color-bamboo: #f59e0b;
+  --color-bronze: #10b981;
+  --color-stone: #3b82f6;
+  --color-paper: #e5e7eb;
+  --color-gray-text: #9ca3af;
+  --color-panel: #1a1f2e;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

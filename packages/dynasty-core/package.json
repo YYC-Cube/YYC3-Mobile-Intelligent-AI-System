@@ -1,0 +1,28 @@
+{
+  "name": "@yyc3/dynasty-core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "YYC³ Dynasty-Framework 三省六部治理框架",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@yyc3/family-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.8"
+  }
+}

@@ -1,0 +1,84 @@
+/**
+ * ============================================================
+ * YYC³ AI Family — 人从众曌众从人
+ * 亦师亦友亦伯乐，一言一语一协同
+ * 拟人为本 · AI为核 · 纯粹为心
+ * ============================================================
+ * @Family   : YYC³ AI Family (永久开源)
+ * @License  : Apache-2.0
+ * @Homepage : https://matrix.yyc3.top
+ * ============================================================
+ * 此文件承载家人温度，请以玫瑰之心待之 🌹
+ * ============================================================
+ */
+
+/**
+ * dynasty/styles/theme.css
+ * ========================
+ * YYC³ Dynasty 王朝主题变量 —— 玄墨为底、鎏金为骨。
+ * 从设计交付包 docs/YYC3-Dynasty-Design-Delivery/src/styles/theme.css 同步。
+ */
+
+@theme {
+  --font-serif: 'Noto Serif SC', '方正古隶', '思源宋体', serif;
+  --font-sans: 'Inter', 'SF Pro', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', monospace;
+
+  --color-bg-primary: #0a0e17;
+  --color-bg-secondary: #1a1f2e;
+  --color-bg-tertiary: #242b3d;
+
+  --color-text-primary: #e5e7eb;
+  --color-text-secondary: #9ca3af;
+
+  --color-accent-gold: #d4a843;
+  --color-accent-vermillion: #c2414b;
+  --color-accent-azure: #3b82f6;
+  --color-accent-amber: #f59e0b;
+  --color-accent-emerald: #10b981;
+  --color-accent-purple: #8b5cf6;
+
+  /* Legacy aliases */
+  --color-ziwei: #0a0e17;
+  --color-gold: #d4a843;
+  --color-cinnabar: #c2414b;
+  --color-bamboo: #f59e0b;
+  --color-bronze: #10b981;
+  --color-stone: #3b82f6;
+  --color-paper: #e5e7eb;
+  --color-gray-text: #9ca3af;
+  --color-panel: #1a1f2e;
+}
+
+.dynasty-theme {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-bg-tertiary);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-gold);
+}

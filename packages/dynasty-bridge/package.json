@@ -1,0 +1,30 @@
+{
+  "name": "@yyc3/dynasty-bridge",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "YYC³ 双架构可选桥接 — AI Family ↔ Dynasty-Framework",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@yyc3/dynasty-core": "workspace:*",
+    "@yyc3/family-agents": "workspace:*",
+    "@yyc3/family-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.8"
+  }
+}
