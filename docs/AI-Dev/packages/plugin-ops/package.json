@@ -3,5 +3,5 @@
   "version": "1.0.0",
   "description": "运维管理 — 操作中心/文件/数据库",
   "main": "src/index.ts",
-  "peerDependencies": { "react": "^18||^19", "lucide-react": "^0.500", "@yyc3/shell": "workspace:*" }
+  "peerDependencies": { "react": "^18||^19", "lucide-react": "^0.500", "@yyc3/shell": "^1.1.0" }
 }
