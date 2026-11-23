@@ -1,0 +1,37 @@
+{
+  "name": "yyc3-movplug-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "YYC³ MovPlug-AI — 移动插拔式 Agent-Skills 生态系统",
+  "author": "YanYuCloudCube Team <admin@0379.email>",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@11.5.3",
+  "scripts": {
+    "build": "pnpm -r --filter='./packages/*' run build",
+    "clean": "pnpm -r --filter='./packages/*' run clean",
+    "typecheck": "pnpm -r --filter='./packages/*' run typecheck",
+    "test": "pnpm -r --filter='./packages/*' run test",
+    "lint": "eslint 'packages/*/src/**/*.{ts,tsx}'",
+    "lint:fix": "eslint 'packages/*/src/**/*.{ts,tsx}' --fix",
+    "format": "prettier --write 'packages/*/src/**/*.{ts,tsx}'",
+    "format:check": "prettier --check 'packages/*/src/**/*.{ts,tsx}'",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^0.7.0",
+    "@changesets/cli": "^2.31.0",
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^4.1.8",
+    "eslint": "^10.4.1",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "prettier": "^3.8.4",
+    "typescript-eslint": "^8.61.0",
+    "vitest": "^4.1.8"
+  }
+}
