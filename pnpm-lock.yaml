@@ -206,7 +206,7 @@ importers:
         specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
       react-router-dom:
-        specifier: ^7.18.5
+        specifier: ^7.18.6
         version: 7.18.7(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       recharts:
         specifier: ^3.9.1
@@ -246,7 +246,7 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
       vite:
-        specifier: ^6.4.4
+        specifier: ^6.4.6
         version: 6.4.6(@types/node@25.9.2)(jiti@2.7.0)(lightningcss@1.32.0)
       vitest:
         specifier: ^4.1.12

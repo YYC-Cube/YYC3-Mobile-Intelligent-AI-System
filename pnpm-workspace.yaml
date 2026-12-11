@@ -5,6 +5,9 @@ allowBuilds:
   esbuild: set this to true or false
 overrides:
   # 漏洞消偿 2026-12-12（fix/audit-sweep-20261212）——全部带上界防跨 major
+  # 合并 PR#2（main 线曾加 source-map-js/js-yaml 两条 unscoped 条目，此处收编）：
+  #   source-map-js ^1.2.2 → 本表 'source-map-js@>=1 <2': '>=1.2.2 <2.0.0' 覆盖同意图
+  #   js-yaml ^3.15.2（unscoped 会把 4.x 实例降级）→ 本表 3.x/4.x 双线 scoped 覆盖同意图且无降级风险
   'cross-spawn@>=7 <8': '>=7.1.1 <8.0.0'      # GHSA-ghv9-86vm-4v8m critical + GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f high
   'brace-expansion@>=4 <6': '>=5.0.12 <6.0.0' # 5×high DoS + 1 moderate（GHSA-3jxr-9vmj-r5cp 等）
   'js-yaml@>=3 <4': '>=3.15.2 <4.0.0'         # 3.x 线 backport：GHSA-52cp-r559-cp3m / GHSA-5p4m-2wfm-xmqj / GHSA-2883-xcg3-v3hh
