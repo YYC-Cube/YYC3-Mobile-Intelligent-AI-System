@@ -288,11 +288,17 @@ export class MessageBus extends EventEmitter {
       if (entry.nextRetryAt && entry.nextRetryAt > new Date()) {
         const delay = entry.nextRetryAt.getTime() - Date.now();
         if (delay > 0) {
-          await new Promise((resolve) => setTimeout(resolve, Math.min(delay, 1000)));
+          // +25ms 余量：Node 定时器可能提前唤醒（CI 高负载实证，2026-12-23），
+          // 唤醒后 nextRetryAt 仍未到期会 break 出循环且无人重启 → 消息滞留死锁
+          await new Promise((resolve) =>
+            setTimeout(resolve, Math.min(delay, 1000) + 25),
+          );
         }
         // 延迟后重新检查
         if (entry.nextRetryAt > new Date()) {
-          break;
+          // 到期仍差几毫秒：稍候片刻本轮继续等，而不是 break 后死锁
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          continue;
         }
       }
 
