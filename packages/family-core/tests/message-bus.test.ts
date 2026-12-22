@@ -135,7 +135,7 @@ describe('MessageBus', () => {
       expect(handler).toHaveBeenCalledTimes(attempts);
     });
 
-    it('should emit failed event after max retries', async () => {
+    it('should emit failed event after max retries', { timeout: 15_000 }, async () => {
       const failHandler = vi.fn();
       // 使用 backoffFactor=1 使重试快速完成
       const retryBus = new MessageBus({
@@ -151,10 +151,11 @@ describe('MessageBus', () => {
       retryBus.subscribe(SYS_TYPE, handler);
 
       await retryBus.publish(makeMsg({ id: 'fail-1' }), 1);
-      // 轮询等待 failed 事件（总窗口 8s，每 50ms 检查一次）：
+      // 轮询等待 failed 事件（总窗口 12s，每 50ms 检查一次）：
       // 固定 sleep 3000ms 在 CI 负载下偶发超窗（flaky，2026-12-23 CI 实证），
-      // backoffFactor=1 时重试链 = 处理+1s+处理+1s+处理，慢机需更宽裕窗口
-      const deadline = Date.now() + 8000;
+      // backoffFactor=1 时重试链 = 处理+1s+处理+1s+处理，慢机需更宽裕窗口；
+      // 用例级 timeout=15s 覆盖轮询窗口（vitest 默认 5s 会提前截断，CI 实证 5003ms 失败）
+      const deadline = Date.now() + 12_000;
       while (!failHandler.mock.calls.length && Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 50));
       }
