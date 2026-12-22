@@ -10,3 +10,7 @@ supportedArchitectures:
     - glibc
 # Refuse packages published < 7 days ago, matching the root pnpm-workspace.yaml.
 minimumReleaseAge: 10080
+overrides:
+  # 漏洞消偿 2026-12-23（fix/ci-pnpm-conflict-and-audit-20261223）
+  # tar >=8.0.0 → GHSA critical/high（经 @tailwindcss/oxide 引入，无法直接升级，用 override 收敛）
+  'tar@>=7 <8': '>=8.0.0 <9.0.0'
