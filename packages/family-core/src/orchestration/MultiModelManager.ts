@@ -229,9 +229,18 @@ export class MultiModelManager extends EventEmitter {
   private semanticCache: Map<string, GenerateResult> = new Map();
   private rateLimits: Map<string, RateLimitConfig> = new Map();
   private quotas: Map<string, QuotaConfig> = new Map();
-  private quotaUsage: Map<string, { tokens: number; requests: number; lastReset: number }> = new Map();
+  private quotaUsage: Map<string, { tokens: number; requests: number; lastReset: number }> =
+    new Map();
   private auditLogs: Array<{ timestamp: number; prompt?: string; modelUsed?: string }> = [];
-  private requestLogs: Array<{ timestamp: number; prompt?: string; modelUsed?: string; provider?: string; latency: number; tokens?: number; success?: boolean }> = [];
+  private requestLogs: Array<{
+    timestamp: number;
+    prompt?: string;
+    modelUsed?: string;
+    provider?: string;
+    latency: number;
+    tokens?: number;
+    success?: boolean;
+  }> = [];
   private abTests: Map<string, ABTestConfig> = new Map();
   private abTestResults: Map<string, Array<{ variant: string; result: any }>> = new Map();
   private fineTuneJobs: Map<string, FineTuneJob> = new Map();
@@ -258,7 +267,9 @@ export class MultiModelManager extends EventEmitter {
         this.models.set(`${providerName}:${modelId}`, {
           id: modelId,
           provider: providerName,
-          capabilities: Object.entries(this.getCapabilities(modelId)).filter(([,v]) => v).map(([k]) => k),
+          capabilities: Object.entries(this.getCapabilities(modelId))
+            .filter(([, v]) => v)
+            .map(([k]) => k),
         });
         this.modelLoadCount.set(`${providerName}:${modelId}`, 0);
         this.costTracking.set(`${providerName}:${modelId}`, 0);
@@ -271,8 +282,8 @@ export class MultiModelManager extends EventEmitter {
     const visionModels = ['gpt-4-vision', 'gpt-4', 'claude-3', 'gemini-pro-vision'];
     const codingModels = ['gpt-4', 'claude-3-opus', 'claude-3-sonnet'];
     return {
-      vision: visionModels.some(m => modelId.includes(m)),
-      coding: codingModels.some(m => modelId.includes(m)),
+      vision: visionModels.some((m) => modelId.includes(m)),
+      coding: codingModels.some((m) => modelId.includes(m)),
       streaming: true,
     };
   }
@@ -390,7 +401,7 @@ export class MultiModelManager extends EventEmitter {
   private getModelQuality(modelId: string, _task?: string): number {
     if (modelId.includes('gpt-4')) return 0.95;
     if (modelId.includes('claude-3-opus')) return 0.93;
-    if (modelId.includes('gemini-pro')) return 0.90;
+    if (modelId.includes('gemini-pro')) return 0.9;
     return 0.85;
   }
 
@@ -441,8 +452,8 @@ export class MultiModelManager extends EventEmitter {
     while (true) {
       const now = Date.now();
       const oneMinuteAgo = now - 60000;
-      const recent = this.requestLogs.filter(log =>
-        log.timestamp > oneMinuteAgo && log.modelUsed && log.modelUsed.includes(provider)
+      const recent = this.requestLogs.filter(
+        (log) => log.timestamp > oneMinuteAgo && log.modelUsed && log.modelUsed.includes(provider),
       );
 
       if (recent.length < rpm) {
@@ -452,14 +463,14 @@ export class MultiModelManager extends EventEmitter {
           modelUsed: provider,
           tokens: 0,
           latency: 0,
-          success: true
+          success: true,
         });
         break;
       }
 
       const oldest = recent[0]!;
       const waitTime = oldest.timestamp + 60000 - now + 100;
-      await new Promise(resolve => setTimeout(resolve, waitTime));
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
     }
   }
 
@@ -477,7 +488,7 @@ export class MultiModelManager extends EventEmitter {
           throw lastError;
         }
         if (attempt < maxRetries) {
-          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          await new Promise((resolve) => setTimeout(resolve, retryDelay));
         }
       }
     }
@@ -491,19 +502,35 @@ export class MultiModelManager extends EventEmitter {
 
   private async executeGenerationAttempt(request: GenerateRequest): Promise<GenerateResult> {
     const { selected, modelToUse } = await this.prepareModelForGeneration(request);
-    const { promptToUse, originalTokens, compressedTokens } = this.preparePromptForGeneration(request);
-    const { result, latency } = await this.callModelWithTimeout(selected, modelToUse, request, promptToUse);
+    const { promptToUse, originalTokens, compressedTokens } =
+      this.preparePromptForGeneration(request);
+    const { result, latency } = await this.callModelWithTimeout(
+      selected,
+      modelToUse,
+      request,
+      promptToUse,
+    );
 
     this.logGeneration(selected, modelToUse, request, latency);
     this.updateMetrics(selected, modelToUse, originalTokens, latency);
 
-    const response = this.buildGenerateResponse(result, modelToUse, selected, latency, request, originalTokens, compressedTokens);
+    const response = this.buildGenerateResponse(
+      result,
+      modelToUse,
+      selected,
+      latency,
+      request,
+      originalTokens,
+      compressedTokens,
+    );
     this.saveResponseToCaches(request, response, modelToUse);
 
     return response;
   }
 
-  private async prepareModelForGeneration(request: GenerateRequest): Promise<{ selected: any; modelToUse: string }> {
+  private async prepareModelForGeneration(
+    request: GenerateRequest,
+  ): Promise<{ selected: any; modelToUse: string }> {
     const selected = await this.selectModel({
       strategy: 'performance',
       preferredModel: request.modelPreference || (request.images ? 'vision' : ''),
@@ -535,13 +562,16 @@ export class MultiModelManager extends EventEmitter {
   private handleModelDowngrade(selected: any, modelToUse: string, preferredModel: string): string {
     const isAvailable = this.checkModelAvailabilitySync(selected.provider, modelToUse);
     if (!isAvailable && !modelToUse.includes(preferredModel)) {
-      const alternativeModels = Array.from(this.models.values())
-        .filter(m => {
-          const id = String(m.id ?? '');
-          return !id.includes(preferredModel) && id !== preferredModel;
-        });
+      const alternativeModels = Array.from(this.models.values()).filter((m) => {
+        const id = String(m.id ?? '');
+        return !id.includes(preferredModel) && id !== preferredModel;
+      });
       if (alternativeModels.length > 0) {
-        alternativeModels.sort((a, b) => this.estimateCost(String(a.provider ?? ''), String(a.id ?? ''), {}) - this.estimateCost(String(b.provider ?? ''), String(b.id ?? ''), {}));
+        alternativeModels.sort(
+          (a, b) =>
+            this.estimateCost(String(a.provider ?? ''), String(a.id ?? ''), {}) -
+            this.estimateCost(String(b.provider ?? ''), String(b.id ?? ''), {}),
+        );
         const altModel = alternativeModels[0];
         if (altModel) {
           selected.provider = String(altModel.provider ?? '') as ModelProviderType;
@@ -558,7 +588,7 @@ export class MultiModelManager extends EventEmitter {
   }
 
   private selectVisionModel(modelToUse: string, selected: SelectedModel): string {
-    const visionModels = Array.from(this.models.values()).filter(m => {
+    const visionModels = Array.from(this.models.values()).filter((m) => {
       const caps = this.getCapabilities(String(m.id ?? '')) as unknown as Record<string, boolean>;
       return caps.vision;
     });
@@ -580,7 +610,11 @@ export class MultiModelManager extends EventEmitter {
     return variant === 'A' ? testConfig.variantA : testConfig.variantB;
   }
 
-  private preparePromptForGeneration(request: GenerateRequest): { promptToUse: string; originalTokens: number; compressedTokens: number } {
+  private preparePromptForGeneration(request: GenerateRequest): {
+    promptToUse: string;
+    originalTokens: number;
+    compressedTokens: number;
+  } {
     const promptToUse = request.prompt || '';
     const originalTokens = this.estimateTokens(promptToUse);
     let compressedTokens = originalTokens;
@@ -597,7 +631,7 @@ export class MultiModelManager extends EventEmitter {
     selected: any,
     modelToUse: string,
     request: GenerateRequest,
-    promptToUse: string
+    promptToUse: string,
   ): Promise<{ result: GenerationResult; latency: number }> {
     const start = Date.now();
     let callPromise: Promise<GenerationResult> = this.callModel(selected.provider, modelToUse, {
@@ -608,7 +642,9 @@ export class MultiModelManager extends EventEmitter {
     if (request.timeout) {
       callPromise = Promise.race<GenerationResult>([
         callPromise,
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), request.timeout)),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('timeout')), request.timeout),
+        ),
       ]);
     }
 
@@ -618,7 +654,12 @@ export class MultiModelManager extends EventEmitter {
     return { result, latency };
   }
 
-  private logGeneration(selected: any, modelToUse: string, request: GenerateRequest, latency: number): void {
+  private logGeneration(
+    selected: any,
+    modelToUse: string,
+    request: GenerateRequest,
+    latency: number,
+  ): void {
     if (request.auditLog) {
       this.auditLogs.push({
         timestamp: Date.now(),
@@ -636,7 +677,12 @@ export class MultiModelManager extends EventEmitter {
     });
   }
 
-  private updateMetrics(selected: any, modelToUse: string, originalTokens: number, latency: number): void {
+  private updateMetrics(
+    selected: any,
+    modelToUse: string,
+    originalTokens: number,
+    latency: number,
+  ): void {
     this.detectPerformanceDegradation(selected.provider, latency);
     this.recordMetrics(selected.provider, modelToUse, selected.estimatedCost ?? 0);
     this.updateQuotaUsage(selected.provider, originalTokens);
@@ -649,7 +695,7 @@ export class MultiModelManager extends EventEmitter {
     latency: number,
     request: GenerateRequest,
     originalTokens: number,
-    compressedTokens: number
+    compressedTokens: number,
   ): GenerateResult {
     const response: GenerateResult = {
       text: result.output || 'Generated response',
@@ -680,7 +726,11 @@ export class MultiModelManager extends EventEmitter {
     return response;
   }
 
-  private saveResponseToCaches(request: GenerateRequest, response: GenerateResult, modelToUse: string): void {
+  private saveResponseToCaches(
+    request: GenerateRequest,
+    response: GenerateResult,
+    modelToUse: string,
+  ): void {
     if (request.cache) {
       const cacheKey = this.generateCacheKey(request);
       this.cache.set(cacheKey, response);
@@ -745,7 +795,7 @@ export class MultiModelManager extends EventEmitter {
           matrix[i]![j] = Math.min(
             matrix[i - 1]![j - 1]! + 1,
             matrix[i]![j - 1]! + 1,
-            matrix[i - 1]![j]! + 1
+            matrix[i - 1]![j]! + 1,
           );
         }
       }
@@ -768,7 +818,11 @@ export class MultiModelManager extends EventEmitter {
     const quota = this.quotas.get(provider);
     if (!quota) return;
 
-    const usage = this.quotaUsage.get(provider) || { tokens: 0, requests: 0, lastReset: Date.now() };
+    const usage = this.quotaUsage.get(provider) || {
+      tokens: 0,
+      requests: 0,
+      lastReset: Date.now(),
+    };
     const now = Date.now();
     const oneDayMs = 24 * 60 * 60 * 1000;
 
@@ -788,7 +842,11 @@ export class MultiModelManager extends EventEmitter {
   }
 
   private updateQuotaUsage(provider: string, tokens: number): void {
-    const usage = this.quotaUsage.get(provider) || { tokens: 0, requests: 0, lastReset: Date.now() };
+    const usage = this.quotaUsage.get(provider) || {
+      tokens: 0,
+      requests: 0,
+      lastReset: Date.now(),
+    };
     usage.tokens += tokens;
     usage.requests += 1;
     this.quotaUsage.set(provider, usage);
@@ -807,11 +865,12 @@ export class MultiModelManager extends EventEmitter {
   private detectPerformanceDegradation(provider: string, _latency: number): void {
     const threshold = 2000;
     const recent = this.requestLogs
-      .filter(log => (log.provider === provider) || (log.modelUsed && log.modelUsed.includes(provider)))
+      .filter(
+        (log) => log.provider === provider || (log.modelUsed && log.modelUsed.includes(provider)),
+      )
       .slice(-10);
-    const avgLatency = recent.length > 0 
-      ? recent.reduce((a, b) => a + b.latency, 0) / recent.length 
-      : 0;
+    const avgLatency =
+      recent.length > 0 ? recent.reduce((a, b) => a + b.latency, 0) / recent.length : 0;
 
     if (avgLatency > threshold) {
       const isDetected = this.degradationDetected.get(provider) || false;
@@ -835,7 +894,7 @@ export class MultiModelManager extends EventEmitter {
       if (request.onChunk) {
         request.onChunk(chunk);
       }
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
     }
   }
 
@@ -861,12 +920,16 @@ export class MultiModelManager extends EventEmitter {
     return results;
   }
 
-  async callModel(provider: string, modelId: string, _params: Record<string, unknown>): Promise<GenerationResult> {
+  async callModel(
+    provider: string,
+    modelId: string,
+    _params: Record<string, unknown>,
+  ): Promise<GenerationResult> {
     this.callCount++;
     const key = `${provider}:${modelId}`;
     const currentLoad = (this.modelLoadCount.get(key) || 0) + 1;
     this.modelLoadCount.set(key, currentLoad);
-    await new Promise(resolve => setTimeout(resolve, Math.random() * 100));
+    await new Promise((resolve) => setTimeout(resolve, Math.random() * 100));
     this.modelLoadCount.set(key, currentLoad - 1);
     return { success: true, output: `Response from ${modelId}`, model: modelId, provider };
   }
@@ -875,15 +938,25 @@ export class MultiModelManager extends EventEmitter {
     const providers = Array.from(this.providers.keys());
     for (const provider of providers) {
       try {
-        const providerModels = Array.from(this.models.values()).filter(m => m.provider === provider);
+        const providerModels = Array.from(this.models.values()).filter(
+          (m) => m.provider === provider,
+        );
         if (providerModels.length === 0) continue;
 
         // 选择成本最低的模型，避免总是使用最高级模型
-        providerModels.sort((a, b) => this.estimateCost(provider, str(a.id), request) - this.estimateCost(provider, str(b.id), request));
+        providerModels.sort(
+          (a, b) =>
+            this.estimateCost(provider, str(a.id), request) -
+            this.estimateCost(provider, str(b.id), request),
+        );
         const best = providerModels[0];
         if (!best) continue;
         const modelId = str(best.id);
-        const result = await this.callModel(provider, modelId, request as unknown as Record<string, unknown>);
+        const result = await this.callModel(
+          provider,
+          modelId,
+          request as unknown as Record<string, unknown>,
+        );
         return {
           text: result.output ?? 'Fallback response',
           modelUsed: modelId,
@@ -936,7 +1009,7 @@ export class MultiModelManager extends EventEmitter {
 
   async compareModels(
     prompt: string,
-    models: Array<{ provider: string; modelId: string }>
+    models: Array<{ provider: string; modelId: string }>,
   ): Promise<ModelComparison[]> {
     const results: ModelComparison[] = [];
     for (const model of models) {
@@ -975,15 +1048,19 @@ export class MultiModelManager extends EventEmitter {
 
   async analyzeABTest(testId: string): Promise<ABTestAnalysis> {
     const results = this.abTestResults.get(testId) || [];
-    const variantAResults = results.filter(r => r.variant === 'A');
-    const variantBResults = results.filter(r => r.variant === 'B');
+    const variantAResults = results.filter((r) => r.variant === 'A');
+    const variantBResults = results.filter((r) => r.variant === 'B');
 
-    const avgLatencyA = variantAResults.length > 0
-      ? variantAResults.reduce((sum, r) => sum + (r.result.latency || 0), 0) / variantAResults.length
-      : 0;
-    const avgLatencyB = variantBResults.length > 0
-      ? variantBResults.reduce((sum, r) => sum + (r.result.latency || 0), 0) / variantBResults.length
-      : 0;
+    const avgLatencyA =
+      variantAResults.length > 0
+        ? variantAResults.reduce((sum, r) => sum + (r.result.latency || 0), 0) /
+          variantAResults.length
+        : 0;
+    const avgLatencyB =
+      variantBResults.length > 0
+        ? variantBResults.reduce((sum, r) => sum + (r.result.latency || 0), 0) /
+          variantBResults.length
+        : 0;
 
     const avgQualityA = 0.92;
     const avgQualityB = 0.88;
@@ -991,8 +1068,16 @@ export class MultiModelManager extends EventEmitter {
     const confidence = Math.abs(avgQualityA - avgQualityB) / Math.max(avgQualityA, avgQualityB);
 
     return {
-      variantA: { requests: variantAResults.length, avgQuality: avgQualityA, avgLatency: avgLatencyA },
-      variantB: { requests: variantBResults.length, avgQuality: avgQualityB, avgLatency: avgLatencyB },
+      variantA: {
+        requests: variantAResults.length,
+        avgQuality: avgQualityA,
+        avgLatency: avgLatencyA,
+      },
+      variantB: {
+        requests: variantBResults.length,
+        avgQuality: avgQualityB,
+        avgLatency: avgLatencyB,
+      },
       winner,
       confidence: Math.min(1, confidence),
     };
@@ -1011,7 +1096,11 @@ export class MultiModelManager extends EventEmitter {
 
   getQuotaUsage(provider: string): QuotaUsage {
     const quota = this.quotas.get(provider);
-    const usage = this.quotaUsage.get(provider) || { tokens: 0, requests: 0, lastReset: Date.now() };
+    const usage = this.quotaUsage.get(provider) || {
+      tokens: 0,
+      requests: 0,
+      lastReset: Date.now(),
+    };
     const remaining = {
       tokens: (quota?.maxTokensPerDay || 10000) - usage.tokens,
       requests: (quota?.maxRequestsPerDay || 100) - usage.requests,

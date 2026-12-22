@@ -99,11 +99,15 @@ export const nimChatSkill = defineSkill(
         },
         performance: {
           firstTokenLatencyMs: Date.now() - startTime,
-          throughputTokensPerSec: ((data.usage?.completion_tokens ?? 0) / Math.max(1, Date.now() - startTime)) * 1000,
+          throughputTokensPerSec:
+            ((data.usage?.completion_tokens ?? 0) / Math.max(1, Date.now() - startTime)) * 1000,
         },
       } satisfies NIMChatResult;
     } catch (error) {
-      throw new Error(`NIM call failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      throw new Error(
+        `NIM call failed: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
     }
   },
 );

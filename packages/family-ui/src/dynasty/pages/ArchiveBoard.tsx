@@ -12,26 +12,29 @@
  * ============================================================
  */
 
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "motion/react";
-import { useWorkflow, type HistoryLog } from "../store/DynastyWorkflowContext.js";
-import { BambooIcon, EdictIcon } from "../components/ui/DynastyIcons.js";
-import { ImperialEdict } from "../components/ui/ImperialEdict.js";
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { useWorkflow, type HistoryLog } from '../store/DynastyWorkflowContext.js';
+import { BambooIcon, EdictIcon } from '../components/ui/DynastyIcons.js';
+import { ImperialEdict } from '../components/ui/ImperialEdict.js';
 
 export function ArchiveBoard(): React.ReactElement {
   const { state } = useWorkflow();
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
-  const completedEdicts = state.edicts.filter(e => e.status === '已办结');
-  const selectedEdict = state.edicts.find(e => e.id === selectedId);
+  const completedEdicts = state.edicts.filter((e) => e.status === '已办结');
+  const selectedEdict = state.edicts.find((e) => e.id === selectedId);
 
-  const historyByEdict = state.history.reduce((acc, log) => {
-    if (!acc[log.edictId]) acc[log.edictId] = [];
-    acc[log.edictId].push(log);
-    return acc;
-  }, {} as Record<string, HistoryLog[]>);
+  const historyByEdict = state.history.reduce(
+    (acc, log) => {
+      if (!acc[log.edictId]) acc[log.edictId] = [];
+      acc[log.edictId].push(log);
+      return acc;
+    },
+    {} as Record<string, HistoryLog[]>,
+  );
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 pt-6 flex flex-col h-[calc(100vh-100px)]">
@@ -40,11 +43,13 @@ export function ArchiveBoard(): React.ReactElement {
           <h2 className="text-2xl font-serif text-[var(--color-accent-gold)] mb-2 flex items-center gap-2">
             <BambooIcon className="w-6 h-6" /> 定鼎门 · 奏折阁
           </h2>
-          <p className="text-sm text-[var(--color-text-secondary)]">查看已办结任务的完整流转回溯与史料归档</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            查看已办结任务的完整流转回溯与史料归档
+          </p>
         </div>
         <div className="flex gap-4">
           <button
-            onClick={() => navigate("/ai-family/dynasty/edict")}
+            onClick={() => navigate('/ai-family/dynasty/edict')}
             className="px-4 py-2 bg-[var(--color-bg-secondary)] text-[var(--color-accent-gold)] border border-[var(--color-accent-gold)]/50 font-medium text-sm rounded hover:bg-[var(--color-accent-gold)]/20 transition-colors"
           >
             返回旨意工坊
@@ -72,9 +77,13 @@ export function ArchiveBoard(): React.ReactElement {
                   <span className="px-2 py-0.5 rounded text-[10px] bg-[var(--color-accent-gold)]/20 text-[var(--color-accent-gold)] flex items-center gap-1 w-fit">
                     <EdictIcon className="w-3 h-3" /> {edict.type}
                   </span>
-                  <span className="font-mono text-[var(--color-text-secondary)] text-xs">#{edict.id.split('-')[1]}</span>
+                  <span className="font-mono text-[var(--color-text-secondary)] text-xs">
+                    #{edict.id.split('-')[1]}
+                  </span>
                 </div>
-                <h3 className="text-xl font-serif text-[var(--color-text-primary)] mb-4">{edict.title}</h3>
+                <h3 className="text-xl font-serif text-[var(--color-text-primary)] mb-4">
+                  {edict.title}
+                </h3>
                 <div className="mt-auto">
                   <button
                     onClick={() => setSelectedId(edict.id)}
@@ -90,21 +99,34 @@ export function ArchiveBoard(): React.ReactElement {
                 <div className="relative">
                   <div className="absolute top-2 bottom-2 left-2 w-px bg-[var(--color-accent-gold)]/20"></div>
                   <div className="space-y-4">
-                    {(historyByEdict[edict.id] || []).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()).map((log) => (
-                      <div key={log.id} className="relative pl-8 flex gap-4 items-start">
-                        <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-[#1A142A] border border-[var(--color-accent-gold)]"></div>
-                        <div className="font-mono text-xs text-[var(--color-text-secondary)] pt-0.5 w-[60px] shrink-0">
-                          {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[var(--color-accent-gold)] font-medium text-sm">{log.action}</span>
-                            <span className="text-xs text-[var(--color-text-secondary)]">by {log.operator}</span>
+                    {(historyByEdict[edict.id] || [])
+                      .sort(
+                        (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+                      )
+                      .map((log) => (
+                        <div key={log.id} className="relative pl-8 flex gap-4 items-start">
+                          <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-[#1A142A] border border-[var(--color-accent-gold)]"></div>
+                          <div className="font-mono text-xs text-[var(--color-text-secondary)] pt-0.5 w-[60px] shrink-0">
+                            {new Date(log.timestamp).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
                           </div>
-                          <div className="text-sm text-[var(--color-text-primary)]">{log.details}</div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-[var(--color-accent-gold)] font-medium text-sm">
+                                {log.action}
+                              </span>
+                              <span className="text-xs text-[var(--color-text-secondary)]">
+                                by {log.operator}
+                              </span>
+                            </div>
+                            <div className="text-sm text-[var(--color-text-primary)]">
+                              {log.details}
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
                   </div>
                 </div>
               </div>

@@ -24,5 +24,5 @@
  *   <AIAssistant />                    ← 浮动按钮+面板 (默认)
  *   <AIAssistant mode="inline" />      ← 内嵌面板 (嵌入其他页面)
  */
-export { AIAssistant, default } from "./AIAssistant";
-export type { AIAssistantProps } from "./types";
+export { AIAssistant, default } from './AIAssistant';
+export type { AIAssistantProps } from './types';

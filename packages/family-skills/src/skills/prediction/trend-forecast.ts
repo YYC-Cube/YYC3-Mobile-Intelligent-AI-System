@@ -20,7 +20,8 @@ export const trendForecastSkill = defineSkill(
     name: 'Trend Forecast',
     version: '1.0.0',
     owner: 'prophet',
-    description: 'Trend forecasting with linear and exponential regression — predicts future values with confidence intervals.',
+    description:
+      'Trend forecasting with linear and exponential regression — predicts future values with confidence intervals.',
     category: 'prediction',
     parameters: [
       {
@@ -62,29 +63,32 @@ export const trendForecastSkill = defineSkill(
     let coefficients: { slope: number; intercept: number };
 
     if (model === 'exponential') {
-      const logData = data.map(v => Math.log(Math.max(v, 0.001)));
+      const logData = data.map((v) => Math.log(Math.max(v, 0.001)));
       const linResult = linearRegression(x, logData);
       coefficients = { slope: Math.exp(linResult.slope), intercept: Math.exp(linResult.intercept) };
-      forecast = Array.from({ length: periods }, (_, i) =>
-        coefficients.intercept * Math.pow(coefficients.slope, n + i),
+      forecast = Array.from(
+        { length: periods },
+        (_, i) => coefficients.intercept * Math.pow(coefficients.slope, n + i),
       );
       r2 = calculateR2(logData, linResult.predicted);
     } else {
       const linResult = linearRegression(x, data);
       coefficients = linResult;
-      forecast = Array.from({ length: periods }, (_, i) =>
-        coefficients.slope * (n + i) + coefficients.intercept,
+      forecast = Array.from(
+        { length: periods },
+        (_, i) => coefficients.slope * (n + i) + coefficients.intercept,
       );
       r2 = calculateR2(data, linResult.predicted);
     }
 
-    const residuals = model === 'exponential'
-      ? data.map((v, i) => v - coefficients.intercept * Math.pow(coefficients.slope, i))
-      : data.map((v, i) => v - (coefficients.slope * i + coefficients.intercept));
+    const residuals =
+      model === 'exponential'
+        ? data.map((v, i) => v - coefficients.intercept * Math.pow(coefficients.slope, i))
+        : data.map((v, i) => v - (coefficients.slope * i + coefficients.intercept));
     const residualStd = Math.sqrt(residuals.reduce((s, r) => s + r * r, 0) / residuals.length);
 
-    const upper = forecast.map(v => v + 1.96 * residualStd);
-    const lower = forecast.map(v => v - 1.96 * residualStd);
+    const upper = forecast.map((v) => v + 1.96 * residualStd);
+    const lower = forecast.map((v) => v - 1.96 * residualStd);
 
     return {
       forecast,
@@ -119,7 +123,7 @@ function linearRegression(x: number[], y: number[]) {
   }
   const slope = den === 0 ? 0 : num / den;
   const intercept = yMean - slope * xMean;
-  const predicted = x.map(xi => slope * xi + intercept);
+  const predicted = x.map((xi) => slope * xi + intercept);
   return { slope, intercept, predicted };
 }
 

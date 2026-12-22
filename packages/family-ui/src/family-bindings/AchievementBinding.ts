@@ -72,15 +72,12 @@ export class AchievementBinding extends EventEmitter {
     return achievement;
   }
 
-  triggerOath(memberId: FamilyMemberId, oathText: string, emotion?: FamilyEmotionState): Achievement {
-    return this.unlockAchievement(
-      memberId,
-      'oath',
-      `${memberId} 立誓`,
-      oathText,
-      emotion,
-      'epic',
-    );
+  triggerOath(
+    memberId: FamilyMemberId,
+    oathText: string,
+    emotion?: FamilyEmotionState,
+  ): Achievement {
+    return this.unlockAchievement(memberId, 'oath', `${memberId} 立誓`, oathText, emotion, 'epic');
   }
 
   triggerVow(memberId: FamilyMemberId, vowText: string, emotion?: FamilyEmotionState): Achievement {
@@ -110,7 +107,7 @@ export class AchievementBinding extends EventEmitter {
   }
 
   getAchievementsByMember(memberId: FamilyMemberId): Achievement[] {
-    return Array.from(this.achievements.values()).filter(a => a.memberId === memberId);
+    return Array.from(this.achievements.values()).filter((a) => a.memberId === memberId);
   }
 
   getProgress(achievementId: string): AchievementProgress | undefined {

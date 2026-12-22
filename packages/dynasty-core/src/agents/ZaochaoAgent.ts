@@ -21,7 +21,12 @@ export interface BroadcastMessage {
   timestamp: string;
   type: 'morning_report' | 'health_check' | 'alert' | 'milestone';
   content: string;
-  metrics: { active_agents: number; pending_edicts: number; completed_today: number; system_health: number };
+  metrics: {
+    active_agents: number;
+    pending_edicts: number;
+    completed_today: number;
+    system_health: number;
+  };
 }
 
 export class ZaochaoAgent extends DynastyBaseAgent {
@@ -33,9 +38,27 @@ export class ZaochaoAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'morning_broadcast', name: '早朝播报', description: '每日定时播报系统状态', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'health_check', name: '健康检查', description: '检查各Agent和系统组件的健康状态', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'milestone_broadcast', name: '里程碑播报', description: '播报重要里程碑和成就', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'morning_broadcast',
+      name: '早朝播报',
+      description: '每日定时播报系统状态',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'health_check',
+      name: '健康检查',
+      description: '检查各Agent和系统组件的健康状态',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'milestone_broadcast',
+      name: '里程碑播报',
+      description: '播报重要里程碑和成就',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
@@ -64,7 +87,12 @@ export class ZaochaoAgent extends DynastyBaseAgent {
       timestamp: now.toISOString(),
       type: 'morning_report',
       content: `${greeting}！早朝播报 #${this.broadcastCounter}：系统运行正常，各部就位。`,
-      metrics: { active_agents: 12, pending_edicts: Math.floor(Math.random() * 5), completed_today: Math.floor(Math.random() * 20) + 5, system_health: 0.95 + Math.random() * 0.05 },
+      metrics: {
+        active_agents: 12,
+        pending_edicts: Math.floor(Math.random() * 5),
+        completed_today: Math.floor(Math.random() * 20) + 5,
+        system_health: 0.95 + Math.random() * 0.05,
+      },
     };
 
     this.broadcastHistory.push(broadcast);
@@ -72,9 +100,17 @@ export class ZaochaoAgent extends DynastyBaseAgent {
     return broadcast;
   }
 
-  performHealthCheck(): { status: 'healthy' | 'degraded' | 'unhealthy'; checks: Array<{ component: string; status: boolean; latency_ms: number }>; timestamp: string } {
+  performHealthCheck(): {
+    status: 'healthy' | 'degraded' | 'unhealthy';
+    checks: Array<{ component: string; status: boolean; latency_ms: number }>;
+    timestamp: string;
+  } {
     const checks = [
-      { component: 'DynastyMessageBus', status: true, latency_ms: Math.floor(Math.random() * 10) + 1 },
+      {
+        component: 'DynastyMessageBus',
+        status: true,
+        latency_ms: Math.floor(Math.random() * 10) + 1,
+      },
       { component: 'EmperorAgent', status: true, latency_ms: Math.floor(Math.random() * 5) + 1 },
       { component: 'TaiziAgent', status: true, latency_ms: Math.floor(Math.random() * 5) + 1 },
       { component: 'ZhongshuAgent', status: true, latency_ms: Math.floor(Math.random() * 8) + 1 },
@@ -83,9 +119,17 @@ export class ZaochaoAgent extends DynastyBaseAgent {
       { component: 'Ministries', status: true, latency_ms: Math.floor(Math.random() * 15) + 1 },
       { component: 'HonorsSystem', status: true, latency_ms: Math.floor(Math.random() * 3) + 1 },
     ];
-    return { status: checks.every(c => c.status) ? 'healthy' : 'degraded', checks, timestamp: new Date().toISOString() };
+    return {
+      status: checks.every((c) => c.status) ? 'healthy' : 'degraded',
+      checks,
+      timestamp: new Date().toISOString(),
+    };
   }
 
-  getBroadcastHistory(): BroadcastMessage[] { return [...this.broadcastHistory]; }
-  getBroadcastCount(): number { return this.broadcastCounter; }
+  getBroadcastHistory(): BroadcastMessage[] {
+    return [...this.broadcastHistory];
+  }
+  getBroadcastCount(): number {
+    return this.broadcastCounter;
+  }
 }

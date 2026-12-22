@@ -14,10 +14,7 @@
 
 import { EventEmitter } from 'node:events';
 import type { FamilyOrchestrationMode } from '@yyc3/family-agents';
-import type {
-  EdictMessage,
-  EdictEnvelope,
-} from '@yyc3/dynasty-core';
+import type { EdictMessage, EdictEnvelope } from '@yyc3/dynasty-core';
 import { DynastyMessageBus } from '@yyc3/dynasty-core';
 import type { DynastyBusConfig } from '@yyc3/dynasty-core';
 
@@ -129,12 +126,18 @@ export class DynastyOrchestrator extends EventEmitter {
     this.emit('task:family-dispatch', { receiptId, edict });
     receipt.status = 'completed';
     receipt.completedAt = Date.now();
-    receipt.result = { routed: 'family', note: 'Dynasty edict routed to Family in family-only mode' };
+    receipt.result = {
+      routed: 'family',
+      note: 'Dynasty edict routed to Family in family-only mode',
+    };
 
     return receipt;
   }
 
-  private async handleDynastyOnlyEdict(receiptId: string, edict: EdictMessage): Promise<TaskReceipt> {
+  private async handleDynastyOnlyEdict(
+    receiptId: string,
+    edict: EdictMessage,
+  ): Promise<TaskReceipt> {
     const receipt: TaskReceipt = {
       id: receiptId,
       source: 'dynasty',
@@ -207,7 +210,7 @@ export class DynastyOrchestrator extends EventEmitter {
   }
 
   getReceiptsByStatus(status: TaskReceipt['status']): TaskReceipt[] {
-    return Array.from(this.taskReceipts.values()).filter(r => r.status === status);
+    return Array.from(this.taskReceipts.values()).filter((r) => r.status === status);
   }
 
   getStats(): OrchestratorStats {
@@ -215,9 +218,9 @@ export class DynastyOrchestrator extends EventEmitter {
     return {
       mode: this.mode,
       totalTasks: receipts.length,
-      familyTasks: receipts.filter(r => r.target === 'family').length,
-      dynastyTasks: receipts.filter(r => r.target === 'dynasty').length,
-      bridgeTasks: receipts.filter(r => r.mode === 'family+dynasty').length,
+      familyTasks: receipts.filter((r) => r.target === 'family').length,
+      dynastyTasks: receipts.filter((r) => r.target === 'dynasty').length,
+      bridgeTasks: receipts.filter((r) => r.mode === 'family+dynasty').length,
       activeEdicts: this.edictTracking.size,
       uptime: Date.now() - this.startedAt,
     };
@@ -225,7 +228,7 @@ export class DynastyOrchestrator extends EventEmitter {
 
   private getPendingTaskCount(): number {
     return Array.from(this.taskReceipts.values()).filter(
-      r => r.status === 'queued' || r.status === 'dispatched',
+      (r) => r.status === 'queued' || r.status === 'dispatched',
     ).length;
   }
 

@@ -53,14 +53,22 @@ export class StorageManager {
     }
     try {
       this.indexedAdapter = new IndexedDBAdapter();
-    } catch (e) { logger.warn('IndexedDB not available, falling back', 'StorageManager', { error: e instanceof Error ? e.message : String(e) }); }
+    } catch (e) {
+      logger.warn('IndexedDB not available, falling back', 'StorageManager', {
+        error: e instanceof Error ? e.message : String(e),
+      });
+    }
   }
 
   async get<T = unknown>(key: string, tier?: StorageTier): Promise<T | null> {
     return this.getAdapter(tier).get<T>(key);
   }
 
-  async set<T = unknown>(key: string, value: T, options?: { namespace?: string; tier?: StorageTier }): Promise<void> {
+  async set<T = unknown>(
+    key: string,
+    value: T,
+    options?: { namespace?: string; tier?: StorageTier },
+  ): Promise<void> {
     const ns = options?.namespace ?? this.defaultNamespace;
     return this.getAdapter(options?.tier).set<T>(key, value, ns);
   }
@@ -88,12 +96,20 @@ export class StorageManager {
     if (this.indexedAdapter) {
       try {
         indexed = await this.indexedAdapter.clear();
-      } catch (e) { logger.warn('Failed to clear IndexedDB', 'StorageManager', { error: e instanceof Error ? e.message : String(e) }); }
+      } catch (e) {
+        logger.warn('Failed to clear IndexedDB', 'StorageManager', {
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
     }
     if (this.redisAdapter) {
       try {
         redis = await this.redisAdapter.clear();
-      } catch (e) { logger.warn('Failed to clear Redis', 'StorageManager', { error: e instanceof Error ? e.message : String(e) }); }
+      } catch (e) {
+        logger.warn('Failed to clear Redis', 'StorageManager', {
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
     }
     return { local, indexed, redis };
   }
@@ -178,7 +194,7 @@ export class StorageManager {
     let hash = 0;
     for (let i = 0; i < data.length; i++) {
       const char = data.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash |= 0;
     }
     return hash.toString(16).padStart(8, '0');

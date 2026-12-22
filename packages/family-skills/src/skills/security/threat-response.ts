@@ -20,7 +20,8 @@ export const threatResponseSkill = defineSkill(
     name: 'Threat Response',
     version: '1.0.0',
     owner: 'guardian',
-    description: 'Threat detection and response — analyzes security events, classifies threats, and generates response playbooks.',
+    description:
+      'Threat detection and response — analyzes security events, classifies threats, and generates response playbooks.',
     category: 'security',
     parameters: [
       {
@@ -39,14 +40,37 @@ export const threatResponseSkill = defineSkill(
     }
 
     const threatTypes: Record<string, { severity: number; response: string }> = {
-      'brute-force': { severity: 0.8, response: 'Block source IP, enable rate limiting, force password reset for affected accounts.' },
-      'sql-injection': { severity: 0.9, response: 'Block request, patch vulnerable endpoint, review all SQL queries for parameterization.' },
-      'xss': { severity: 0.7, response: 'Sanitize output, implement CSP headers, review all user input rendering.' },
-      'ddos': { severity: 0.9, response: 'Enable traffic filtering, scale infrastructure, activate CDN protection.' },
-      'data-breach': { severity: 1.0, response: 'Isolate affected systems, notify stakeholders, begin forensic analysis.' },
-      'malware': { severity: 0.85, response: 'Quarantine affected systems, scan all endpoints, update security definitions.' },
-      'phishing': { severity: 0.6, response: 'Block sender, notify users, update email filters.' },
-      'unauthorized-access': { severity: 0.75, response: 'Revoke sessions, rotate credentials, audit access logs.' },
+      'brute-force': {
+        severity: 0.8,
+        response:
+          'Block source IP, enable rate limiting, force password reset for affected accounts.',
+      },
+      'sql-injection': {
+        severity: 0.9,
+        response:
+          'Block request, patch vulnerable endpoint, review all SQL queries for parameterization.',
+      },
+      xss: {
+        severity: 0.7,
+        response: 'Sanitize output, implement CSP headers, review all user input rendering.',
+      },
+      ddos: {
+        severity: 0.9,
+        response: 'Enable traffic filtering, scale infrastructure, activate CDN protection.',
+      },
+      'data-breach': {
+        severity: 1.0,
+        response: 'Isolate affected systems, notify stakeholders, begin forensic analysis.',
+      },
+      malware: {
+        severity: 0.85,
+        response: 'Quarantine affected systems, scan all endpoints, update security definitions.',
+      },
+      phishing: { severity: 0.6, response: 'Block sender, notify users, update email filters.' },
+      'unauthorized-access': {
+        severity: 0.75,
+        response: 'Revoke sessions, rotate credentials, audit access logs.',
+      },
     };
 
     const threats = events.map((event, idx) => {
@@ -61,16 +85,20 @@ export const threatResponseSkill = defineSkill(
         severity,
         confidence: 0.6 + severity * 0.3,
         timestamp: event.timestamp ?? Date.now(),
-        response: threatInfo?.[1].response ?? 'Investigate and monitor. No automated playbook available.',
+        response:
+          threatInfo?.[1].response ?? 'Investigate and monitor. No automated playbook available.',
       };
     });
 
     threats.sort((a, b) => b.severity - a.severity);
 
     const maxSeverity = threats.length > 0 ? threats[0]!.severity : 0;
-    const riskScore = Math.min(threats.reduce((sum, t) => sum + t.severity, 0) / Math.max(events.length, 1) * 100, 100);
+    const riskScore = Math.min(
+      (threats.reduce((sum, t) => sum + t.severity, 0) / Math.max(events.length, 1)) * 100,
+      100,
+    );
 
-    const playbook = threats.slice(0, 5).map(t => ({
+    const playbook = threats.slice(0, 5).map((t) => ({
       priority: t.severity > 0.8 ? 'immediate' : t.severity > 0.5 ? 'high' : 'normal',
       action: t.response,
       threatType: t.type,
@@ -80,7 +108,14 @@ export const threatResponseSkill = defineSkill(
       threats,
       playbook,
       riskScore,
-      level: maxSeverity > 0.8 ? 'critical' : maxSeverity > 0.6 ? 'high' : maxSeverity > 0.3 ? 'medium' : 'low',
+      level:
+        maxSeverity > 0.8
+          ? 'critical'
+          : maxSeverity > 0.6
+            ? 'high'
+            : maxSeverity > 0.3
+              ? 'medium'
+              : 'low',
       eventCount: events.length,
       threatCount: threats.length,
     };

@@ -1,13 +1,22 @@
 packages:
   - "packages/*"
 allowBuilds:
-  '@swc/core': set this to true or false
-  esbuild: set this to true or false
+  # 2026-12-23：原占位文本 'set this to true or false' 为无效值，CI 退化为未批准构建脚本而失败（ERR_PNPM_IGNORED_BUILDS）。
+  # 显式批准：@swc/core（vitest 转译器）与 esbuild（TS/Vite 构建器）均为可信官方二进制下载脚本。
+  '@swc/core': true
+  esbuild: true
 overrides:
   # 漏洞消偿 2026-12-12（fix/audit-sweep-20261212）——全部带上界防跨 major
   # 合并 PR#2（main 线曾加 source-map-js/js-yaml 两条 unscoped 条目，此处收编）：
   #   source-map-js ^1.2.2 → 本表 'source-map-js@>=1 <2': '>=1.2.2 <2.0.0' 覆盖同意图
   #   js-yaml ^3.15.2（unscoped 会把 4.x 实例降级）→ 本表 3.x/4.x 双线 scoped 覆盖同意图且无降级风险
+  # 漏洞消偿 2026-12-23（fix/ci-pnpm-conflict-and-audit-20261223 二次收敛）：
+  #   parse5 >=8.1.1 → GHSA-wp8c-jm64-5g84 (high DoS via low-surrogate pairing)
+  #   minimatch >=11.0.8 → GHSA-c859-jr93-m5j4 (moderate escape 误配) + GHSA-g3hv-75wg-m249
+  #   semver >=7.8.6 → GHSA-rfgr-cjwv-66j6 (moderate ReDoS)
+  'parse5@>=7 <9': '>=8.1.1 <9.0.0'
+  'minimatch@>=7 <12': '11.0.13'  # 精确钉版：>=11.0.10 修 low 级 GHSA-c859-jr93-m5j4，发布 2026-12-12 距今 11 天，满足 CI minimumReleaseAge 供应链策略
+  'semver@>=7 <8': '>=7.8.6 <8.0.0'
   'cross-spawn@>=7 <8': '>=7.1.1 <8.0.0'      # GHSA-ghv9-86vm-4v8m critical + GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f high
   'brace-expansion@>=4 <6': '>=5.0.12 <6.0.0' # 5×high DoS + 1 moderate（GHSA-3jxr-9vmj-r5cp 等）
   'js-yaml@>=3 <4': '>=3.15.2 <4.0.0'         # 3.x 线 backport：GHSA-52cp-r559-cp3m / GHSA-5p4m-2wfm-xmqj / GHSA-2883-xcg3-v3hh

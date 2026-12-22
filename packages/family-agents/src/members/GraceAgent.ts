@@ -14,7 +14,13 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type { PerceptionResult, DecisionResult, ActionResult, MemoryEntry, ReflectionResult } from '../base/PDAMRCycle';
+import type {
+  PerceptionResult,
+  DecisionResult,
+  ActionResult,
+  MemoryEntry,
+  ReflectionResult,
+} from '../base/PDAMRCycle';
 import type { FamilyMessage } from '../base/FamilyTypes';
 import type { AgentResponse } from '@yyc3/family-core';
 import { FAMILY_PROFILES } from '../base/FamilyTypes';
@@ -35,14 +41,21 @@ export interface DesignSuggestion {
 }
 
 class GracePDAMR extends PDAMRCycle {
-  constructor() { super('grace'); }
+  constructor() {
+    super('grace');
+  }
 
   async perceive(input: unknown): Promise<PerceptionResult> {
     return { raw: input, filtered: input };
   }
 
   async decide(perception: PerceptionResult): Promise<DecisionResult> {
-    return { action: 'create', parameters: { input: perception.filtered }, confidence: 0.88, reasoning: '创意生成' };
+    return {
+      action: 'create',
+      parameters: { input: perception.filtered },
+      confidence: 0.88,
+      reasoning: '创意生成',
+    };
   }
 
   async act(decision: DecisionResult): Promise<ActionResult> {
@@ -70,9 +83,27 @@ export class GraceAgent extends FamilyBaseAgent {
   }
 
   protected setupFamilyCapabilities(): void {
-    this.addCapability({ id: 'idea-generate', name: '创意生成', description: '生成创意文案、设计方案、营销内容', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'multimodal', name: '多模态创作', description: '支持文本、图像、音频、视频创作', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'emotion-polish', name: '情感润色', description: '为输出内容注入温度与美感', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'idea-generate',
+      name: '创意生成',
+      description: '生成创意文案、设计方案、营销内容',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'multimodal',
+      name: '多模态创作',
+      description: '支持文本、图像、音频、视频创作',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'emotion-polish',
+      name: '情感润色',
+      description: '为输出内容注入温度与美感',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupFamilyCommandHandlers(): void {

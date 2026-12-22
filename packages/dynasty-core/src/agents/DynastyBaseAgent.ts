@@ -14,9 +14,7 @@
 
 import { BaseAgent } from '@yyc3/family-core';
 import type { AgentConfig, AgentMessage, AgentResponse } from '@yyc3/family-core';
-import {
-  DYNASTY_ROLES,
-} from '../protocol/DynastyTypes.js';
+import { DYNASTY_ROLES } from '../protocol/DynastyTypes.js';
 import type {
   DynastyAgentID,
   DynastyAgentRole,

@@ -30,9 +30,27 @@ export class EmperorAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'issue_edict', name: '下旨', description: '发起新任务旨意，传达至太子', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'receive_report', name: '接收回奏', description: '接收尚书省汇总的最终回奏', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'receive_broadcast', name: '接收播报', description: '接收早朝官的系统健康播报', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'issue_edict',
+      name: '下旨',
+      description: '发起新任务旨意，传达至太子',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'receive_report',
+      name: '接收回奏',
+      description: '接收尚书省汇总的最终回奏',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'receive_broadcast',
+      name: '接收播报',
+      description: '接收早朝官的系统健康播报',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
@@ -58,7 +76,11 @@ export class EmperorAgent extends DynastyBaseAgent {
     }
   }
 
-  issueEdict(text: string, channel?: string, urgency?: 'low' | 'medium' | 'high' | 'urgent'): { message: EdictMessage; result: EmperorEdictResult } {
+  issueEdict(
+    text: string,
+    channel?: string,
+    urgency?: 'low' | 'medium' | 'high' | 'urgent',
+  ): { message: EdictMessage; result: EmperorEdictResult } {
     this.edictCounter++;
     const edictId = `imperial-${Date.now()}-${this.edictCounter}`;
     const edictMsg = createEdictMessage('emperor', 'taizi', 'edict', {
@@ -81,7 +103,10 @@ export class EmperorAgent extends DynastyBaseAgent {
   private handleFinalReport(message: EdictMessage): EdictMessage {
     const rc = message.payload.content as { edict_id: string; status: string };
     this.emit('edict:completed', { edictId: rc.edict_id, status: rc.status });
-    return this.createAcknowledgment(message, `皇帝已阅回奏: ${rc.status === 'success' ? '嘉许' : '再议'}`);
+    return this.createAcknowledgment(
+      message,
+      `皇帝已阅回奏: ${rc.status === 'success' ? '嘉许' : '再议'}`,
+    );
   }
 
   private createAcknowledgment(original: EdictMessage, note: string): EdictMessage {

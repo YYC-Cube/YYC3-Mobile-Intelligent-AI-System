@@ -13,4 +13,9 @@
  */
 
 export { TrustGuard } from './TrustGuard.js';
-export type { TrustViolation, TrustViolationEvent, TrustGuardConfig, TrustReport } from './TrustGuard.js';
+export type {
+  TrustViolation,
+  TrustViolationEvent,
+  TrustGuardConfig,
+  TrustReport,
+} from './TrustGuard.js';

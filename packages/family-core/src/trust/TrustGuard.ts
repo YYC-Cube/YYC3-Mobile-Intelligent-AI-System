@@ -91,7 +91,7 @@ export class TrustGuard {
       enabled: this.enabled,
       violations: [...this.violations],
       totalViolations: this.violations.length,
-      blockedCount: this.violations.filter(v => v.blocked).length,
+      blockedCount: this.violations.filter((v) => v.blocked).length,
       allowedHosts: [...this.config.allowedHosts],
       uptime: this.enabled ? Date.now() - this.startTime : 0,
     };
@@ -108,7 +108,7 @@ export class TrustGuard {
   }
 
   removeAllowedHost(host: string): void {
-    this.config.allowedHosts = this.config.allowedHosts.filter(h => h !== host);
+    this.config.allowedHosts = this.config.allowedHosts.filter((h) => h !== host);
   }
 
   clearViolations(): void {
@@ -147,8 +147,9 @@ export class TrustGuard {
 
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- needed to preserve TrustGuard context in function replacement
     const self = this;
-    globalThis.fetch = function(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    globalThis.fetch = function (input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+      const url =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       if (self.shouldBlock(url)) {
         self.recordViolation('external-fetch', url, true);
         return Promise.reject(new TypeError(`[TrustGuard] Blocked external fetch: ${url}`));
@@ -164,7 +165,13 @@ export class TrustGuard {
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- needed to preserve TrustGuard context while keeping XHR this binding
     const self = this;
     const orig = this.originalXHROpen;
-    XMLHttpRequest.prototype.open = function(method: string, url: string, async?: boolean, username?: string | null, password?: string | null) {
+    XMLHttpRequest.prototype.open = function (
+      method: string,
+      url: string,
+      async?: boolean,
+      username?: string | null,
+      password?: string | null,
+    ) {
       if (self.shouldBlock(url)) {
         self.recordViolation('external-xhr', url, true);
         throw new TypeError(`[TrustGuard] Blocked external XHR: ${url}`);
@@ -179,7 +186,7 @@ export class TrustGuard {
 
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- needed to preserve TrustGuard context in function replacement
     const self = this;
-    (navigator as any).sendBeacon = function(url: string, data?: any): boolean {
+    (navigator as any).sendBeacon = function (url: string, data?: any): boolean {
       if (self.shouldBlock(url)) {
         self.recordViolation('beacon-send', url, true);
         return false;

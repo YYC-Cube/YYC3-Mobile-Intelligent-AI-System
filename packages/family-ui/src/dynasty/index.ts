@@ -12,5 +12,5 @@
  * ============================================================
  */
 
-export { DynastyRouter } from "./DynastyRouter.js";
-export type { DynastyRouterProps } from "./DynastyRouter.js";
+export { DynastyRouter } from './DynastyRouter.js';
+export type { DynastyRouterProps } from './DynastyRouter.js';

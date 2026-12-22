@@ -41,7 +41,9 @@ export class LocalStorageAdapter implements StorageAdapter {
       try {
         const prev = JSON.parse(existing);
         entry.createdAt = prev.createdAt;
-      } catch { /* keep current createdAt */ }
+      } catch {
+        /* keep current createdAt */
+      }
     }
     this.rawSet(this.fullKey(key), JSON.stringify(entry));
   }
@@ -93,7 +95,13 @@ export class LocalStorageAdapter implements StorageAdapter {
   async getStats(): Promise<StorageStats> {
     const storage = this.getStorage();
     if (!storage) {
-      return { totalKeys: 0, totalSizeBytes: 0, namespaces: [], oldestEntry: null, newestEntry: null };
+      return {
+        totalKeys: 0,
+        totalSizeBytes: 0,
+        namespaces: [],
+        oldestEntry: null,
+        newestEntry: null,
+      };
     }
 
     const namespaces = new Set<string>();
@@ -112,10 +120,14 @@ export class LocalStorageAdapter implements StorageAdapter {
           try {
             const entry = JSON.parse(raw);
             if (entry.createdAt) {
-              if (oldestEntry === null || entry.createdAt < oldestEntry) oldestEntry = entry.createdAt;
-              if (newestEntry === null || entry.createdAt > newestEntry) newestEntry = entry.createdAt;
+              if (oldestEntry === null || entry.createdAt < oldestEntry)
+                oldestEntry = entry.createdAt;
+              if (newestEntry === null || entry.createdAt > newestEntry)
+                newestEntry = entry.createdAt;
             }
-          } catch { /* skip */ }
+          } catch {
+            /* skip */
+          }
         }
       }
     }

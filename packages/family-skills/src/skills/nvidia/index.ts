@@ -38,11 +38,7 @@ export {
   hasRootCert,
   COMPONENT_TO_MEMBER,
 } from './nvidia-bridge.js';
-export type {
-  NVComponent,
-  NVSkillCard,
-  NVIDIAStats,
-} from './nvidia-bridge.js';
+export type { NVComponent, NVSkillCard, NVIDIAStats } from './nvidia-bridge.js';
 
 // 家人映射
 export { getMemberNVIDIASummary, NVIDIA_MEMBER_OVERVIEW } from './nvidia-member-map.js';

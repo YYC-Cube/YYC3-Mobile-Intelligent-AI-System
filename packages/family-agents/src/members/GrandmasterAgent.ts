@@ -14,7 +14,13 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type { PerceptionResult, DecisionResult, ActionResult, MemoryEntry, ReflectionResult } from '../base/PDAMRCycle';
+import type {
+  PerceptionResult,
+  DecisionResult,
+  ActionResult,
+  MemoryEntry,
+  ReflectionResult,
+} from '../base/PDAMRCycle';
 import type { FamilyMessage } from '../base/FamilyTypes';
 import type { AgentResponse } from '@yyc3/family-core';
 import { FAMILY_PROFILES } from '../base/FamilyTypes';
@@ -22,7 +28,12 @@ import { FAMILY_PROFILES } from '../base/FamilyTypes';
 export interface CodeAnalysis {
   path: string;
   score: number;
-  issues: Array<{ line: number; severity: 'info' | 'warning' | 'error'; rule: string; message: string }>;
+  issues: Array<{
+    line: number;
+    severity: 'info' | 'warning' | 'error';
+    rule: string;
+    message: string;
+  }>;
   suggestions: string[];
 }
 
@@ -34,7 +45,9 @@ export interface QualityGateResult {
 }
 
 class GrandmasterPDAMR extends PDAMRCycle {
-  constructor() { super('grandmaster'); }
+  constructor() {
+    super('grandmaster');
+  }
 
   async perceive(input: unknown): Promise<PerceptionResult> {
     return { raw: input, filtered: input };
@@ -42,10 +55,24 @@ class GrandmasterPDAMR extends PDAMRCycle {
 
   async decide(perception: PerceptionResult): Promise<DecisionResult> {
     const input = perception.filtered;
-    if (typeof input === 'object' && input !== null && 'code' in (input as Record<string, unknown>)) {
-      return { action: 'code_analyze', parameters: { input }, confidence: 0.9, reasoning: '代码质量分析' };
+    if (
+      typeof input === 'object' &&
+      input !== null &&
+      'code' in (input as Record<string, unknown>)
+    ) {
+      return {
+        action: 'code_analyze',
+        parameters: { input },
+        confidence: 0.9,
+        reasoning: '代码质量分析',
+      };
     }
-    return { action: 'quality_gate', parameters: { input }, confidence: 0.88, reasoning: '质量门禁检查' };
+    return {
+      action: 'quality_gate',
+      parameters: { input },
+      confidence: 0.88,
+      reasoning: '质量门禁检查',
+    };
   }
 
   async act(decision: DecisionResult): Promise<ActionResult> {
@@ -72,9 +99,27 @@ export class GrandmasterAgent extends FamilyBaseAgent {
   }
 
   protected setupFamilyCapabilities(): void {
-    this.addCapability({ id: 'code-analyze', name: '代码分析', description: '静态分析代码质量，识别技术债务', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'quality-gate', name: '质量门禁', description: 'CI/CD 质量门禁检查', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'standard-generate', name: '标准生成', description: '自动生成优化建议和最佳实践', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'code-analyze',
+      name: '代码分析',
+      description: '静态分析代码质量，识别技术债务',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'quality-gate',
+      name: '质量门禁',
+      description: 'CI/CD 质量门禁检查',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'standard-generate',
+      name: '标准生成',
+      description: '自动生成优化建议和最佳实践',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupFamilyCommandHandlers(): void {

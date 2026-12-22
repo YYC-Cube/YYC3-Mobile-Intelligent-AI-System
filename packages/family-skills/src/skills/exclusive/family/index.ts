@@ -32,12 +32,20 @@ import { architectureReviewSkill, testStrategySkill } from './grandmaster-skills
 import { contentPolishSkill, multimodalComposeSkill } from './grace-skills.js';
 
 export const familyExclusiveSkills: FamilySkill[] = [
-  intentEnrichmentSkill, dialogueContextSkill,
-  causalReasoningSkill, knowledgeSynthesisSkill,
-  seasonalForecastSkill, riskAssessmentSkill,
-  userProfilingSkill, skillMatchingSkill,
-  workflowComposerSkill, crisisResponseSkill,
-  owaspScannerSkill, incidentTriageSkill,
-  architectureReviewSkill, testStrategySkill,
-  contentPolishSkill, multimodalComposeSkill,
+  intentEnrichmentSkill,
+  dialogueContextSkill,
+  causalReasoningSkill,
+  knowledgeSynthesisSkill,
+  seasonalForecastSkill,
+  riskAssessmentSkill,
+  userProfilingSkill,
+  skillMatchingSkill,
+  workflowComposerSkill,
+  crisisResponseSkill,
+  owaspScannerSkill,
+  incidentTriageSkill,
+  architectureReviewSkill,
+  testStrategySkill,
+  contentPolishSkill,
+  multimodalComposeSkill,
 ];

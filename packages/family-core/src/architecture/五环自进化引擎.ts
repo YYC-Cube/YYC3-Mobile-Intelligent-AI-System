@@ -54,11 +54,11 @@ export const 五环模型层映射: Record<五环层级, string> = {
 };
 
 export const 五环负责家人: Record<五环层级, string> = {
-  [五环层级.记忆与知识环]: '千里·伯乐',  // 推荐与知识管理
-  [五环层级.感知执行环]: '言启·千行',    // 入口与意图
-  [五环层级.推理决策环]: '元启·天枢',    // 总指挥
-  [五环层级.验证反馈环]: '格物·宗师',    // 质量审核
-  [五环层级.自我进化环]: '元启·天枢',    // 进化决策
+  [五环层级.记忆与知识环]: '千里·伯乐', // 推荐与知识管理
+  [五环层级.感知执行环]: '言启·千行', // 入口与意图
+  [五环层级.推理决策环]: '元启·天枢', // 总指挥
+  [五环层级.验证反馈环]: '格物·宗师', // 质量审核
+  [五环层级.自我进化环]: '元启·天枢', // 进化决策
 };
 
 export interface 五环状态 {
@@ -142,9 +142,12 @@ export class 五环自进化引擎 {
     this.updateRing(五环层级.验证反馈环);
 
     // 环5: 自我进化环 — 基于结果生成改进决策
-    this.log(五环层级.自我进化环, validated
-      ? `进化决策: 保持当前策略, 综合评分 ${fiveDimReport.overallScore}`
-      : '进化决策: 触发改进措施');
+    this.log(
+      五环层级.自我进化环,
+      validated
+        ? `进化决策: 保持当前策略, 综合评分 ${fiveDimReport.overallScore}`
+        : '进化决策: 触发改进措施',
+    );
     this.updateRing(五环层级.自我进化环);
 
     this.log(五环层级.记忆与知识环, `循环完成, 耗时 ${Date.now() - startTime}ms`);
@@ -195,7 +198,7 @@ export class 五环自进化引擎 {
 
   private 验证结果(report: 五维评估报告): boolean {
     // 综合性验证: 所有维度都大于20分才通过
-    return report.dimensions.every(d => d.score > 20);
+    return report.dimensions.every((d) => d.score > 20);
   }
 }
 
@@ -235,8 +238,8 @@ export class 五环自进化引擎 {
  *   辅助守护: 智云·守护 (安全) · 创想·灵韵 (创意) · 预见·先知 (预测) · 语枢·万物 (分析)
  */
 export const YYC3_ECOSYSTEM: Record<string, string> = {
-  'core-philosophy':  '五维驱动五高五标五化五环 — 亦师亦友亦伯乐',
-  'dim-layers':       '五维 (驱动层) → 五高+五标+五化 (目标层) → 五环 (进化层)',
-  'family-map':       '8位家人全员映射到五环体系',
-  'self-evolution':   '闭合自进化循环, 每一环由专属AI家人负责',
+  'core-philosophy': '五维驱动五高五标五化五环 — 亦师亦友亦伯乐',
+  'dim-layers': '五维 (驱动层) → 五高+五标+五化 (目标层) → 五环 (进化层)',
+  'family-map': '8位家人全员映射到五环体系',
+  'self-evolution': '闭合自进化循环, 每一环由专属AI家人负责',
 };

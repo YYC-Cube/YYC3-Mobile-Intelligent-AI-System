@@ -62,7 +62,11 @@ function detectTemplateStringModules(code: string): string[] {
 }
 
 /** 提取 require/import 调用的参数，拒绝动态拼接 */
-function extractModuleReferences(code: string): { valid: boolean; modules: string[]; reason?: string } {
+function extractModuleReferences(code: string): {
+  valid: boolean;
+  modules: string[];
+  reason?: string;
+} {
   const modules: string[] = [];
   // 匹配 require(...) 或 import(...)
   const pattern = /\b(require|import)\s*\(\s*(.+?)\s*\)/g;
@@ -77,7 +81,11 @@ function extractModuleReferences(code: string): { valid: boolean; modules: strin
       (arg.startsWith('"') && arg.endsWith('"') && !arg.slice(1, -1).includes('"'));
 
     if (!isPureString) {
-      return { valid: false, modules: [], reason: `Dynamic module reference detected: ${match[1]}(${arg})` };
+      return {
+        valid: false,
+        modules: [],
+        reason: `Dynamic module reference detected: ${match[1]}(${arg})`,
+      };
     }
 
     // 去掉引号
@@ -162,7 +170,9 @@ export class SkillSandbox {
 
   constructor(config?: Partial<SandboxConfig>) {
     this.config = { ...DEFAULT_SANDBOX_CONFIG, ...config };
-    this.poolSize = config?.poolSize ?? Math.min(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency ?? 2 : 2, 4);
+    this.poolSize =
+      config?.poolSize ??
+      Math.min(typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency ?? 2) : 2, 4);
   }
 
   getConfig(): SandboxConfig {
@@ -178,14 +188,16 @@ export class SkillSandbox {
 
     const serialized = JSON.stringify(params);
     if (serialized.length > this.config.maxOutputSize) {
-      violations.push(`Params size ${serialized.length} exceeds limit ${this.config.maxOutputSize}`);
+      violations.push(
+        `Params size ${serialized.length} exceeds limit ${this.config.maxOutputSize}`,
+      );
     }
 
     for (const key of Object.keys(params)) {
       const value = params[key];
       if (typeof value === 'string') {
         const dangerous = detectDangerousPatterns(value);
-        violations.push(...dangerous.map(d => `Param "${key}" ${d}`));
+        violations.push(...dangerous.map((d) => `Param "${key}" ${d}`));
 
         const refs = extractModuleReferences(value);
         if (!refs.valid) {
@@ -241,7 +253,7 @@ export class SkillSandbox {
 
     for (const blocked of this.config.blockedModules) {
       if (refs.modules.includes(blocked)) {
-        if (!violations.some(v => v.includes(blocked))) {
+        if (!violations.some((v) => v.includes(blocked))) {
           violations.push(`Blocked module: ${blocked}`);
         }
       }
@@ -255,7 +267,9 @@ export class SkillSandbox {
       if (typeof performance !== 'undefined' && 'measureUserAgentSpecificMemory' in performance) {
         return 0;
       }
-    } catch { logger.warn('Performance API not available for memory estimation', 'SkillSandbox'); }
+    } catch {
+      logger.warn('Performance API not available for memory estimation', 'SkillSandbox');
+    }
     const usage = process.memoryUsage?.();
     return usage ? usage.heapUsed / (1024 * 1024) : 0;
   }
@@ -396,18 +410,26 @@ export class SkillSandbox {
               resolve({
                 success: false,
                 error: `Output size ${serialized.length} exceeds limit ${this.config.maxOutputSize}`,
-                executionTimeMs, memoryUsedMB: 0, permissionViolations: [],
+                executionTimeMs,
+                memoryUsedMB: 0,
+                permissionViolations: [],
               });
             } else {
               resolve({
-                success: true, output: msg.output,
-                executionTimeMs, memoryUsedMB: 0, permissionViolations: [],
+                success: true,
+                output: msg.output,
+                executionTimeMs,
+                memoryUsedMB: 0,
+                permissionViolations: [],
               });
             }
           } else {
             resolve({
-              success: false, error: msg.error,
-              executionTimeMs, memoryUsedMB: 0, permissionViolations: [],
+              success: false,
+              error: msg.error,
+              executionTimeMs,
+              memoryUsedMB: 0,
+              permissionViolations: [],
             });
           }
         });
@@ -429,8 +451,11 @@ export class SkillSandbox {
     } catch (error) {
       if (error instanceof Error && error.message.includes('timeout')) {
         return {
-          success: false, error: error.message,
-          executionTimeMs: Date.now() - startTime, memoryUsedMB: 0, permissionViolations,
+          success: false,
+          error: error.message,
+          executionTimeMs: Date.now() - startTime,
+          memoryUsedMB: 0,
+          permissionViolations,
         };
       }
       return this.execute(fn, options);
@@ -448,7 +473,13 @@ export class SkillSandbox {
   reset(): void {
     this.executionCount = 0;
     for (const worker of this.workerPool) {
-      try { worker.terminate(); } catch (e) { logger.warn('Worker terminate failed during reset', 'SkillSandbox', { error: e instanceof Error ? e.message : String(e) }); }
+      try {
+        worker.terminate();
+      } catch (e) {
+        logger.warn('Worker terminate failed during reset', 'SkillSandbox', {
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
     }
     this.workerPool = [];
   }

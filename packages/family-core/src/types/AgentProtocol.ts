@@ -108,10 +108,16 @@ export interface AgentConfig {
 }
 
 export interface AgentEvent {
-  type: 'agent_created' | 'agent_updated' | 'agent_deleted' |
-        'capability_added' | 'capability_removed' |
-        'message_sent' | 'message_received' |
-        'command_executed' | 'error_occurred';
+  type:
+    | 'agent_created'
+    | 'agent_updated'
+    | 'agent_deleted'
+    | 'capability_added'
+    | 'capability_removed'
+    | 'message_sent'
+    | 'message_received'
+    | 'command_executed'
+    | 'error_occurred';
   data: any;
   timestamp: number;
 }

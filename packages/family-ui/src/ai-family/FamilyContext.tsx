@@ -70,11 +70,11 @@ export function FamilyProvider({ children }: FamilyProviderProps) {
 
   // 成员相关方法
   const getMember = (id: string): FamilyMember | undefined => {
-    return store.members.find(m => m.id === id);
+    return store.members.find((m) => m.id === id);
   };
 
   const getOnlineMembers = (): FamilyMember[] => {
-    return store.members.filter(m => m.status !== 'idle');
+    return store.members.filter((m) => m.status !== 'idle');
   };
 
   const getMemberCount = (): number => {
@@ -82,7 +82,7 @@ export function FamilyProvider({ children }: FamilyProviderProps) {
   };
 
   const getOnlineCount = (): number => {
-    return store.members.filter(m => m.status !== 'idle').length;
+    return store.members.filter((m) => m.status !== 'idle').length;
   };
 
   // 活动相关方法
@@ -96,11 +96,11 @@ export function FamilyProvider({ children }: FamilyProviderProps) {
 
   // 消息相关方法
   const getUnreadMessages = (): FamilyMessage[] => {
-    return store.messages.filter(m => !m.read);
+    return store.messages.filter((m) => !m.read);
   };
 
   const getUnreadMessageCount = (): number => {
-    return store.messages.filter(m => !m.read).length;
+    return store.messages.filter((m) => !m.read).length;
   };
 
   const getMessageCount = (): number => {
@@ -113,7 +113,7 @@ export function FamilyProvider({ children }: FamilyProviderProps) {
   };
 
   const getCompletedCourses = (): number => {
-    return Object.values(store.learningProgress).filter(p => p === 100).length;
+    return Object.values(store.learningProgress).filter((p) => p === 100).length;
   };
 
   // 统计相关方法
@@ -122,14 +122,16 @@ export function FamilyProvider({ children }: FamilyProviderProps) {
   };
 
   const getAverageGrowth = (): number => {
-    if (store.members.length === 0) { return 0; }
+    if (store.members.length === 0) {
+      return 0;
+    }
     const total = store.members.reduce((sum, m) => sum + m.growth, 0);
     return Math.round(total / store.members.length);
   };
 
   // 状态相关方法
   const isOnline = (): boolean => {
-    return store.members.some(m => m.status !== 'idle');
+    return store.members.some((m) => m.status !== 'idle');
   };
 
   const isSyncing = (): boolean => {
@@ -161,37 +163,27 @@ export function FamilyProvider({ children }: FamilyProviderProps) {
       isOnline,
       isSyncing,
     }),
-    [
-      store.members,
-      store.activities,
-      store.messages,
-      store.learningProgress,
-      store.isSyncing,
-    ]
+    [store.members, store.activities, store.messages, store.learningProgress, store.isSyncing],
   );
 
-  return (
-    <FamilyContext.Provider value={contextValue}>
-      {children}
-    </FamilyContext.Provider>
-  );
+  return <FamilyContext.Provider value={contextValue}>{children}</FamilyContext.Provider>;
 }
 
 // ═══ Hook ═══
 
 /**
  * useFamily Hook
- * 
+ *
  * 提供便捷的 AI Family 数据访问方法
- * 
+ *
  * @example
  * ```tsx
  * function MyComponent() {
  *   const { getOnlineMembers, getUnreadMessageCount } = useFamily();
- *   
+ *
  *   const onlineMembers = getOnlineMembers();
  *   const unreadCount = getUnreadMessageCount();
- *   
+ *
  *   return (
  *     <div>
  *       <p>在线成员: {onlineMembers.length}</p>
@@ -213,7 +205,7 @@ export function useFamily(): FamilyContextType {
 
 /**
  * useOnlineMembers Hook
- * 
+ *
  * 快速获取在线成员列表
  */
 export function useOnlineMembers(): FamilyMember[] {
@@ -223,7 +215,7 @@ export function useOnlineMembers(): FamilyMember[] {
 
 /**
  * useUnreadMessages Hook
- * 
+ *
  * 快速获取未读消息列表
  */
 export function useUnreadMessages(): FamilyMessage[] {
@@ -233,7 +225,7 @@ export function useUnreadMessages(): FamilyMessage[] {
 
 /**
  * useRecentActivities Hook
- * 
+ *
  * 快速获取最近活动列表
  */
 export function useRecentActivities(limit: number = 10): FamilyActivity[] {
@@ -243,11 +235,18 @@ export function useRecentActivities(limit: number = 10): FamilyActivity[] {
 
 /**
  * useFamilyStats Hook
- * 
+ *
  * 快速获取家庭统计数据
  */
 export function useFamilyStats() {
-  const { getMemberCount, getOnlineCount, getActivityCount, getMessageCount, getTotalContribution, getAverageGrowth } = useFamily();
+  const {
+    getMemberCount,
+    getOnlineCount,
+    getActivityCount,
+    getMessageCount,
+    getTotalContribution,
+    getAverageGrowth,
+  } = useFamily();
 
   return useMemo(
     () => ({
@@ -258,6 +257,6 @@ export function useFamilyStats() {
       totalContribution: getTotalContribution(),
       averageGrowth: getAverageGrowth(),
     }),
-    []
+    [],
   );
 }

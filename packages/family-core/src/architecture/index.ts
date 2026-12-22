@@ -31,12 +31,7 @@ export {
   五标标签,
   五化标签,
 } from './五维评估引擎.js';
-export type {
-  五维指标,
-  五维评估报告,
-  五高评估,
-  五标评估,
-} from './五维评估引擎.js';
+export type { 五维指标, 五维评估报告, 五高评估, 五标评估 } from './五维评估引擎.js';
 
 export {
   五环自进化引擎,
@@ -46,12 +41,7 @@ export {
   五环负责家人,
   YYC3_ECOSYSTEM,
 } from './五环自进化引擎.js';
-export type {
-  五环名称,
-  五环状态,
-  五环执行结果,
-  自进化报告,
-} from './五环自进化引擎.js';
+export type { 五环名称, 五环状态, 五环执行结果, 自进化报告 } from './五环自进化引擎.js';
 
 // 家族宪章 — 标头标尾 · 徽章 · 家人档案
 export {
@@ -67,6 +57,4 @@ export {
   生成NPM徽章栏,
   生成全员徽章行,
 } from './家族宪章.js';
-export type {
-  家人档案,
-} from './家族宪章.js';
+export type { 家人档案 } from './家族宪章.js';

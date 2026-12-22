@@ -37,14 +37,14 @@ export class InternalErrorExtended extends Error {
 // ═══ 错误分类 ═══
 
 export enum ErrorCategory {
-  NETWORK      = 'network',
-  API          = 'api',
-  VALIDATION   = 'validation',
-  TIMEOUT      = 'timeout',
-  INTERNAL     = 'internal',
-  SECURITY     = 'security',
-  RESOURCE     = 'resource',
-  UNKNOWN      = 'unknown',
+  NETWORK = 'network',
+  API = 'api',
+  VALIDATION = 'validation',
+  TIMEOUT = 'timeout',
+  INTERNAL = 'internal',
+  SECURITY = 'security',
+  RESOURCE = 'resource',
+  UNKNOWN = 'unknown',
 }
 
 export interface ErrorEvent {
@@ -126,7 +126,10 @@ export class ErrorHandler extends EventEmitter {
 
     // 采样
     if (Math.random() < this.config.sampleRate) {
-      const level = category === ErrorCategory.INTERNAL || category === ErrorCategory.SECURITY ? 'error' : 'warn';
+      const level =
+        category === ErrorCategory.INTERNAL || category === ErrorCategory.SECURITY
+          ? 'error'
+          : 'warn';
       logger[level](`[${category}] ${error.message}`, 'ErrorHandler', { errorId: key, context });
     }
 
@@ -290,7 +293,7 @@ export class ErrorBoundary extends EventEmitter {
 
         // 指数退避等待
         const delay = this.config.retryDelay * Math.pow(this.config.backoffFactor, attempt);
-        await new Promise(r => setTimeout(r, delay));
+        await new Promise((r) => setTimeout(r, delay));
       }
     }
 

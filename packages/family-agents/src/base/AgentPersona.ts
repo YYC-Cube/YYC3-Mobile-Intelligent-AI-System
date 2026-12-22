@@ -69,7 +69,11 @@ export class AgentPersona {
   public readonly config: AgentPersonaConfig;
 
   constructor(profile: FamilyMemberProfile, overrides?: Partial<AgentPersonaConfig>) {
-    const traits = { ...DEFAULT_TRAITS, ...DEFAULT_TONES[profile.emotionTone], ...overrides?.traits };
+    const traits = {
+      ...DEFAULT_TRAITS,
+      ...DEFAULT_TONES[profile.emotionTone],
+      ...overrides?.traits,
+    };
     this.config = {
       memberId: profile.id,
       name: profile.name,

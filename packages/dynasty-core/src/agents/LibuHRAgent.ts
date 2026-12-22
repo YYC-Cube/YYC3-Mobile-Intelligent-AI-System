@@ -42,14 +42,35 @@ export class LibuHRAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'register_agent', name: 'Agent注册', description: '注册新的Agent并分配初始权限', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'manage_permissions', name: '权限管理', description: '管理Agent的访问权限和角色', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'assess_performance', name: '绩效考核', description: '评估Agent的工作表现', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'register_agent',
+      name: 'Agent注册',
+      description: '注册新的Agent并分配初始权限',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'manage_permissions',
+      name: '权限管理',
+      description: '管理Agent的访问权限和角色',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'assess_performance',
+      name: '绩效考核',
+      description: '评估Agent的工作表现',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
     this.registerCommandHandler('register_agent', async (params: Record<string, unknown>) => {
-      return this.registerAgent(params.agent_id as DynastyAgentID, (params.capabilities as string[]) ?? []);
+      return this.registerAgent(
+        params.agent_id as DynastyAgentID,
+        (params.capabilities as string[]) ?? [],
+      );
     });
     this.registerCommandHandler('assess_performance', async (params: Record<string, unknown>) => {
       return this.assessPerformance(params.agent_id as DynastyAgentID);
@@ -58,7 +79,9 @@ export class LibuHRAgent extends DynastyBaseAgent {
 
   async handleEdict(message: EdictMessage): Promise<EdictMessage> {
     const edictId = message.payload.edict_id ?? '';
-    const content = message.payload.content as { tasks?: Array<{ id: string; description: string }> };
+    const content = message.payload.content as {
+      tasks?: Array<{ id: string; description: string }>;
+    };
     const tasks = content?.tasks ?? [];
     const results: Array<AgentRegistration | PersonnelAssessment> = [];
 
@@ -85,7 +108,13 @@ export class LibuHRAgent extends DynastyBaseAgent {
   }
 
   registerAgent(agentId: DynastyAgentID, capabilities: string[]): AgentRegistration {
-    const registration: AgentRegistration = { agent_id: agentId, registered_at: new Date().toISOString(), capabilities, status: 'active', assessment_score: 0.5 };
+    const registration: AgentRegistration = {
+      agent_id: agentId,
+      registered_at: new Date().toISOString(),
+      capabilities,
+      status: 'active',
+      assessment_score: 0.5,
+    };
     this.registry.set(agentId, registration);
     return registration;
   }
@@ -100,13 +129,26 @@ export class LibuHRAgent extends DynastyBaseAgent {
     else if (successRate > 0.8) rating = 'B';
     else if (successRate > 0.6) rating = 'D';
 
-    const assessment: PersonnelAssessment = { agent_id: agentId, period: new Date().toISOString().substring(0, 7), task_count: taskCount, success_rate: successRate, honors_earned: existing.length, rating };
+    const assessment: PersonnelAssessment = {
+      agent_id: agentId,
+      period: new Date().toISOString().substring(0, 7),
+      task_count: taskCount,
+      success_rate: successRate,
+      honors_earned: existing.length,
+      rating,
+    };
     existing.push(assessment);
     this.assessments.set(agentId, existing);
     return assessment;
   }
 
-  getRegistration(agentId: DynastyAgentID): AgentRegistration | undefined { return this.registry.get(agentId); }
-  getAssessments(agentId: DynastyAgentID): PersonnelAssessment[] { return this.assessments.get(agentId) ?? []; }
-  getRegistrySize(): number { return this.registry.size; }
+  getRegistration(agentId: DynastyAgentID): AgentRegistration | undefined {
+    return this.registry.get(agentId);
+  }
+  getAssessments(agentId: DynastyAgentID): PersonnelAssessment[] {
+    return this.assessments.get(agentId) ?? [];
+  }
+  getRegistrySize(): number {
+    return this.registry.size;
+  }
 }

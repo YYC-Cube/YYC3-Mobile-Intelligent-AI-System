@@ -24,7 +24,11 @@ export interface ReviewResult {
   suggestions: string[];
 }
 
-const RISK_PATTERNS: Array<{ pattern: RegExp; issue: string; severity: 'high' | 'medium' | 'low' }> = [
+const RISK_PATTERNS: Array<{
+  pattern: RegExp;
+  issue: string;
+  severity: 'high' | 'medium' | 'low';
+}> = [
   { pattern: /删除.*数据库|DROP\s/i, issue: '危险操作: 可能导致数据丢失', severity: 'high' },
   { pattern: /生产环境|线上/i, issue: '涉及生产环境操作', severity: 'high' },
   { pattern: /权限.*开放|所有人/i, issue: '权限设置过于宽松', severity: 'high' },
@@ -41,14 +45,36 @@ export class MenxiaAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'review_memorial', name: '审议奏章', description: '审查中书省草拟的执行方案', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'veto_plan', name: '封驳', description: '封驳有问题的方案，退回中书省修订', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'approve_plan', name: '准奏', description: '批准方案并转发尚书省执行', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'review_memorial',
+      name: '审议奏章',
+      description: '审查中书省草拟的执行方案',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'veto_plan',
+      name: '封驳',
+      description: '封驳有问题的方案，退回中书省修订',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'approve_plan',
+      name: '准奏',
+      description: '批准方案并转发尚书省执行',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
     this.registerCommandHandler('review_memorial', async (params: Record<string, unknown>) => {
-      return this.reviewMemorial(params.edict_id as string, params.plan as string, (params.subtasks as any[]) ?? []);
+      return this.reviewMemorial(
+        params.edict_id as string,
+        params.plan as string,
+        (params.subtasks as any[]) ?? [],
+      );
     });
   }
 
@@ -56,12 +82,19 @@ export class MenxiaAgent extends DynastyBaseAgent {
     if (message.type === 'memorial') {
       return this.handleMemorial(message);
     }
-    return [createEdictMessage('menxia', message.from, message.type, {
-      edict_id: message.payload.edict_id, content: { acknowledged: true },
-    })];
+    return [
+      createEdictMessage('menxia', message.from, message.type, {
+        edict_id: message.payload.edict_id,
+        content: { acknowledged: true },
+      }),
+    ];
   }
 
-  reviewMemorial(edictId: string, plan: string, subtasks: Array<{ description: string }>): ReviewResult {
+  reviewMemorial(
+    edictId: string,
+    plan: string,
+    subtasks: Array<{ description: string }>,
+  ): ReviewResult {
     const issues: string[] = [];
     const suggestions: string[] = [];
 
@@ -86,14 +119,24 @@ export class MenxiaAgent extends DynastyBaseAgent {
       suggestions.push('建议合并相关子任务');
     }
 
-    const hasHigh = issues.some(i => i.includes('[HIGH]'));
-    const verdict: ReviewVerdict = hasHigh ? 'rejected' : issues.length > 0 ? 'revision_requested' : 'approved';
+    const hasHigh = issues.some((i) => i.includes('[HIGH]'));
+    const verdict: ReviewVerdict = hasHigh
+      ? 'rejected'
+      : issues.length > 0
+        ? 'revision_requested'
+        : 'approved';
 
     if (verdict === 'approved') suggestions.push('方案合理，准予执行');
     else if (verdict === 'revision_requested') suggestions.push('请修订后重新提交');
     else suggestions.push('方案存在严重风险，需重新草拟');
 
-    const result: ReviewResult = { edict_id: edictId, verdict, comments: this.generateComments(verdict, issues), issues, suggestions };
+    const result: ReviewResult = {
+      edict_id: edictId,
+      verdict,
+      comments: this.generateComments(verdict, issues),
+      issues,
+      suggestions,
+    };
     const history = this.reviewHistory.get(edictId) ?? [];
     history.push(result);
     this.reviewHistory.set(edictId, history);
@@ -115,13 +158,26 @@ export class MenxiaAgent extends DynastyBaseAgent {
     return createEdictMessage('menxia', target, 'review', {
       edict_id: edictId,
       title: `审议结果: ${result.verdict === 'approved' ? '准奏' : '封驳'}`,
-      content: { edict_id: edictId, verdict: result.verdict, comments: result.comments, issues: result.issues, suggestions: result.suggestions, reviewer: 'menxia' },
+      content: {
+        edict_id: edictId,
+        verdict: result.verdict,
+        comments: result.comments,
+        issues: result.issues,
+        suggestions: result.suggestions,
+        reviewer: 'menxia',
+      },
       metadata: { review_round: this.reviewHistory.get(edictId)?.length ?? 1 },
     });
   }
 
   private generateComments(verdict: ReviewVerdict, issues: string[]): string {
-    const prefix: Record<ReviewVerdict, string> = { approved: '门下省审议通过', revision_requested: '门下省建议修订', rejected: '门下省封驳' };
-    return issues.length === 0 ? prefix[verdict] : `${prefix[verdict]}。发现问题: ${issues.join('; ')}`;
+    const prefix: Record<ReviewVerdict, string> = {
+      approved: '门下省审议通过',
+      revision_requested: '门下省建议修订',
+      rejected: '门下省封驳',
+    };
+    return issues.length === 0
+      ? prefix[verdict]
+      : `${prefix[verdict]}。发现问题: ${issues.join('; ')}`;
   }
 }

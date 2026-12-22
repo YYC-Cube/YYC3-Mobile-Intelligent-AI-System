@@ -27,7 +27,8 @@ export function themeToCSSVariables(theme: ThemeConfig): Record<string, string> 
     vars[`--yyc3-radius-${camelToKebab(key)}`] = `${value}px`;
   }
   for (const [key, value] of Object.entries(theme.typography)) {
-    const v = typeof value === 'number' ? (key.includes('Weight') ? `${value}` : `${value}px`) : value;
+    const v =
+      typeof value === 'number' ? (key.includes('Weight') ? `${value}` : `${value}px`) : value;
     vars[`--yyc3-typo-${camelToKebab(key)}`] = v;
   }
   for (const [key, value] of Object.entries(theme.shadows)) {
@@ -40,7 +41,8 @@ export function themeToCSSVariables(theme: ThemeConfig): Record<string, string> 
     vars[`--yyc3-layout-${camelToKebab(key)}`] = `${value}px`;
   }
   for (const [key, value] of Object.entries(theme.animation)) {
-    vars[`--yyc3-anim-${camelToKebab(key)}`] = typeof value === 'boolean' ? (value ? '1' : '0') : `${value}ms`;
+    vars[`--yyc3-anim-${camelToKebab(key)}`] =
+      typeof value === 'boolean' ? (value ? '1' : '0') : `${value}ms`;
   }
   for (const [memberId, color] of Object.entries(theme.memberColors)) {
     vars[`--yyc3-member-${memberId}`] = color;

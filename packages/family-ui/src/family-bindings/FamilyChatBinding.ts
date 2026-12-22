@@ -62,7 +62,9 @@ export class FamilyChatBinding extends EventEmitter {
       id: `chat-${Date.now()}-agent-${Math.random().toString(36).substring(2, 6)}`,
       role: 'agent',
       text: response.success
-        ? (typeof response.data === 'string' ? response.data : JSON.stringify(response.data))
+        ? typeof response.data === 'string'
+          ? response.data
+          : JSON.stringify(response.data)
         : `[Error] ${response.error?.message ?? 'Unknown error'}`,
       timestamp: Date.now(),
       metadata: {

@@ -20,7 +20,8 @@ export const diversityRankingSkill = defineSkill(
     name: 'Diversity Ranking',
     version: '1.0.0',
     owner: 'bole',
-    description: 'Diversifies and re-ranks recommendation results using MMR (Maximal Marginal Relevance) strategy.',
+    description:
+      'Diversifies and re-ranks recommendation results using MMR (Maximal Marginal Relevance) strategy.',
     category: 'recommendation',
     parameters: [
       {
@@ -54,10 +55,10 @@ export const diversityRankingSkill = defineSkill(
       return { diversified: [], originalCount: 0 };
     }
 
-    const scored = items.map(item => ({
+    const scored = items.map((item) => ({
       id: String(item.id ?? ''),
       relevance: Number(item.score ?? item.relevance ?? 0.5),
-      features: item.features as number[] ?? [],
+      features: (item.features as number[]) ?? [],
     }));
 
     const selected: typeof scored = [];
@@ -69,9 +70,10 @@ export const diversityRankingSkill = defineSkill(
 
       for (let i = 0; i < remaining.length; i++) {
         const relevance = remaining[i]!.relevance;
-        const maxSimilarity = selected.length === 0
-          ? 0
-          : Math.max(...selected.map(s => itemSimilarity(remaining[i]!, s)));
+        const maxSimilarity =
+          selected.length === 0
+            ? 0
+            : Math.max(...selected.map((s) => itemSimilarity(remaining[i]!, s)));
         const mmr = lambda * relevance - (1 - lambda) * maxSimilarity;
 
         if (mmr > bestMMR) {
@@ -84,7 +86,7 @@ export const diversityRankingSkill = defineSkill(
     }
 
     return {
-      diversified: selected.map(s => ({ id: s.id, relevance: s.relevance })),
+      diversified: selected.map((s) => ({ id: s.id, relevance: s.relevance })),
       originalCount: items.length,
       selectedCount: selected.length,
       lambda,

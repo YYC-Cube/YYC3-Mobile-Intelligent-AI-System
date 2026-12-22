@@ -21,13 +21,13 @@ import { COMPONENT_TO_MEMBER, discoverComponents } from './nvidia-bridge.js';
 
 const MEMBER_INFO: Record<string, { name: string; title: string; emoji: string }> = {
   'meta-oracle': { name: '元启·天枢', title: '天枢 · Meta-Oracle', emoji: '⚙️' },
-  'thinker':     { name: '语枢·万物', title: '思想家 · Thinker',   emoji: '🧠' },
-  'creative':    { name: '创想·灵韵', title: '灵韵 · Creative',    emoji: '🎨' },
-  'prophet':     { name: '预见·先知', title: '预言家 · Prophet',   emoji: '🔮' },
-  'navigator':   { name: '言启·千行', title: '领航者 · Navigator', emoji: '👂' },
-  'sentinel':    { name: '智云·守护', title: '守护者 · Sentinel',  emoji: '🛡️' },
-  'master':      { name: '格物·宗师', title: '宗师 · Master',      emoji: '⚖️' },
-  'bolero':      { name: '千里·伯乐', title: '伯乐 · Bolero',      emoji: '⭐' },
+  thinker: { name: '语枢·万物', title: '思想家 · Thinker', emoji: '🧠' },
+  creative: { name: '创想·灵韵', title: '灵韵 · Creative', emoji: '🎨' },
+  prophet: { name: '预见·先知', title: '预言家 · Prophet', emoji: '🔮' },
+  navigator: { name: '言启·千行', title: '领航者 · Navigator', emoji: '👂' },
+  sentinel: { name: '智云·守护', title: '守护者 · Sentinel', emoji: '🛡️' },
+  master: { name: '格物·宗师', title: '宗师 · Master', emoji: '⚖️' },
+  bolero: { name: '千里·伯乐', title: '伯乐 · Bolero', emoji: '⭐' },
 };
 
 export interface MemberNVSummary {
@@ -48,8 +48,14 @@ export function getMemberNVIDIASummary(): MemberNVSummary[] {
 
   for (const [id, info] of Object.entries(MEMBER_INFO)) {
     grouped.set(id, {
-      memberId: id, memberName: info.name, title: info.title, emoji: info.emoji,
-      components: [], totalComponents: 0, totalSkills: 0, signedSkills: 0,
+      memberId: id,
+      memberName: info.name,
+      title: info.title,
+      emoji: info.emoji,
+      components: [],
+      totalComponents: 0,
+      totalSkills: 0,
+      signedSkills: 0,
     });
   }
 
@@ -57,7 +63,11 @@ export function getMemberNVIDIASummary(): MemberNVSummary[] {
     const mid = COMPONENT_TO_MEMBER[comp.name] ?? 'meta-oracle';
     const g = grouped.get(mid);
     if (g) {
-      g.components.push({ name: comp.name, skills: comp.totalSkills, avgSecurity: comp.avgSecurity });
+      g.components.push({
+        name: comp.name,
+        skills: comp.totalSkills,
+        avgSecurity: comp.avgSecurity,
+      });
       g.totalComponents++;
       g.totalSkills += comp.totalSkills;
       g.signedSkills += comp.signedSkills;
@@ -74,12 +84,28 @@ export function getMemberNVIDIASummary(): MemberNVSummary[] {
 
 /** 8 位家人总览 */
 export const NVIDIA_MEMBER_OVERVIEW = [
-  { memberId: 'meta-oracle', emoji: '⚙️', summary: 'AIQ + cuOpt + cuFOLIO + NemoClaw + RAG — 指挥调度 5 组件' },
-  { memberId: 'thinker',     emoji: '🧠', summary: 'NeMo 全家桶 + Megatron + cuDF/cuPyNumeric + Data Designer — 9 组件' },
-  { memberId: 'creative',    emoji: '🎨', summary: 'TAO 视觉 + VSS + DeepStream + DALI — 4 组件' },
-  { memberId: 'prophet',     emoji: '🔮', summary: 'Physical AI + Earth-2 + PhysicsNeMo + 医疗 — 5 组件' },
-  { memberId: 'master',      emoji: '⚖️', summary: 'TileGym GPU + CUDA-Q 量子 + Skill Card — 3 组件' },
-  { memberId: 'sentinel',    emoji: '🛡️', summary: 'Dynamo 推理 + Holoscan 边缘 — 3 组件' },
-  { memberId: 'navigator',   emoji: '👂', summary: 'Nemotron Speech + NeMo Retriever — 对话入口 2 组件' },
-  { memberId: 'bolero',      emoji: '⭐', summary: '间接触达 — 通过 Agentic AI 组件调用' },
+  {
+    memberId: 'meta-oracle',
+    emoji: '⚙️',
+    summary: 'AIQ + cuOpt + cuFOLIO + NemoClaw + RAG — 指挥调度 5 组件',
+  },
+  {
+    memberId: 'thinker',
+    emoji: '🧠',
+    summary: 'NeMo 全家桶 + Megatron + cuDF/cuPyNumeric + Data Designer — 9 组件',
+  },
+  { memberId: 'creative', emoji: '🎨', summary: 'TAO 视觉 + VSS + DeepStream + DALI — 4 组件' },
+  {
+    memberId: 'prophet',
+    emoji: '🔮',
+    summary: 'Physical AI + Earth-2 + PhysicsNeMo + 医疗 — 5 组件',
+  },
+  { memberId: 'master', emoji: '⚖️', summary: 'TileGym GPU + CUDA-Q 量子 + Skill Card — 3 组件' },
+  { memberId: 'sentinel', emoji: '🛡️', summary: 'Dynamo 推理 + Holoscan 边缘 — 3 组件' },
+  {
+    memberId: 'navigator',
+    emoji: '👂',
+    summary: 'Nemotron Speech + NeMo Retriever — 对话入口 2 组件',
+  },
+  { memberId: 'bolero', emoji: '⭐', summary: '间接触达 — 通过 Agentic AI 组件调用' },
 ];

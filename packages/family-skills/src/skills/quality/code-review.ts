@@ -20,7 +20,8 @@ export const codeReviewSkill = defineSkill(
     name: 'Code Review',
     version: '1.0.0',
     owner: 'grandmaster',
-    description: 'Automated code review — checks for bugs, anti-patterns, maintainability issues, and provides improvement suggestions.',
+    description:
+      'Automated code review — checks for bugs, anti-patterns, maintainability issues, and provides improvement suggestions.',
     category: 'quality',
     parameters: [
       {
@@ -41,15 +42,62 @@ export const codeReviewSkill = defineSkill(
     const code = String(params.code ?? '');
     const context = String(params.context ?? '');
 
-    const issues: Array<{ severity: string; category: string; message: string; suggestion: string }> = [];
+    const issues: Array<{
+      severity: string;
+      category: string;
+      message: string;
+      suggestion: string;
+    }> = [];
 
-    const patterns: Array<{ regex: RegExp; severity: string; category: string; message: string; suggestion: string }> = [
-      { regex: /==\s*(?:null|undefined|true|false|0|['"])/g, severity: 'medium', category: 'bug-risk', message: 'Loose equality comparison', suggestion: 'Use === for strict equality.' },
-      { regex: /var\s+/g, severity: 'low', category: 'style', message: 'Uses var instead of let/const', suggestion: 'Use const or let instead of var.' },
-      { regex: /callback\s*\([^)]*\)\s*\{[^}]*callback\s*\(/g, severity: 'high', category: 'maintainability', message: 'Nested callbacks (callback hell)', suggestion: 'Refactor to use async/await or Promises.' },
-      { regex: /async\s+function\s+\w+\s*\([^)]*\)\s*\{[^}]*await[^}]*await[^}]*await/gs, severity: 'medium', category: 'performance', message: 'Sequential awaits that could be parallel', suggestion: 'Use Promise.all() for independent async operations.' },
-      { regex: /catch\s*\([^)]*\)\s*\{\s*\}/g, severity: 'high', category: 'error-handling', message: 'Empty catch block', suggestion: 'Handle the error or at least log it.' },
-      { regex: /new\s+Date\(\)\.getTime\(\)/g, severity: 'low', category: 'style', message: 'Verbose date timestamp', suggestion: 'Use Date.now() instead.' },
+    const patterns: Array<{
+      regex: RegExp;
+      severity: string;
+      category: string;
+      message: string;
+      suggestion: string;
+    }> = [
+      {
+        regex: /==\s*(?:null|undefined|true|false|0|['"])/g,
+        severity: 'medium',
+        category: 'bug-risk',
+        message: 'Loose equality comparison',
+        suggestion: 'Use === for strict equality.',
+      },
+      {
+        regex: /var\s+/g,
+        severity: 'low',
+        category: 'style',
+        message: 'Uses var instead of let/const',
+        suggestion: 'Use const or let instead of var.',
+      },
+      {
+        regex: /callback\s*\([^)]*\)\s*\{[^}]*callback\s*\(/g,
+        severity: 'high',
+        category: 'maintainability',
+        message: 'Nested callbacks (callback hell)',
+        suggestion: 'Refactor to use async/await or Promises.',
+      },
+      {
+        regex: /async\s+function\s+\w+\s*\([^)]*\)\s*\{[^}]*await[^}]*await[^}]*await/gs,
+        severity: 'medium',
+        category: 'performance',
+        message: 'Sequential awaits that could be parallel',
+        suggestion: 'Use Promise.all() for independent async operations.',
+      },
+      {
+        regex: /catch\s*\([^)]*\)\s*\{\s*\}/g,
+        severity: 'high',
+        category: 'error-handling',
+        message: 'Empty catch block',
+        suggestion: 'Handle the error or at least log it.',
+      },
+      {
+        regex: /new\s+Date\(\)\.getTime\(\)/g,
+        severity: 'low',
+        category: 'style',
+        message: 'Verbose date timestamp',
+        suggestion: 'Use Date.now() instead.',
+      },
     ];
 
     for (const pattern of patterns) {
@@ -84,7 +132,13 @@ export const codeReviewSkill = defineSkill(
       });
     }
 
-    const overallScore = Math.max(0, 1 - issues.filter(i => i.severity === 'high').length * 0.2 - issues.filter(i => i.severity === 'medium').length * 0.1 - issues.filter(i => i.severity === 'low').length * 0.05);
+    const overallScore = Math.max(
+      0,
+      1 -
+        issues.filter((i) => i.severity === 'high').length * 0.2 -
+        issues.filter((i) => i.severity === 'medium').length * 0.1 -
+        issues.filter((i) => i.severity === 'low').length * 0.05,
+    );
 
     return {
       score: overallScore,
@@ -92,9 +146,9 @@ export const codeReviewSkill = defineSkill(
       issues,
       summary: {
         total: issues.length,
-        high: issues.filter(i => i.severity === 'high').length,
-        medium: issues.filter(i => i.severity === 'medium').length,
-        low: issues.filter(i => i.severity === 'low').length,
+        high: issues.filter((i) => i.severity === 'high').length,
+        medium: issues.filter((i) => i.severity === 'medium').length,
+        low: issues.filter((i) => i.severity === 'low').length,
       },
       complexity,
       linesOfCode: lines,

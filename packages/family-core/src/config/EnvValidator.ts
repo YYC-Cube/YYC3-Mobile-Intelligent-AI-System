@@ -31,12 +31,22 @@ export interface EnvVarDef {
 /** 预定义的校验规则 */
 export const REQUIRED_ENV_VARS: EnvVarDef[] = [
   { key: 'NODE_ENV', required: false, defaultValue: 'development', description: '运行环境' },
-  { key: 'LOG_LEVEL', required: false, defaultValue: 'info', description: '日志级别 (debug|info|warn|error)' },
+  {
+    key: 'LOG_LEVEL',
+    required: false,
+    defaultValue: 'info',
+    description: '日志级别 (debug|info|warn|error)',
+  },
   { key: 'LOG_FORMAT', required: false, defaultValue: 'text', description: '日志格式 (text|json)' },
   { key: 'OPENAI_API_KEY', required: false, description: 'OpenAI API Key' },
   { key: 'ANTHROPIC_API_KEY', required: false, description: 'Anthropic API Key' },
   { key: 'GOOGLE_API_KEY', required: false, description: 'Google AI API Key (Gemini)' },
-  { key: 'REDIS_URL', required: false, defaultValue: 'redis://localhost:6379', description: 'Redis 连接 URL' },
+  {
+    key: 'REDIS_URL',
+    required: false,
+    defaultValue: 'redis://localhost:6379',
+    description: 'Redis 连接 URL',
+  },
   { key: 'OTEL_EXPORTER_OTLP_ENDPOINT', required: false, description: 'OpenTelemetry OTLP 端点' },
   { key: 'PORT', required: false, defaultValue: '3000', description: 'HTTP 服务端口' },
 ];

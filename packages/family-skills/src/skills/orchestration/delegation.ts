@@ -21,7 +21,8 @@ export const delegationSkill = defineSkill(
     name: 'Multi-Agent Delegation',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Multi-agent task delegation with dependency resolution and execution plan generation.',
+    description:
+      'Multi-agent task delegation with dependency resolution and execution plan generation.',
     category: 'orchestration',
     parameters: [
       {
@@ -40,7 +41,16 @@ export const delegationSkill = defineSkill(
   },
   async (params) => {
     const task = String(params.task ?? '');
-    const availableAgents = (params.agents as FamilyMemberId[]) ?? ['qianhang', 'thinker', 'prophet', 'bole', 'tianshu', 'guardian', 'grandmaster', 'grace'];
+    const availableAgents = (params.agents as FamilyMemberId[]) ?? [
+      'qianhang',
+      'thinker',
+      'prophet',
+      'bole',
+      'tianshu',
+      'guardian',
+      'grandmaster',
+      'grace',
+    ];
 
     const subtasks = decomposeTask(task);
     const plan = resolveDependencies(subtasks);
@@ -57,8 +67,8 @@ export const delegationSkill = defineSkill(
       originalTask: task,
       subtaskCount: subtasks.length,
       delegationPlan,
-      executionOrder: delegationPlan.map(d => d.stepId),
-      summary: `Decomposed into ${subtasks.length} subtasks across ${new Set(delegationPlan.map(d => d.assignedTo)).size} agents.`,
+      executionOrder: delegationPlan.map((d) => d.stepId),
+      summary: `Decomposed into ${subtasks.length} subtasks across ${new Set(delegationPlan.map((d) => d.assignedTo)).size} agents.`,
     };
   },
   (params) => {
@@ -82,36 +92,91 @@ function decomposeTask(task: string): Subtask[] {
   const subtasks: Subtask[] = [];
 
   if (lower.includes('分析') || lower.includes('analyz')) {
-    subtasks.push({ id: 'collect', description: 'Collect and preprocess data', assignedTo: 'thinker', dependsOn: [] });
-    subtasks.push({ id: 'analyze', description: 'Perform deep analysis', assignedTo: 'thinker', dependsOn: ['collect'] });
+    subtasks.push({
+      id: 'collect',
+      description: 'Collect and preprocess data',
+      assignedTo: 'thinker',
+      dependsOn: [],
+    });
+    subtasks.push({
+      id: 'analyze',
+      description: 'Perform deep analysis',
+      assignedTo: 'thinker',
+      dependsOn: ['collect'],
+    });
   }
 
   if (lower.includes('安全') || lower.includes('secur')) {
-    subtasks.push({ id: 'audit', description: 'Security audit', assignedTo: 'guardian', dependsOn: [] });
+    subtasks.push({
+      id: 'audit',
+      description: 'Security audit',
+      assignedTo: 'guardian',
+      dependsOn: [],
+    });
   }
 
   if (lower.includes('推荐') || lower.includes('recommend')) {
-    subtasks.push({ id: 'profile', description: 'Build user profile', assignedTo: 'bole', dependsOn: [] });
-    subtasks.push({ id: 'recommend', description: 'Generate recommendations', assignedTo: 'bole', dependsOn: ['profile'] });
+    subtasks.push({
+      id: 'profile',
+      description: 'Build user profile',
+      assignedTo: 'bole',
+      dependsOn: [],
+    });
+    subtasks.push({
+      id: 'recommend',
+      description: 'Generate recommendations',
+      assignedTo: 'bole',
+      dependsOn: ['profile'],
+    });
   }
 
   if (lower.includes('预测') || lower.includes('predict') || lower.includes('forecast')) {
-    subtasks.push({ id: 'data-prep', description: 'Prepare time-series data', assignedTo: 'prophet', dependsOn: [] });
-    subtasks.push({ id: 'predict', description: 'Run prediction model', assignedTo: 'prophet', dependsOn: ['data-prep'] });
+    subtasks.push({
+      id: 'data-prep',
+      description: 'Prepare time-series data',
+      assignedTo: 'prophet',
+      dependsOn: [],
+    });
+    subtasks.push({
+      id: 'predict',
+      description: 'Run prediction model',
+      assignedTo: 'prophet',
+      dependsOn: ['data-prep'],
+    });
   }
 
   if (lower.includes('质量') || lower.includes('quality') || lower.includes('review')) {
-    subtasks.push({ id: 'review', description: 'Quality review', assignedTo: 'grandmaster', dependsOn: [] });
+    subtasks.push({
+      id: 'review',
+      description: 'Quality review',
+      assignedTo: 'grandmaster',
+      dependsOn: [],
+    });
   }
 
   if (lower.includes('创意') || lower.includes('creat') || lower.includes('design')) {
-    subtasks.push({ id: 'creative', description: 'Creative generation', assignedTo: 'grace', dependsOn: [] });
+    subtasks.push({
+      id: 'creative',
+      description: 'Creative generation',
+      assignedTo: 'grace',
+      dependsOn: [],
+    });
   }
 
   if (subtasks.length === 0) {
     subtasks.push(
-      { id: 'understand', description: 'Understand the task requirements', assignedTo: 'qianhang', dependsOn: [] },
-      { id: 'process', description: 'Process and execute the task', assignedTo: 'tianshu', dependsOn: ['understand'] },
+      {
+        id: 'understand',
+        description: 'Understand the task requirements',
+        assignedTo: 'qianhang',
+        dependsOn: [],
+      },
+      {
+        id: 'process',
+        description: 'Process and execute the task',
+        assignedTo: 'tianshu',
+        dependsOn: ['understand'],
+      },
     );
   }
 
@@ -125,7 +190,7 @@ function resolveDependencies(subtasks: Subtask[]): Subtask[] {
   function visit(id: string) {
     if (visited.has(id)) return;
     visited.add(id);
-    const task = subtasks.find(s => s.id === id);
+    const task = subtasks.find((s) => s.id === id);
     if (task) {
       for (const dep of task.dependsOn) visit(dep);
       result.push(task);

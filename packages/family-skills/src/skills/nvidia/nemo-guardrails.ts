@@ -83,7 +83,10 @@ export const nemoGuardrailsSkill = defineSkill(
       const data = (await response.json()) as NeMoGuardrailResult;
       return data;
     } catch (error) {
-      throw new Error(`Guardrails call failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      throw new Error(
+        `Guardrails call failed: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
     }
   },
 );

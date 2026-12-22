@@ -85,10 +85,13 @@ export const rivaTTSSkill = defineSkill(
       return {
         audioBase64: data.audioBase64,
         audioFormat: data.audioFormat ?? 'wav',
-        durationMs: data.durationMs ?? (Date.now() - startTime),
+        durationMs: data.durationMs ?? Date.now() - startTime,
       };
     } catch (error) {
-      throw new Error(`RIVA TTS failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      throw new Error(
+        `RIVA TTS failed: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
     }
   },
 );

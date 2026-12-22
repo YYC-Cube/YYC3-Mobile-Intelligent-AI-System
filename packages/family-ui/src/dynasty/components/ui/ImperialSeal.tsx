@@ -12,9 +12,9 @@
  * ============================================================
  */
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { SealIcon } from "./DynastyIcons.js";
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { SealIcon } from './DynastyIcons.js';
 
 interface ImperialSealProps {
   onSeal?: () => void;
@@ -23,7 +23,12 @@ interface ImperialSealProps {
   className?: string;
 }
 
-export function ImperialSeal({ onSeal, sealed = false, disabled = false, className = "" }: ImperialSealProps) {
+export function ImperialSeal({
+  onSeal,
+  sealed = false,
+  disabled = false,
+  className = '',
+}: ImperialSealProps) {
   const [isPressing, setIsPressing] = useState(false);
   const [isSealed, setIsSealed] = useState(sealed);
 
@@ -50,18 +55,24 @@ export function ImperialSeal({ onSeal, sealed = false, disabled = false, classNa
               rotateX: isPressing ? 0 : 5,
             }}
             exit={{ y: -50, opacity: 0, transition: { duration: 0.3 } }}
-            whileHover={!disabled && !isPressing ? { scale: 1.1, y: -5, boxShadow: "0 8px 32px rgba(212,168,67,0.3)" } : {}}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            whileHover={
+              !disabled && !isPressing
+                ? { scale: 1.1, y: -5, boxShadow: '0 8px 32px rgba(212,168,67,0.3)' }
+                : {}
+            }
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             onClick={handleSeal}
-            className={`w-20 h-20 bg-white/90 rounded-sm shadow-xl flex items-center justify-center cursor-pointer border-2 border-[var(--color-accent-gold)] relative z-20 ${disabled ? "cursor-not-allowed grayscale" : ""}`}
-            style={{ transformStyle: "preserve-3d" }}
+            className={`w-20 h-20 bg-white/90 rounded-sm shadow-xl flex items-center justify-center cursor-pointer border-2 border-[var(--color-accent-gold)] relative z-20 ${disabled ? 'cursor-not-allowed grayscale' : ''}`}
+            style={{ transformStyle: 'preserve-3d' }}
           >
             <div className="absolute -top-6 w-12 h-8 bg-white/90 border-2 border-b-0 border-[var(--color-accent-gold)] rounded-t-lg flex items-center justify-center">
               <SealIcon className="w-6 h-6 text-[var(--color-accent-gold)]" />
             </div>
 
             <div className="w-[80%] h-[80%] border border-[var(--color-accent-vermillion)]/30 flex items-center justify-center">
-              <span className="font-serif text-[var(--color-accent-vermillion)] text-xs font-bold opacity-50">待印</span>
+              <span className="font-serif text-[var(--color-accent-vermillion)] text-xs font-bold opacity-50">
+                待印
+              </span>
             </div>
 
             {isPressing && (
@@ -81,11 +92,16 @@ export function ImperialSeal({ onSeal, sealed = false, disabled = false, classNa
           <motion.div
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 15 }}
             className="absolute z-10 w-20 h-20 border-4 border-[var(--color-accent-vermillion)] flex items-center justify-center shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)] bg-[var(--color-accent-vermillion)]/5"
           >
-            <span className="font-serif text-lg leading-tight text-center writing-vertical-rl text-[var(--color-accent-vermillion)] font-bold" style={{ textShadow: "0 0 2px rgba(200,37,6,0.5)" }}>
-              受命于天<br/>既寿永昌
+            <span
+              className="font-serif text-lg leading-tight text-center writing-vertical-rl text-[var(--color-accent-vermillion)] font-bold"
+              style={{ textShadow: '0 0 2px rgba(200,37,6,0.5)' }}
+            >
+              受命于天
+              <br />
+              既寿永昌
             </span>
           </motion.div>
         )}

@@ -35,7 +35,10 @@ export class ConflictError extends AppError {
 }
 
 export class TimeoutError extends AppError {
-  constructor(message: string, public readonly timeout: number) {
+  constructor(
+    message: string,
+    public readonly timeout: number,
+  ) {
     super(message);
     this.name = 'TimeoutError';
   }

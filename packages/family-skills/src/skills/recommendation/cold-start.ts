@@ -20,7 +20,8 @@ export const coldStartSkill = defineSkill(
     name: 'Cold Start Strategy',
     version: '1.0.0',
     owner: 'bole',
-    description: 'Cold start recommendation strategy — generates initial recommendations for new users based on demographic and context signals.',
+    description:
+      'Cold start recommendation strategy — generates initial recommendations for new users based on demographic and context signals.',
     category: 'recommendation',
     parameters: [
       {
@@ -55,7 +56,9 @@ export const coldStartSkill = defineSkill(
       if (userProfile.interests && Array.isArray(userProfile.interests)) {
         const interests = userProfile.interests as string[];
         const tags = (item.tags as string[]) ?? [];
-        const overlap = interests.filter(i => tags.some(t => t.toLowerCase().includes(i.toLowerCase())));
+        const overlap = interests.filter((i) =>
+          tags.some((t) => t.toLowerCase().includes(i.toLowerCase())),
+        );
         score += overlap.length * 0.15;
       }
 
@@ -68,7 +71,11 @@ export const coldStartSkill = defineSkill(
         score += Number(item.popularity) * 0.1;
       }
 
-      return { item: item.id ?? `item-${idx}`, score: Math.max(0, Math.min(1, score)), reason: `Score: ${score.toFixed(2)}` };
+      return {
+        item: item.id ?? `item-${idx}`,
+        score: Math.max(0, Math.min(1, score)),
+        reason: `Score: ${score.toFixed(2)}`,
+      };
     });
 
     scored.sort((a, b) => b.score - a.score);

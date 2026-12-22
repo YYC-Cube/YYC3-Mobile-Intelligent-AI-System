@@ -20,7 +20,8 @@ export const intentParseSkill = defineSkill(
     name: 'Intent Parsing',
     version: '1.0.0',
     owner: 'qianhang',
-    description: 'Deep intent parsing — extracts structured intent, entities, and slot values from user utterances.',
+    description:
+      'Deep intent parsing — extracts structured intent, entities, and slot values from user utterances.',
     category: 'nlu',
     parameters: [
       {
@@ -110,7 +111,9 @@ export const intentParseSkill = defineSkill(
   },
 );
 
-function extractEntities(text: string): Array<{ type: string; value: string; start: number; end: number }> {
+function extractEntities(
+  text: string,
+): Array<{ type: string; value: string; start: number; end: number }> {
   const entities: Array<{ type: string; value: string; start: number; end: number }> = [];
 
   const timePatterns = [

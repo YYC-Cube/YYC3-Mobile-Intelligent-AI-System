@@ -44,7 +44,16 @@ class Metrics {
     const key = this.buildKey(name, labels);
     let buckets = this.histograms.get(key);
     if (!buckets) {
-      buckets = { count: 0, sum: 0, min: Infinity, max: -Infinity, p50: 0, p95: 0, p99: 0, values: [] };
+      buckets = {
+        count: 0,
+        sum: 0,
+        min: Infinity,
+        max: -Infinity,
+        p50: 0,
+        p95: 0,
+        p99: 0,
+        values: [],
+      };
       this.histograms.set(key, buckets);
     }
     buckets.count++;
@@ -113,7 +122,9 @@ class Metrics {
         lines.push(`# TYPE ${this.sanitize(name)} histogram`);
         lines.push(`${this.sanitize(name)}_count${labels ? `{${labels}` : ''} ${h.count}`);
         lines.push(`${this.sanitize(name)}_sum${labels ? `{${labels}` : ''} ${h.sum}`);
-        lines.push(`${this.sanitize(name)}_bucket{le="0.05"}${labels ? `,${labels}` : ''} ${h.p50}`);
+        lines.push(
+          `${this.sanitize(name)}_bucket{le="0.05"}${labels ? `,${labels}` : ''} ${h.p50}`,
+        );
       }
     }
 
@@ -135,7 +146,10 @@ class Metrics {
       uptime: (Date.now() - this.startedAt) / 1000,
       counters: Object.fromEntries(this.counters),
       histograms: Object.fromEntries(
-        Array.from(this.histograms.entries()).map(([k, v]) => [k, { ...v, values: v.values.length }]),
+        Array.from(this.histograms.entries()).map(([k, v]) => [
+          k,
+          { ...v, values: v.values.length },
+        ]),
       ),
       gauges: Object.fromEntries(this.gauges),
     };

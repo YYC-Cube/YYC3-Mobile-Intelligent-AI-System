@@ -35,11 +35,7 @@ export type {
   DynastyHonor,
 } from './protocol/DynastyTypes.js';
 
-export {
-  DYNASTY_ROLES,
-  DYNASTY_HONORS,
-  EDICT_FLOW,
-} from './protocol/DynastyTypes.js';
+export { DYNASTY_ROLES, DYNASTY_HONORS, EDICT_FLOW } from './protocol/DynastyTypes.js';
 
 export {
   createEdictMessage,

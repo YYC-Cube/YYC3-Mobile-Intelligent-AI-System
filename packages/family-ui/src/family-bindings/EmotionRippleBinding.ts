@@ -91,7 +91,7 @@ export class EmotionRippleBinding extends EventEmitter {
   }
 
   private calculateIntensity(emotion: FamilyEmotionState): number {
-    return Math.min(1, (emotion.temperature * 0.6 + Math.min(emotion.engagement / 20, 1) * 0.4));
+    return Math.min(1, emotion.temperature * 0.6 + Math.min(emotion.engagement / 20, 1) * 0.4);
   }
 
   private determinePhase(emotion: FamilyEmotionState, intensity: number): RippleState['phase'] {

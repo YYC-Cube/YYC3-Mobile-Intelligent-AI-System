@@ -29,7 +29,6 @@ import EventEmitter from 'eventemitter3';
 import { BaseAgent } from './BaseAgent';
 import { logger } from '../deps/logger';
 
-
 /**
  * 工作流节点类型
  */
@@ -39,7 +38,7 @@ export enum WorkflowNodeType {
   AGENT = 'agent',
   DECISION = 'decision',
   PARALLEL = 'parallel',
-  MERGE = 'merge'
+  MERGE = 'merge',
 }
 
 /**
@@ -102,7 +101,7 @@ export enum OrchestrationStrategy {
   SEQUENTIAL = 'sequential',
   PARALLEL = 'parallel',
   ADAPTIVE = 'adaptive',
-  PRIORITIZED = 'prioritized'
+  PRIORITIZED = 'prioritized',
 }
 
 /**
@@ -122,21 +121,27 @@ export class AgentOrchestrator extends EventEmitter {
   private agents: Map<string, BaseAgent> = new Map();
   private workflows: Map<string, WorkflowDefinition> = new Map();
   private activeWorkflows: Map<string, WorkflowContext> = new Map();
-  private workflowHistory: Map<string, Array<{
-    timestamp: number;
-    status: 'completed' | 'failed' | 'cancelled';
-    duration: number;
-    nodesExecuted: number;
-    error?: string;
-  }>> = new Map();
+  private workflowHistory: Map<
+    string,
+    Array<{
+      timestamp: number;
+      status: 'completed' | 'failed' | 'cancelled';
+      duration: number;
+      nodesExecuted: number;
+      error?: string;
+    }>
+  > = new Map();
   private workflowSnapshots: Map<string, WorkflowDefinition> = new Map();
   private workflowTemplates: Map<string, WorkflowDefinition> = new Map();
   private workflowDependencies: Map<string, Set<string>> = new Map();
-  private performanceMetrics: Map<string, {
-    avgDuration: number;
-    successRate: number;
-    executionCount: number;
-  }> = new Map();
+  private performanceMetrics: Map<
+    string,
+    {
+      avgDuration: number;
+      successRate: number;
+      executionCount: number;
+    }
+  > = new Map();
   private debugMode: boolean = false;
   private maxHistorySize: number = 1000;
 
@@ -146,7 +151,7 @@ export class AgentOrchestrator extends EventEmitter {
     this.config = {
       strategy: config.strategy || OrchestrationStrategy.ADAPTIVE,
       maxConcurrency: config.maxConcurrency || 10,
-      timeout: config.timeout || 300000 // 5分钟
+      timeout: config.timeout || 300000, // 5分钟
     };
   }
 
@@ -186,8 +191,8 @@ export class AgentOrchestrator extends EventEmitter {
    * 验证工作流（内部方法）
    */
   private validateWorkflowInternal(workflow: WorkflowDefinition): void {
-    const hasStart = workflow.nodes.some(n => n.type === WorkflowNodeType.START);
-    const hasEnd = workflow.nodes.some(n => n.type === WorkflowNodeType.END);
+    const hasStart = workflow.nodes.some((n) => n.type === WorkflowNodeType.START);
+    const hasEnd = workflow.nodes.some((n) => n.type === WorkflowNodeType.END);
 
     if (!hasStart) {
       throw new Error('Workflow must have a START node');
@@ -212,10 +217,10 @@ export class AgentOrchestrator extends EventEmitter {
    */
   async executeWorkflow(
     workflowId: string,
-    initialData?: Record<string, any>
+    initialData?: Record<string, any>,
   ): Promise<WorkflowContext> {
     const workflow = this.workflows.get(workflowId);
-    
+
     if (!workflow) {
       throw new Error(`Workflow ${workflowId} not found`);
     }
@@ -251,8 +256,8 @@ export class AgentOrchestrator extends EventEmitter {
         }
 
         iterations++;
-        const currentNodeObj = workflow.nodes.find(n => n.id === context.currentNode);
-        
+        const currentNodeObj = workflow.nodes.find((n) => n.id === context.currentNode);
+
         if (!currentNodeObj) {
           throw new Error(`Current node ${context.currentNode} not found`);
         }
@@ -275,10 +280,10 @@ export class AgentOrchestrator extends EventEmitter {
         }
 
         // 查找下一个节点
-        const nextEdges = workflow.edges.filter(e => e.from === context.currentNode);
+        const nextEdges = workflow.edges.filter((e) => e.from === context.currentNode);
         if (nextEdges.length === 0) {
           // 如果没有出边，尝试找到 END 节点
-          const endNode = workflow.nodes.find(n => n.type === WorkflowNodeType.END);
+          const endNode = workflow.nodes.find((n) => n.type === WorkflowNodeType.END);
           if (endNode) {
             context.currentNode = endNode.id;
           } else {
@@ -292,7 +297,7 @@ export class AgentOrchestrator extends EventEmitter {
 
       context.endTime = Date.now();
       context.status = 'completed';
-      
+
       this.recordWorkflowExecution(workflowId, context);
       this.emit('workflow:completed', { workflowId, context });
       return context;
@@ -314,7 +319,7 @@ export class AgentOrchestrator extends EventEmitter {
    * 查找开始节点
    */
   private findStartNode(workflow: WorkflowDefinition): WorkflowNode {
-    const startNode = workflow.nodes.find(n => n.type === WorkflowNodeType.START);
+    const startNode = workflow.nodes.find((n) => n.type === WorkflowNodeType.START);
     if (!startNode) {
       throw new Error('No START node found');
     }
@@ -329,8 +334,8 @@ export class AgentOrchestrator extends EventEmitter {
     context: WorkflowContext,
     abortSignal?: AbortSignal,
   ): Promise<void> {
-    const node = workflow.nodes.find(n => n.id === context.currentNode);
-    
+    const node = workflow.nodes.find((n) => n.id === context.currentNode);
+
     if (!node) {
       throw new Error(`Node ${context.currentNode} not found`);
     }
@@ -346,23 +351,23 @@ export class AgentOrchestrator extends EventEmitter {
       case WorkflowNodeType.START:
         await this.executeStartNode(workflow, context, node);
         break;
-      
+
       case WorkflowNodeType.END:
         // 工作流结束
         return;
-      
+
       case WorkflowNodeType.AGENT:
         await this.executeAgentNode(workflow, context, node, abortSignal);
         break;
-      
+
       case WorkflowNodeType.DECISION:
         await this.executeDecisionNode(workflow, context, node);
         break;
-      
+
       case WorkflowNodeType.PARALLEL:
         await this.executeParallelNode(workflow, context, node);
         break;
-      
+
       case WorkflowNodeType.MERGE:
         await this.executeMergeNode(workflow, context, node);
         break;
@@ -377,7 +382,7 @@ export class AgentOrchestrator extends EventEmitter {
   private async executeStartNode(
     _workflow: WorkflowDefinition,
     _context: WorkflowContext,
-    _node: WorkflowNode
+    _node: WorkflowNode,
   ): Promise<void> {
     // 开始节点只是一个起点，不执行任何操作
   }
@@ -412,9 +417,13 @@ export class AgentOrchestrator extends EventEmitter {
                 reject(new Error(`Workflow cancelled: ${context.workflowId}`));
                 return;
               }
-              abortSignal.addEventListener('abort', () => {
-                reject(new Error(`Workflow cancelled: ${context.workflowId}`));
-              }, { once: true });
+              abortSignal.addEventListener(
+                'abort',
+                () => {
+                  reject(new Error(`Workflow cancelled: ${context.workflowId}`));
+                },
+                { once: true },
+              );
             }),
           ])
         : await executePromise;
@@ -431,9 +440,9 @@ export class AgentOrchestrator extends EventEmitter {
   private async executeDecisionNode(
     workflow: WorkflowDefinition,
     context: WorkflowContext,
-    node: WorkflowNode
+    node: WorkflowNode,
   ): Promise<void> {
-    const outgoingEdges = workflow.edges.filter(e => e.from === node.id);
+    const outgoingEdges = workflow.edges.filter((e) => e.from === node.id);
     if (outgoingEdges.length === 0) return;
 
     for (const edge of outgoingEdges) {
@@ -445,7 +454,10 @@ export class AgentOrchestrator extends EventEmitter {
             return;
           }
         } catch (e) {
-          logger.warn('Decision condition evaluation failed, skipping edge', 'AgentOrchestrator', { edgeId: edge.id, error: e instanceof Error ? e.message : String(e) });
+          logger.warn('Decision condition evaluation failed, skipping edge', 'AgentOrchestrator', {
+            edgeId: edge.id,
+            error: e instanceof Error ? e.message : String(e),
+          });
         }
       }
     }
@@ -460,13 +472,14 @@ export class AgentOrchestrator extends EventEmitter {
   private async executeParallelNode(
     workflow: WorkflowDefinition,
     context: WorkflowContext,
-    node: WorkflowNode
+    node: WorkflowNode,
   ): Promise<void> {
-    const outgoingEdges = workflow.edges.filter(e => e.from === node.id);
+    const outgoingEdges = workflow.edges.filter((e) => e.from === node.id);
     if (outgoingEdges.length === 0) return;
 
     const concurrencyLimit = this.config.maxConcurrency;
-    const parallelResults: Array<{ edgeTo: string; status: string; data?: any; error?: string }> = [];
+    const parallelResults: Array<{ edgeTo: string; status: string; data?: any; error?: string }> =
+      [];
 
     // Execute branches with concurrency limit
     const chunks: WorkflowEdge[][] = [];
@@ -477,7 +490,7 @@ export class AgentOrchestrator extends EventEmitter {
     for (const chunk of chunks) {
       const settled = await Promise.allSettled(
         chunk.map(async (edge) => {
-          const targetNode = workflow.nodes.find(n => n.id === edge.to);
+          const targetNode = workflow.nodes.find((n) => n.id === edge.to);
           if (!targetNode) return { edgeTo: edge.to, status: 'skipped', error: 'Node not found' };
 
           if (targetNode.type === WorkflowNodeType.AGENT && targetNode.agentId) {
@@ -488,14 +501,18 @@ export class AgentOrchestrator extends EventEmitter {
             }
           }
           return { edgeTo: edge.to, status: 'completed', data: {} };
-        })
+        }),
       );
 
       for (const result of settled) {
         if (result.status === 'fulfilled') {
           parallelResults.push(result.value);
         } else {
-          parallelResults.push({ edgeTo: 'unknown', status: 'failed', error: result.reason?.message || 'Unknown' });
+          parallelResults.push({
+            edgeTo: 'unknown',
+            status: 'failed',
+            error: result.reason?.message || 'Unknown',
+          });
         }
       }
     }
@@ -509,9 +526,11 @@ export class AgentOrchestrator extends EventEmitter {
   private async executeMergeNode(
     _workflow: WorkflowDefinition,
     context: WorkflowContext,
-    _node: WorkflowNode
+    _node: WorkflowNode,
   ): Promise<void> {
-    const results = context.data._parallelResults as Array<{ edgeTo: string; status: string; data?: any; error?: string }> | undefined;
+    const results = context.data._parallelResults as
+      | Array<{ edgeTo: string; status: string; data?: any; error?: string }>
+      | undefined;
     if (!results || results.length === 0) return;
 
     const merged: Record<string, any> = {};
@@ -550,7 +569,7 @@ export class AgentOrchestrator extends EventEmitter {
    */
   cancelWorkflow(workflowId: string): void {
     const context = this.activeWorkflows.get(workflowId);
-    
+
     if (context) {
       context.status = 'cancelled';
       // 触发 AbortController 中断所有关联的异步操作
@@ -629,11 +648,7 @@ export class AgentOrchestrator extends EventEmitter {
   /**
    * 从模板创建工作流
    */
-  createWorkflowFromTemplate(
-    templateId: string,
-    workflowId: string,
-    name: string
-  ): void {
+  createWorkflowFromTemplate(templateId: string, workflowId: string, name: string): void {
     const template = this.workflowTemplates.get(templateId);
     if (!template) {
       throw new Error(`Template ${templateId} not found`);
@@ -705,7 +720,7 @@ export class AgentOrchestrator extends EventEmitter {
    */
   async executeWorkflows(
     workflowIds: string[],
-    initialData?: Record<string, any>
+    initialData?: Record<string, any>,
   ): Promise<Map<string, WorkflowContext>> {
     const results = new Map<string, WorkflowContext>();
 
@@ -736,7 +751,10 @@ export class AgentOrchestrator extends EventEmitter {
   /**
    * 获取工作流历史
    */
-  getWorkflowHistory(workflowId: string, limit: number = 100): Array<{
+  getWorkflowHistory(
+    workflowId: string,
+    limit: number = 100,
+  ): Array<{
     timestamp: number;
     status: 'completed' | 'failed' | 'cancelled';
     duration: number;
@@ -778,16 +796,13 @@ export class AgentOrchestrator extends EventEmitter {
   /**
    * 记录工作流执行
    */
-  private recordWorkflowExecution(
-    workflowId: string,
-    context: WorkflowContext
-  ): void {
+  private recordWorkflowExecution(workflowId: string, context: WorkflowContext): void {
     const history = this.workflowHistory.get(workflowId) || [];
     const duration = (context.endTime || Date.now()) - context.startTime;
 
     history.push({
       timestamp: context.startTime,
-      status: (context.status === 'running') ? 'completed' : (context.status || 'completed'),
+      status: context.status === 'running' ? 'completed' : context.status || 'completed',
       duration,
       nodesExecuted: context.visitedNodes.length,
       error: context.error,
@@ -809,8 +824,7 @@ export class AgentOrchestrator extends EventEmitter {
     const newAvgDuration =
       (metrics.avgDuration * metrics.executionCount + duration) / newExecutionCount;
     const newSuccessRate =
-      (metrics.successRate * metrics.executionCount +
-        (context.status === 'completed' ? 1 : 0)) /
+      (metrics.successRate * metrics.executionCount + (context.status === 'completed' ? 1 : 0)) /
       newExecutionCount;
 
     this.performanceMetrics.set(workflowId, {
@@ -867,8 +881,8 @@ export class AgentOrchestrator extends EventEmitter {
       errors.push('Workflow must have a name');
     }
 
-    const hasStart = workflow.nodes.some(n => n.type === WorkflowNodeType.START);
-    const hasEnd = workflow.nodes.some(n => n.type === WorkflowNodeType.END);
+    const hasStart = workflow.nodes.some((n) => n.type === WorkflowNodeType.START);
+    const hasEnd = workflow.nodes.some((n) => n.type === WorkflowNodeType.END);
 
     if (!hasStart) {
       errors.push('Workflow must have a START node');
@@ -878,7 +892,7 @@ export class AgentOrchestrator extends EventEmitter {
       errors.push('Workflow must have an END node');
     }
 
-    const nodeIds = new Set(workflow.nodes.map(n => n.id));
+    const nodeIds = new Set(workflow.nodes.map((n) => n.id));
     for (const edge of workflow.edges) {
       if (!nodeIds.has(edge.from)) {
         errors.push(`Edge references non-existent node: ${edge.from}`);
@@ -889,7 +903,7 @@ export class AgentOrchestrator extends EventEmitter {
     }
 
     const orphanNodes = workflow.nodes.filter(
-      n => !workflow.edges.some(e => e.from === n.id) && n.type !== WorkflowNodeType.START
+      (n) => !workflow.edges.some((e) => e.from === n.id) && n.type !== WorkflowNodeType.START,
     );
     for (const node of orphanNodes) {
       warnings.push(`Node ${node.id} has no incoming edges`);
@@ -967,8 +981,8 @@ export class AgentOrchestrator extends EventEmitter {
       ...sourceWorkflow,
       id: targetWorkflowId,
       name,
-      nodes: sourceWorkflow.nodes.map(node => ({ ...node })),
-      edges: sourceWorkflow.edges.map(edge => ({ ...edge })),
+      nodes: sourceWorkflow.nodes.map((node) => ({ ...node })),
+      edges: sourceWorkflow.edges.map((edge) => ({ ...edge })),
     };
 
     this.registerWorkflow(clonedWorkflow);
@@ -1084,34 +1098,47 @@ export class AgentOrchestrator extends EventEmitter {
 最常用节点类型: ${stats.mostUsedNodeType}
 
 === 已注册Agent ===
-${Array.from(this.agents.values()).map(agent =>
-  `- ${agent.getName()} (${agent.getId()})`
-).join('\n') || '无'}
+${
+  Array.from(this.agents.values())
+    .map((agent) => `- ${agent.getName()} (${agent.getId()})`)
+    .join('\n') || '无'
+}
 
 === 已注册工作流 ===
-${Array.from(this.workflows.values()).map(wf => {
-  const validation = this.validateWorkflow(wf);
-  const status = validation.valid ? '✅' : '❌';
-  return `${status} ${wf.name} (${wf.id}) - ${wf.nodes.length} nodes, ${wf.edges.length} edges`;
-}).join('\n') || '无'}
+${
+  Array.from(this.workflows.values())
+    .map((wf) => {
+      const validation = this.validateWorkflow(wf);
+      const status = validation.valid ? '✅' : '❌';
+      return `${status} ${wf.name} (${wf.id}) - ${wf.nodes.length} nodes, ${wf.edges.length} edges`;
+    })
+    .join('\n') || '无'
+}
 
 === 工作流模板 ===
-${Array.from(this.workflowTemplates.values()).map(wf =>
-  `- ${wf.name} (${wf.id})`
-).join('\n') || '无'}
+${
+  Array.from(this.workflowTemplates.values())
+    .map((wf) => `- ${wf.name} (${wf.id})`)
+    .join('\n') || '无'
+}
 
 === 性能指标 ===
-${Object.entries(performanceMetrics)
-  .slice(0, 5)
-  .map(([workflowId, metrics]) =>
-    `${workflowId}:\n  平均执行时间: ${metrics.avgDuration.toFixed(2)}ms\n  成功率: ${(metrics.successRate * 100).toFixed(2)}%\n  执行次数: ${metrics.executionCount}`
-  )
-  .join('\n\n') || '无数据'}
+${
+  Object.entries(performanceMetrics)
+    .slice(0, 5)
+    .map(
+      ([workflowId, metrics]) =>
+        `${workflowId}:\n  平均执行时间: ${metrics.avgDuration.toFixed(2)}ms\n  成功率: ${(metrics.successRate * 100).toFixed(2)}%\n  执行次数: ${metrics.executionCount}`,
+    )
+    .join('\n\n') || '无数据'
+}
 
 === 工作流依赖 ===
-${Array.from(this.workflowDependencies.entries()).map(([workflowId, deps]) =>
-  `- ${workflowId}: ${Array.from(deps).join(', ')}`
-).join('\n') || '无依赖'}
+${
+  Array.from(this.workflowDependencies.entries())
+    .map(([workflowId, deps]) => `- ${workflowId}: ${Array.from(deps).join(', ')}`)
+    .join('\n') || '无依赖'
+}
 
 === 调试信息 ===
 最大历史记录: ${this.maxHistorySize}

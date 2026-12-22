@@ -50,13 +50,23 @@ export function classifyModelError(error: unknown): ModelErrorType {
   if (msg.includes('timeout') || msg.includes('timed out')) {
     return ModelErrorType.TIMEOUT;
   }
-  if (msg.includes('auth') || msg.includes('api key') || msg.includes('401') || msg.includes('403')) {
+  if (
+    msg.includes('auth') ||
+    msg.includes('api key') ||
+    msg.includes('401') ||
+    msg.includes('403')
+  ) {
     return ModelErrorType.AUTH;
   }
   if (msg.includes('5') && (msg.includes('00') || msg.includes('02') || msg.includes('03'))) {
     return ModelErrorType.SERVER_ERROR;
   }
-  if (msg.includes('econnrefused') || msg.includes('econnreset') || msg.includes('enotfound') || msg.includes('network')) {
+  if (
+    msg.includes('econnrefused') ||
+    msg.includes('econnreset') ||
+    msg.includes('enotfound') ||
+    msg.includes('network')
+  ) {
     return ModelErrorType.NETWORK;
   }
   if (msg.includes('400') || msg.includes('422') || msg.includes('invalid')) {
@@ -78,10 +88,12 @@ export function classifyModelError(error: unknown): ModelErrorType {
 /** 判断错误是否可重试 */
 export function isRetryable(error: unknown): boolean {
   const type = classifyModelError(error);
-  return type === ModelErrorType.RATE_LIMIT
-    || type === ModelErrorType.TIMEOUT
-    || type === ModelErrorType.SERVER_ERROR
-    || type === ModelErrorType.NETWORK;
+  return (
+    type === ModelErrorType.RATE_LIMIT ||
+    type === ModelErrorType.TIMEOUT ||
+    type === ModelErrorType.SERVER_ERROR ||
+    type === ModelErrorType.NETWORK
+  );
 }
 
 /** 获取推荐重试延迟（ms）— 速率限制退避更长 */
@@ -104,19 +116,17 @@ export interface ModelErrorContext {
 /**
  * 记录模型调用错误并通过 ErrorHandler 上报
  */
-export function reportModelError(
-  error: unknown,
-  ctx: ModelErrorContext,
-): void {
+export function reportModelError(error: unknown, ctx: ModelErrorContext): void {
   const err = error instanceof Error ? error : new Error(String(error));
 
-  const errorCategory = ctx.type === ModelErrorType.AUTH
-    ? ErrorCategory.SECURITY
-    : ctx.type === ModelErrorType.TIMEOUT
-      ? ErrorCategory.TIMEOUT
-      : ctx.type === ModelErrorType.NETWORK
-        ? ErrorCategory.NETWORK
-        : ErrorCategory.API;
+  const errorCategory =
+    ctx.type === ModelErrorType.AUTH
+      ? ErrorCategory.SECURITY
+      : ctx.type === ModelErrorType.TIMEOUT
+        ? ErrorCategory.TIMEOUT
+        : ctx.type === ModelErrorType.NETWORK
+          ? ErrorCategory.NETWORK
+          : ErrorCategory.API;
 
   globalErrorHandler.emitError(errorCategory, err, {
     provider: ctx.provider,
@@ -166,7 +176,7 @@ export async function withRetry<T>(
         delay,
         errorType,
       });
-      await new Promise(r => setTimeout(r, delay));
+      await new Promise((r) => setTimeout(r, delay));
     }
   }
 

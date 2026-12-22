@@ -70,12 +70,14 @@ function routeRequest(url: string): { handler: string; params: Record<string, st
 
 function handleHealth(_req: IncomingMessage, res: ServerResponse): void {
   res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    memory: process.memoryUsage().heapUsed,
-  }));
+  res.end(
+    JSON.stringify({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      memory: process.memoryUsage().heapUsed,
+    }),
+  );
 }
 
 function handleMetrics(_req: IncomingMessage, res: ServerResponse): void {
@@ -97,9 +99,12 @@ export function createApp(config?: Partial<AppConfig>) {
   const server = createServer((req, res) => {
     const route = routeRequest(req.url ?? '/');
     switch (route.handler) {
-      case 'health':  return handleHealth(req, res);
-      case 'metrics': return handleMetrics(req, res);
-      default:        return handleNotFound(req, res);
+      case 'health':
+        return handleHealth(req, res);
+      case 'metrics':
+        return handleMetrics(req, res);
+      default:
+        return handleNotFound(req, res);
     }
   });
 
@@ -108,10 +113,13 @@ export function createApp(config?: Partial<AppConfig>) {
 
 // ═══ 启动 ═══
 
-export function start(config?: Partial<AppConfig>): { server: ReturnType<typeof createServer>; url: string } {
+export function start(config?: Partial<AppConfig>): {
+  server: ReturnType<typeof createServer>;
+  url: string;
+} {
   const server = createApp(config);
 
-  const port = (config?.port ?? DEFAULT_CONFIG.port);
+  const port = config?.port ?? DEFAULT_CONFIG.port;
   server.listen(port, () => {
     logger.info(`YYC³ Family Core 已启动`, 'Main', {
       port,

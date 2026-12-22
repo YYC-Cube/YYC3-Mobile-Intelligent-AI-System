@@ -20,7 +20,8 @@ export const lstmPredictionSkill = defineSkill(
     name: 'LSTM Time-Series Prediction',
     version: '1.0.0',
     owner: 'prophet',
-    description: 'Simulated LSTM time-series prediction — applies moving average and trend extrapolation on numeric data series.',
+    description:
+      'Simulated LSTM time-series prediction — applies moving average and trend extrapolation on numeric data series.',
     category: 'prediction',
     parameters: [
       {
@@ -55,13 +56,15 @@ export const lstmPredictionSkill = defineSkill(
     const lastValue = data[data.length - 1]!;
     for (let i = 1; i <= forecastSteps; i++) {
       const trendComponent = trend * i;
-      const seasonalComponent = seasonality > 0
-        ? lastValue * Math.sin((2 * Math.PI * i) / seasonality) * 0.05
-        : 0;
+      const seasonalComponent =
+        seasonality > 0 ? lastValue * Math.sin((2 * Math.PI * i) / seasonality) * 0.05 : 0;
       forecast.push(lastValue + trendComponent + seasonalComponent);
     }
 
-    const confidence = Math.max(0.1, 1 - (data.length < 10 ? 0.3 : 0.1) - Math.abs(trend) / (lastValue || 1) * 0.2);
+    const confidence = Math.max(
+      0.1,
+      1 - (data.length < 10 ? 0.3 : 0.1) - (Math.abs(trend) / (lastValue || 1)) * 0.2,
+    );
 
     return {
       forecast,
@@ -76,7 +79,7 @@ export const lstmPredictionSkill = defineSkill(
     const errors: string[] = [];
     if (!Array.isArray(params.data)) {
       errors.push('Parameter "data" is required and must be an array of numbers');
-    } else if ((params.data as number[]).some(v => typeof v !== 'number')) {
+    } else if ((params.data as number[]).some((v) => typeof v !== 'number')) {
       errors.push('All elements in "data" must be numbers');
     }
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };

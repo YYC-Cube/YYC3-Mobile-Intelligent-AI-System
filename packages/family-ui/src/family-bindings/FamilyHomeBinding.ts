@@ -34,8 +34,14 @@ export interface FamilyMemberCard {
 export type MembersChangeCallback = (members: FamilyMemberCard[]) => void;
 
 const ALL_MEMBER_IDS: FamilyMemberId[] = [
-  'qianhang', 'thinker', 'prophet', 'bole',
-  'tianshu', 'guardian', 'grandmaster', 'grace',
+  'qianhang',
+  'thinker',
+  'prophet',
+  'bole',
+  'tianshu',
+  'guardian',
+  'grandmaster',
+  'grace',
 ];
 
 export class FamilyHomeBinding extends EventEmitter {
@@ -44,7 +50,7 @@ export class FamilyHomeBinding extends EventEmitter {
 
   constructor() {
     super();
-    this.members = ALL_MEMBER_IDS.map(id => {
+    this.members = ALL_MEMBER_IDS.map((id) => {
       const profile = FAMILY_PROFILES[id];
       return {
         id,
@@ -87,7 +93,7 @@ export class FamilyHomeBinding extends EventEmitter {
 
   unregisterBinding(memberId: FamilyMemberId): void {
     this.bindings.delete(memberId);
-    const member = this.members.find(m => m.id === memberId);
+    const member = this.members.find((m) => m.id === memberId);
     if (member) {
       member.status = 'idle';
       member.isOnline = false;
@@ -100,20 +106,20 @@ export class FamilyHomeBinding extends EventEmitter {
   }
 
   getMembers(): FamilyMemberCard[] {
-    return this.members.map(m => ({ ...m }));
+    return this.members.map((m) => ({ ...m }));
   }
 
   getMember(memberId: FamilyMemberId): FamilyMemberCard | undefined {
-    const m = this.members.find(m => m.id === memberId);
+    const m = this.members.find((m) => m.id === memberId);
     return m ? { ...m } : undefined;
   }
 
   getOnlineMembers(): FamilyMemberCard[] {
-    return this.members.filter(m => m.isOnline).map(m => ({ ...m }));
+    return this.members.filter((m) => m.isOnline).map((m) => ({ ...m }));
   }
 
   getOfflineMembers(): FamilyMemberCard[] {
-    return this.members.filter(m => !m.isOnline).map(m => ({ ...m }));
+    return this.members.filter((m) => !m.isOnline).map((m) => ({ ...m }));
   }
 
   onMembersChange(callback: MembersChangeCallback): () => void {
@@ -123,7 +129,7 @@ export class FamilyHomeBinding extends EventEmitter {
 
   private syncMemberFromBinding(memberId: FamilyMemberId): void {
     const binding = this.bindings.get(memberId);
-    const member = this.members.find(m => m.id === memberId);
+    const member = this.members.find((m) => m.id === memberId);
     if (!member) return;
 
     if (binding) {

@@ -20,7 +20,8 @@ export const documentationSkill = defineSkill(
     name: 'Rites Documentation',
     version: '1.0.0',
     owner: 'grandmaster',
-    description: 'Ministry of Rites (礼部) — generates structured documentation in various formats.',
+    description:
+      'Ministry of Rites (礼部) — generates structured documentation in various formats.',
     category: 'quality',
     parameters: [
       {
@@ -49,7 +50,7 @@ export const documentationSkill = defineSkill(
       changelog: `# Changelog: ${subject}\n\n## [Unreleased]\n\n## [1.0.0] - ${new Date().toISOString().split('T')[0]}\n### Added\n- Initial release of ${subject}\n### Features\n- Core functionality\n- Basic API`,
     };
 
-    const content = templates[docType] ?? templates["api_doc"]!;
+    const content = templates[docType] ?? templates['api_doc']!;
 
     return {
       content,

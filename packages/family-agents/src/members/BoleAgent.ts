@@ -14,7 +14,13 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type { PerceptionResult, DecisionResult, ActionResult, MemoryEntry, ReflectionResult } from '../base/PDAMRCycle';
+import type {
+  PerceptionResult,
+  DecisionResult,
+  ActionResult,
+  MemoryEntry,
+  ReflectionResult,
+} from '../base/PDAMRCycle';
 import type { FamilyMessage } from '../base/FamilyTypes';
 import type { AgentResponse } from '@yyc3/family-core';
 import { FAMILY_PROFILES } from '../base/FamilyTypes';
@@ -34,14 +40,21 @@ export interface Recommendation {
 }
 
 class BolePDAMR extends PDAMRCycle {
-  constructor() { super('bole'); }
+  constructor() {
+    super('bole');
+  }
 
   async perceive(input: unknown): Promise<PerceptionResult> {
     return { raw: input, filtered: input };
   }
 
   async decide(perception: PerceptionResult): Promise<DecisionResult> {
-    return { action: 'recommend', parameters: { input: perception.filtered }, confidence: 0.86, reasoning: '个性化推荐' };
+    return {
+      action: 'recommend',
+      parameters: { input: perception.filtered },
+      confidence: 0.86,
+      reasoning: '个性化推荐',
+    };
   }
 
   async act(decision: DecisionResult): Promise<ActionResult> {
@@ -70,19 +83,45 @@ export class BoleAgent extends FamilyBaseAgent {
   }
 
   protected setupFamilyCapabilities(): void {
-    this.addCapability({ id: 'user-profile', name: '用户画像', description: '构建动态多维度用户画像', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'collab-filter', name: '协同推荐', description: '基于协同过滤的个性化推荐', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'behavior-track', name: '行为追踪', description: '持续追踪用户行为，实时更新画像', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'user-profile',
+      name: '用户画像',
+      description: '构建动态多维度用户画像',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'collab-filter',
+      name: '协同推荐',
+      description: '基于协同过滤的个性化推荐',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'behavior-track',
+      name: '行为追踪',
+      description: '持续追踪用户行为，实时更新画像',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupFamilyCommandHandlers(): void {
-    this.registerCommandHandler('recommend', async (params) => this.recommend(params.userId, params.context));
+    this.registerCommandHandler('recommend', async (params) =>
+      this.recommend(params.userId, params.context),
+    );
     this.registerCommandHandler('profile', async (params) => this.getProfile(params.userId));
   }
 
   async getProfile(userId: string): Promise<UserProfile> {
     if (!this.profiles.has(userId)) {
-      this.profiles.set(userId, { userId, interests: [], skillLevel: {}, preferences: {}, lastActive: Date.now() });
+      this.profiles.set(userId, {
+        userId,
+        interests: [],
+        skillLevel: {},
+        preferences: {},
+        lastActive: Date.now(),
+      });
     }
     return this.profiles.get(userId)!;
   }

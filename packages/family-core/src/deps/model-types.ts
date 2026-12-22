@@ -18,7 +18,7 @@ export enum ModelProvider {
   GOOGLE = 'google',
   OLLAMA = 'ollama',
   LOCAL = 'local',
-  CUSTOM = 'custom'
+  CUSTOM = 'custom',
 }
 
 export interface ModelAdapterConfig {

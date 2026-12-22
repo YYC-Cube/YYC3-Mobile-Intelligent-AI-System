@@ -15,14 +15,14 @@
 export { ThemeManager } from './ThemeManager.js';
 export type { ThemeChangeCallback } from './ThemeManager.js';
 
-export { themeToCSSVariables, applyThemeToDOM, removeThemeFromDOM, themeToStyleSheet } from './CSSVariables.js';
-
 export {
-  LIGHT_THEME,
-  DARK_THEME,
-  DYNASTY_THEME,
-  BUILT_IN_THEMES,
-} from './ThemeConfig.js';
+  themeToCSSVariables,
+  applyThemeToDOM,
+  removeThemeFromDOM,
+  themeToStyleSheet,
+} from './CSSVariables.js';
+
+export { LIGHT_THEME, DARK_THEME, DYNASTY_THEME, BUILT_IN_THEMES } from './ThemeConfig.js';
 export type {
   ThemeConfig,
   ThemeColors,

@@ -14,16 +14,8 @@
 
 import { EventEmitter } from 'eventemitter3';
 import type { FamilyOrchestrationMode } from '@yyc3/family-agents';
-import type {
-  DynastyOrchestrator,
-  OrchestratorStats,
-  TaskReceipt,
-} from '@yyc3/dynasty-bridge';
-import type {
-  DynastyFamilyBridge,
-  BridgeStats,
-  BridgeMapping,
-} from '@yyc3/dynasty-bridge';
+import type { DynastyOrchestrator, OrchestratorStats, TaskReceipt } from '@yyc3/dynasty-bridge';
+import type { DynastyFamilyBridge, BridgeStats, BridgeMapping } from '@yyc3/dynasty-bridge';
 
 export interface DynastyDashboardState {
   mode: FamilyOrchestrationMode;

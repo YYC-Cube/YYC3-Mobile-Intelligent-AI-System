@@ -34,7 +34,7 @@ import {
   ModelMetrics,
   ErrorResponse,
   generateTraceId,
-  StreamChunk
+  StreamChunk,
 } from '../deps/model-types';
 
 /**
@@ -88,12 +88,12 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       p99Latency: 0,
       totalTokens: 0,
       totalCost: 0,
-      errorRate: 0
+      errorRate: 0,
     };
 
     logger.info('模型适配器创建', 'BaseModelAdapter', {
       provider: config.provider,
-      model: config.model
+      model: config.model,
     });
   }
 
@@ -112,7 +112,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       logger.warn('模型不可用', 'BaseModelAdapter', {
         provider: this.config.provider,
         model: this.config.model,
-        error
+        error,
       });
       return false;
     }
@@ -130,7 +130,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       return {
         status: 'healthy',
         latency,
-        message: `${this.config.provider} ${this.config.model} is healthy`
+        message: `${this.config.provider} ${this.config.model} is healthy`,
       };
     } catch (error) {
       const latency = Date.now() - startTime;
@@ -138,7 +138,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       return {
         status: 'unhealthy',
         latency,
-        message: error instanceof Error ? error.message : 'Unknown error'
+        message: error instanceof Error ? error.message : 'Unknown error',
       };
     }
   }
@@ -155,7 +155,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
     logger.debug('开始文本补全', 'BaseModelAdapter', {
       model: this.config.model,
       prompt: request.prompt.substring(0, 100) + '...',
-      traceId
+      traceId,
     });
 
     try {
@@ -194,7 +194,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       logger.debug('文本补全完成', 'BaseModelAdapter', {
         processingTime,
         tokens: processed.usage.totalTokens,
-        traceId
+        traceId,
       });
 
       return processed as CompletionResponse;
@@ -206,13 +206,13 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       logger.error('文本补全失败', 'BaseModelAdapter', {
         error,
         processingTime,
-        traceId
+        traceId,
       });
 
       metrics.increment('model_adapter.completion_failed');
 
       // 尝试错误恢复
-      return await this.handleError(error, request, traceId) as CompletionResponse;
+      return (await this.handleError(error, request, traceId)) as CompletionResponse;
     }
   }
 
@@ -226,7 +226,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
     logger.debug('开始聊天补全', 'BaseModelAdapter', {
       model: this.config.model,
       messageCount: request.messages.length,
-      traceId
+      traceId,
     });
 
     try {
@@ -265,7 +265,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       logger.debug('聊天补全完成', 'BaseModelAdapter', {
         processingTime,
         tokens: processed.usage.totalTokens,
-        traceId
+        traceId,
       });
 
       return processed as ChatResponse;
@@ -277,12 +277,12 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       logger.error('聊天补全失败', 'BaseModelAdapter', {
         error,
         processingTime,
-        traceId
+        traceId,
       });
 
       metrics.increment('model_adapter.chat_failed');
 
-      return await this.handleError(error, request, traceId) as ChatResponse;
+      return (await this.handleError(error, request, traceId)) as ChatResponse;
     }
   }
 
@@ -295,8 +295,10 @@ export abstract class BaseModelAdapter implements IModelAdapter {
 
     logger.debug('开始生成向量嵌入', 'BaseModelAdapter', {
       model: this.config.model,
-      input: Array.isArray(request.input) ? `${request.input.length} items` : request.input.substring(0, 100),
-      traceId
+      input: Array.isArray(request.input)
+        ? `${request.input.length} items`
+        : request.input.substring(0, 100),
+      traceId,
     });
 
     try {
@@ -339,7 +341,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
 
     logger.debug('开始流式文本补全', 'BaseModelAdapter', {
       model: this.config.model,
-      traceId
+      traceId,
     });
 
     try {
@@ -355,11 +357,11 @@ export abstract class BaseModelAdapter implements IModelAdapter {
 
         const streamChunk: StreamChunk = {
           delta: {
-            content: parsed.text
+            content: parsed.text,
           },
           finishReason: parsed.finishedReason,
           index: parsed.index || 0,
-          isComplete: parsed.finished || false
+          isComplete: parsed.finished || false,
         };
 
         yield streamChunk;
@@ -374,8 +376,8 @@ export abstract class BaseModelAdapter implements IModelAdapter {
             usage: {
               promptTokens: tokenCount, // 简化处理
               completionTokens: tokenCount,
-              totalTokens: tokenCount * 2
-            }
+              totalTokens: tokenCount * 2,
+            },
           };
           break;
         }
@@ -393,11 +395,11 @@ export abstract class BaseModelAdapter implements IModelAdapter {
    */
   async batchComplete(requests: CompletionRequest[]): Promise<CompletionResponse[]> {
     logger.debug('开始批量文本补全', 'BaseModelAdapter', {
-      count: requests.length
+      count: requests.length,
     });
 
     const results = await Promise.allSettled(
-      requests.map(request => this.generateCompletion(request))
+      requests.map((request) => this.generateCompletion(request)),
     );
 
     return results.map((result, index) => {
@@ -416,13 +418,13 @@ export abstract class BaseModelAdapter implements IModelAdapter {
           usage: {
             promptTokens: 0,
             completionTokens: 0,
-            totalTokens: 0
+            totalTokens: 0,
           },
           error: {
             code: 'BATCH_ERROR',
             message: result.reason instanceof Error ? result.reason.message : 'Unknown error',
-            index
-          }
+            index,
+          },
         } as CompletionResponse;
       }
     });
@@ -434,7 +436,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
     logger.info('更新模型适配器配置', 'BaseModelAdapter', {
       provider: this.config.provider,
       model: this.config.model,
-      updates: Object.keys(config)
+      updates: Object.keys(config),
     });
 
     this.config = { ...this.config, ...config };
@@ -454,7 +456,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
   async warmup(): Promise<void> {
     logger.info('模型预热中...', 'BaseModelAdapter', {
       provider: this.config.provider,
-      model: this.config.model
+      model: this.config.model,
     });
 
     try {
@@ -463,7 +465,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
         provider: this.config.provider,
         model: this.config.model,
         type: 'llm' as any,
-        prompt: 'Hello'
+        prompt: 'Hello',
       });
 
       logger.info('模型预热完成', 'BaseModelAdapter');
@@ -529,7 +531,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
    */
   protected async preprocessRequest(
     request: CompletionRequest | ChatRequest | EmbeddingRequest,
-    traceId: string
+    traceId: string,
   ): Promise<PreprocessedRequest> {
     // 1. 验证请求
     await this.validateRequest(request);
@@ -545,7 +547,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       normalized,
       headers,
       timeout: this.config.timeout || 30000,
-      traceId
+      traceId,
     };
   }
 
@@ -554,10 +556,10 @@ export abstract class BaseModelAdapter implements IModelAdapter {
    */
   protected async postprocessResponse(
     rawResponse: RawModelResponse,
-    originalRequest: CompletionRequest | ChatRequest | EmbeddingRequest
+    originalRequest: CompletionRequest | ChatRequest | EmbeddingRequest,
   ): Promise<CompletionResponse | ChatResponse | EmbeddingResponse> {
     logger.debug('后处理响应', 'BaseModelAdapter', {
-      requestType: 'type' in originalRequest ? originalRequest.type : 'unknown'
+      requestType: 'type' in originalRequest ? originalRequest.type : 'unknown',
     });
     return rawResponse.normalized as any;
   }
@@ -565,7 +567,9 @@ export abstract class BaseModelAdapter implements IModelAdapter {
   /**
    * 检查缓存
    */
-  protected async checkCache(request: PreprocessedRequest): Promise<CompletionResponse | ChatResponse | EmbeddingResponse | null> {
+  protected async checkCache(
+    request: PreprocessedRequest,
+  ): Promise<CompletionResponse | ChatResponse | EmbeddingResponse | null> {
     if (!this.config.cache?.enabled) {
       return null;
     }
@@ -583,17 +587,17 @@ export abstract class BaseModelAdapter implements IModelAdapter {
    */
   protected async cacheResult(
     request: PreprocessedRequest,
-    response: CompletionResponse | ChatResponse | EmbeddingResponse
+    response: CompletionResponse | ChatResponse | EmbeddingResponse,
   ): Promise<void> {
     if (!this.config.cache?.enabled) {
       return;
     }
 
     const cacheKey = this.generateCacheKey(request);
-    logger.debug('缓存结果', 'BaseModelAdapter', { 
+    logger.debug('缓存结果', 'BaseModelAdapter', {
       cacheKey,
       responseModel: response.model,
-      responseProvider: response.provider
+      responseProvider: response.provider,
     });
 
     // 由子类实现具体的缓存逻辑
@@ -605,12 +609,12 @@ export abstract class BaseModelAdapter implements IModelAdapter {
   protected async handleError(
     error: unknown,
     _originalRequest: CompletionRequest | ChatRequest | EmbeddingRequest,
-    _traceId: string
+    _traceId: string,
   ): Promise<CompletionResponse | ChatResponse | EmbeddingResponse> {
     const errorResponse: ErrorResponse = {
       code: 'MODEL_ADAPTER_ERROR',
       message: error instanceof Error ? error.message : 'Unknown error',
-      retryable: false
+      retryable: false,
     };
 
     // 尝试错误分类
@@ -638,9 +642,9 @@ export abstract class BaseModelAdapter implements IModelAdapter {
       usage: {
         promptTokens: 0,
         completionTokens: 0,
-        totalTokens: 0
+        totalTokens: 0,
       },
-      error: errorResponse
+      error: errorResponse,
     } as any;
   }
 
@@ -649,7 +653,9 @@ export abstract class BaseModelAdapter implements IModelAdapter {
   /**
    * 验证请求
    */
-  private async validateRequest(request: CompletionRequest | ChatRequest | EmbeddingRequest): Promise<void> {
+  private async validateRequest(
+    request: CompletionRequest | ChatRequest | EmbeddingRequest,
+  ): Promise<void> {
     if (!request.model) {
       throw new Error('Model is required');
     }
@@ -661,7 +667,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
     if (inputLength > maxLength) {
       logger.warn('输入超过最大长度', 'BaseModelAdapter', {
         inputLength,
-        maxLength
+        maxLength,
       });
       throw new Error(`Input exceeds maximum length: ${inputLength} > ${maxLength}`);
     }
@@ -681,7 +687,7 @@ export abstract class BaseModelAdapter implements IModelAdapter {
   private buildHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      'User-Agent': 'YYC3-AILP-Intelligent-Widget/1.0.0'
+      'User-Agent': 'YYC3-AILP-Intelligent-Widget/1.0.0',
     };
 
     if (this.config.apiKey) {
@@ -702,7 +708,9 @@ export abstract class BaseModelAdapter implements IModelAdapter {
   /**
    * 计算输入长度
    */
-  private calculateInputLength(request: CompletionRequest | ChatRequest | EmbeddingRequest): number {
+  private calculateInputLength(
+    request: CompletionRequest | ChatRequest | EmbeddingRequest,
+  ): number {
     // 简化的长度计算，实际应该使用tokenizer
     if ('prompt' in request) {
       return request.prompt.length;

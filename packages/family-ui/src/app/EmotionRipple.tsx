@@ -34,25 +34,25 @@ export const EmotionRipple: React.FC<EmotionRippleProps> = ({ binding, memberId 
     return unsub;
   }, [binding]);
 
-  const displayRipples = memberId
-    ? ripples.filter(r => r.memberId === memberId)
-    : ripples;
+  const displayRipples = memberId ? ripples.filter((r) => r.memberId === memberId) : ripples;
 
-  return React.createElement('div', {
-    className: 'emotion-ripple-container',
-    'data-testid': 'emotion-ripple',
-    style: {
-      display: 'flex',
-      gap: '12px',
-      padding: '8px',
-      flexWrap: 'wrap',
+  return React.createElement(
+    'div',
+    {
+      className: 'emotion-ripple-container',
+      'data-testid': 'emotion-ripple',
+      style: {
+        display: 'flex',
+        gap: '12px',
+        padding: '8px',
+        flexWrap: 'wrap',
+      },
     },
-  },
-    ...displayRipples.map(ripple =>
+    ...displayRipples.map((ripple) =>
       React.createElement(EmotionRippleCircle, {
         key: ripple.memberId,
         ripple,
-      })
+      }),
     ),
   );
 };
@@ -66,34 +66,43 @@ const EmotionRippleCircle: React.FC<EmotionRippleCircleProps> = ({ ripple }) => 
   const size = 40 + ripple.intensity * 30;
   const opacity = 0.4 + ripple.intensity * 0.6;
 
-  const animationStyle = ripple.phase === 'surge'
-    ? { animation: 'ripple-surge 0.5s ease-in-out infinite alternate' }
-    : ripple.phase === 'wave'
-      ? { animation: 'ripple-wave 1s ease-in-out infinite alternate' }
-      : ripple.phase === 'pulse'
-        ? { animation: 'ripple-pulse 2s ease-in-out infinite alternate' }
-        : {};
+  const animationStyle =
+    ripple.phase === 'surge'
+      ? { animation: 'ripple-surge 0.5s ease-in-out infinite alternate' }
+      : ripple.phase === 'wave'
+        ? { animation: 'ripple-wave 1s ease-in-out infinite alternate' }
+        : ripple.phase === 'pulse'
+          ? { animation: 'ripple-pulse 2s ease-in-out infinite alternate' }
+          : {};
 
-  return React.createElement('div', {
-    className: `emotion-ripple emotion-ripple-${ripple.phase}`,
-    'data-testid': `ripple-${ripple.memberId}`,
-    'data-phase': ripple.phase,
-    'data-intensity': ripple.intensity.toFixed(2),
-    style: {
-      width: `${size}px`,
-      height: `${size}px`,
-      borderRadius: '50%',
-      backgroundColor: ripple.color,
-      opacity,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontSize: `${Math.max(14, size * 0.4)}px`,
-      transition: 'all 0.5s ease',
-      boxShadow: `0 0 ${ripple.intensity * 20}px ${ripple.color}${Math.round(ripple.intensity * 99).toString(16).padStart(2, '0')}`,
-      ...animationStyle,
+  return React.createElement(
+    'div',
+    {
+      className: `emotion-ripple emotion-ripple-${ripple.phase}`,
+      'data-testid': `ripple-${ripple.memberId}`,
+      'data-phase': ripple.phase,
+      'data-intensity': ripple.intensity.toFixed(2),
+      style: {
+        width: `${size}px`,
+        height: `${size}px`,
+        borderRadius: '50%',
+        backgroundColor: ripple.color,
+        opacity,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: `${Math.max(14, size * 0.4)}px`,
+        transition: 'all 0.5s ease',
+        boxShadow: `0 0 ${ripple.intensity * 20}px ${ripple.color}${Math.round(
+          ripple.intensity * 99,
+        )
+          .toString(16)
+          .padStart(2, '0')}`,
+        ...animationStyle,
+      },
     },
-  }, profile?.icon ?? '?');
+    profile?.icon ?? '?',
+  );
 };
 
 export const EmotionRippleAnimator: React.FC<{

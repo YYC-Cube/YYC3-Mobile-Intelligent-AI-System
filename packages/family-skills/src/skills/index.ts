@@ -20,9 +20,19 @@ export { analysisSkills } from './analysis/index.js';
 export { securitySkills } from './security/index.js';
 export { qualitySkills } from './quality/index.js';
 export { creativeSkills } from './creative/index.js';
-export { familyExclusiveSkills, dynastyExclusiveSkills, allExclusiveSkills } from './exclusive/index.js';
+export {
+  familyExclusiveSkills,
+  dynastyExclusiveSkills,
+  allExclusiveSkills,
+} from './exclusive/index.js';
 export { nimChatSkill, nemoGuardrailsSkill, rivaTTSSkill } from './nvidia/index.js';
-export { discoverNVIDIASkills, getNVIDIAStats, getSkillsByCategory, searchNVIDIASkills, verifySkill } from './nvidia/nvidia-bridge.js';
+export {
+  discoverNVIDIASkills,
+  getNVIDIAStats,
+  getSkillsByCategory,
+  searchNVIDIASkills,
+  verifySkill,
+} from './nvidia/nvidia-bridge.js';
 
 import { nluSkills } from './nlu/index.js';
 import { orchestrationSkills } from './orchestration/index.js';

@@ -140,30 +140,22 @@ export const useFamilyStore = create<FamilyState>()(
       // 成员操作
       updateMemberStatus: (id, status) =>
         set((state) => ({
-          members: state.members.map((m) =>
-            m.id === id ? { ...m, status } : m
-          ),
+          members: state.members.map((m) => (m.id === id ? { ...m, status } : m)),
         })),
 
       updateMemberMood: (id, mood) =>
         set((state) => ({
-          members: state.members.map((m) =>
-            m.id === id ? { ...m, mood } : m
-          ),
+          members: state.members.map((m) => (m.id === id ? { ...m, mood } : m)),
         })),
 
       updateMemberContribution: (id, contribution) =>
         set((state) => ({
-          members: state.members.map((m) =>
-            m.id === id ? { ...m, contribution } : m
-          ),
+          members: state.members.map((m) => (m.id === id ? { ...m, contribution } : m)),
         })),
 
       updateMemberGrowth: (id, growth) =>
         set((state) => ({
-          members: state.members.map((m) =>
-            m.id === id ? { ...m, growth } : m
-          ),
+          members: state.members.map((m) => (m.id === id ? { ...m, growth } : m)),
         })),
 
       // 初始活动数据
@@ -180,8 +172,7 @@ export const useFamilyStore = create<FamilyState>()(
           activities: state.activities.filter((a) => a.id !== id),
         })),
 
-      clearActivities: () =>
-        set({ activities: [] }),
+      clearActivities: () => set({ activities: [] }),
 
       // 初始消息数据
       messages: [],
@@ -194,9 +185,7 @@ export const useFamilyStore = create<FamilyState>()(
 
       markMessageAsRead: (id) =>
         set((state) => ({
-          messages: state.messages.map((m) =>
-            m.id === id ? { ...m, read: true } : m
-          ),
+          messages: state.messages.map((m) => (m.id === id ? { ...m, read: true } : m)),
         })),
 
       markAllMessagesAsRead: () =>
@@ -204,8 +193,7 @@ export const useFamilyStore = create<FamilyState>()(
           messages: state.messages.map((m) => ({ ...m, read: true })),
         })),
 
-      clearMessages: () =>
-        set({ messages: [] }),
+      clearMessages: () => set({ messages: [] }),
 
       // 初始学习进度
       learningProgress: {},
@@ -240,11 +228,9 @@ export const useFamilyStore = create<FamilyState>()(
       lastSyncTime: null,
 
       // 同步操作
-      setIsSyncing: (syncing) =>
-        set({ isSyncing: syncing }),
+      setIsSyncing: (syncing) => set({ isSyncing: syncing }),
 
-      setLastSyncTime: (time) =>
-        set({ lastSyncTime: time }),
+      setLastSyncTime: (time) => set({ lastSyncTime: time }),
     }),
     {
       name: 'yyc3-family-storage',
@@ -257,8 +243,8 @@ export const useFamilyStore = create<FamilyState>()(
         learningProgress: state.learningProgress,
         settings: state.settings,
       }),
-    }
-  )
+    },
+  ),
 );
 
 // ═══ 辅助函数 ═══
@@ -267,14 +253,14 @@ export const useFamilyStore = create<FamilyState>()(
  * 获取在线成员
  */
 export function getOnlineMembers(): FamilyMember[] {
-  return useFamilyStore.getState().members.filter(m => m.status !== 'idle');
+  return useFamilyStore.getState().members.filter((m) => m.status !== 'idle');
 }
 
 /**
  * 获取未读消息数量
  */
 export function getUnreadMessageCount(): number {
-  return useFamilyStore.getState().messages.filter(m => !m.read).length;
+  return useFamilyStore.getState().messages.filter((m) => !m.read).length;
 }
 
 /**
@@ -288,7 +274,7 @@ export function getRecentActivities(limit: number = 10): FamilyActivity[] {
  * 获取成员
  */
 export function getMember(id: string): FamilyMember | undefined {
-  return useFamilyStore.getState().members.find(m => m.id === id);
+  return useFamilyStore.getState().members.find((m) => m.id === id);
 }
 
 /**
@@ -303,7 +289,9 @@ export function getTotalContribution(): number {
  */
 export function getAverageGrowth(): number {
   const members = useFamilyStore.getState().members;
-  if (members.length === 0) { return 0; }
+  if (members.length === 0) {
+    return 0;
+  }
   const total = members.reduce((sum, m) => sum + m.growth, 0);
   return Math.round(total / members.length);
 }

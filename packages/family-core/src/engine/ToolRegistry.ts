@@ -62,14 +62,14 @@ export class ToolRegistry extends EventEmitter {
       if (!validation.valid) {
         return {
           success: false,
-          errors: validation.errors
+          errors: validation.errors,
         };
       }
 
       if (this.tools.has(tool.id)) {
         return {
           success: false,
-          errors: [`Tool with ID ${tool.id} already exists`]
+          errors: [`Tool with ID ${tool.id} already exists`],
         };
       }
 
@@ -84,13 +84,12 @@ export class ToolRegistry extends EventEmitter {
 
       return {
         success: true,
-        toolId: tool.id
+        toolId: tool.id,
       };
-
     } catch (error) {
       return {
         success: false,
-        errors: [error instanceof Error ? error.message : 'Unknown error']
+        errors: [error instanceof Error ? error.message : 'Unknown error'],
       };
     }
   }
@@ -120,7 +119,7 @@ export class ToolRegistry extends EventEmitter {
       return {
         success: false,
         error: new Error(`Tool ${toolId} not found`),
-        executionTime: 0
+        executionTime: 0,
       };
     }
 
@@ -133,7 +132,7 @@ export class ToolRegistry extends EventEmitter {
           return {
             success: false,
             error: new Error(`Parameter validation failed: ${validation.errors?.join(', ')}`),
-            executionTime: Date.now() - startTime
+            executionTime: Date.now() - startTime,
           };
         }
       }
@@ -143,14 +142,13 @@ export class ToolRegistry extends EventEmitter {
       return {
         success: true,
         data: result,
-        executionTime: Date.now() - startTime
+        executionTime: Date.now() - startTime,
       };
-
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error : new Error(String(error)),
-        executionTime: Date.now() - startTime
+        executionTime: Date.now() - startTime,
       };
     }
   }
@@ -165,7 +163,7 @@ export class ToolRegistry extends EventEmitter {
       if (!toolIds) return [];
 
       return toolIds
-        .map(id => this.tools.get(id))
+        .map((id) => this.tools.get(id))
         .filter((tool): tool is ToolDefinition => tool !== undefined);
     }
 
@@ -175,10 +173,11 @@ export class ToolRegistry extends EventEmitter {
   searchTools(query: string): ToolDefinition[] {
     const lowerQuery = query.toLowerCase();
 
-    return Array.from(this.tools.values()).filter(tool =>
-      tool.name.toLowerCase().includes(lowerQuery) ||
-      tool.description.toLowerCase().includes(lowerQuery) ||
-      tool.id.toLowerCase().includes(lowerQuery)
+    return Array.from(this.tools.values()).filter(
+      (tool) =>
+        tool.name.toLowerCase().includes(lowerQuery) ||
+        tool.description.toLowerCase().includes(lowerQuery) ||
+        tool.id.toLowerCase().includes(lowerQuery),
     );
   }
 
@@ -201,7 +200,7 @@ export class ToolRegistry extends EventEmitter {
 
     return {
       valid: errors.length === 0,
-      errors: errors.length > 0 ? errors : undefined
+      errors: errors.length > 0 ? errors : undefined,
     };
   }
 }
@@ -217,14 +216,14 @@ export const createTextAnalysisTool = (): ToolDefinition => ({
       name: 'text',
       type: 'string',
       required: true,
-      description: '要分析的文本'
-    }
+      description: '要分析的文本',
+    },
   ],
   validate: (params) => {
     if (!params.text || typeof params.text !== 'string') {
       return {
         valid: false,
-        errors: ['text parameter is required and must be a string']
+        errors: ['text parameter is required and must be a string'],
       };
     }
     return { valid: true };
@@ -235,17 +234,17 @@ export const createTextAnalysisTool = (): ToolDefinition => ({
 
     const result = {
       characterCount: text.length,
-      wordCount: text.split(/\s+/).filter(word => word.length > 0).length,
-      sentenceCount: text.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0).length,
-      paragraphCount: text.split(/\n\n+/).filter(para => para.trim().length > 0).length
+      wordCount: text.split(/\s+/).filter((word) => word.length > 0).length,
+      sentenceCount: text.split(/[.!?]+/).filter((sentence) => sentence.trim().length > 0).length,
+      paragraphCount: text.split(/\n\n+/).filter((para) => para.trim().length > 0).length,
     };
 
     return {
       success: true,
       data: result,
-      executionTime: Date.now() - startTime
+      executionTime: Date.now() - startTime,
     };
-  }
+  },
 });
 
 export const createCalculatorTool = (): ToolDefinition => ({
@@ -260,20 +259,20 @@ export const createCalculatorTool = (): ToolDefinition => ({
       type: 'string',
       required: true,
       description: '要执行的运算 (add, subtract, multiply, divide)',
-      enum: ['add', 'subtract', 'multiply', 'divide']
+      enum: ['add', 'subtract', 'multiply', 'divide'],
     },
     {
       name: 'a',
       type: 'number',
       required: true,
-      description: '第一个操作数'
+      description: '第一个操作数',
     },
     {
       name: 'b',
       type: 'number',
       required: true,
-      description: '第二个操作数'
-    }
+      description: '第二个操作数',
+    },
   ],
   validate: (params) => {
     const errors: string[] = [];
@@ -298,7 +297,7 @@ export const createCalculatorTool = (): ToolDefinition => ({
 
     return {
       valid: errors.length === 0,
-      errors: errors.length > 0 ? errors : undefined
+      errors: errors.length > 0 ? errors : undefined,
     };
   },
   execute: async (params) => {
@@ -328,5 +327,5 @@ export const createCalculatorTool = (): ToolDefinition => ({
       data: result,
       executionTime: Date.now() - startTime,
     };
-  }
+  },
 });

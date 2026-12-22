@@ -13,10 +13,20 @@
  */
 
 export { DynastyOrchestrator } from './DynastyOrchestrator.js';
-export type { OrchestratorConfig, ModeTransitionResult, OrchestratorStats, TaskReceipt } from './DynastyOrchestrator.js';
+export type {
+  OrchestratorConfig,
+  ModeTransitionResult,
+  OrchestratorStats,
+  TaskReceipt,
+} from './DynastyOrchestrator.js';
 
 export { DynastyFamilyBridge } from './DynastyFamilyBridge.js';
-export type { BridgeMapping, BridgeDispatchResult, BridgeReportResult, BridgeStats } from './DynastyFamilyBridge.js';
+export type {
+  BridgeMapping,
+  BridgeDispatchResult,
+  BridgeReportResult,
+  BridgeStats,
+} from './DynastyFamilyBridge.js';
 
 export { UnifiedTaskManager } from './UnifiedTaskManager.js';
 export type { UnifiedTask, UnifiedTaskResult } from './UnifiedTaskManager.js';

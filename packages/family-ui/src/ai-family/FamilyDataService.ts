@@ -228,7 +228,9 @@ class FamilyDataService {
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
       if (!data || data.length === 0) {
         // 如果数据库中没有数据，使用默认数据
@@ -256,7 +258,7 @@ class FamilyDataService {
           coreAbility: memberRow.core_ability || '',
           color: memberRow.color,
           icon: this.getIconComponent(memberRow.icon),
-          status: (memberRow.status as "online" | "speaking" | "idle"),
+          status: memberRow.status as 'online' | 'speaking' | 'idle',
           contribution: memberRow.contribution || 0,
           growth: memberRow.growth || 0,
           streak: memberRow.streak || 0,
@@ -285,9 +287,13 @@ class FamilyDataService {
         .order('timestamp', { ascending: false })
         .limit(100);
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
-      if (!data) { return 0; }
+      if (!data) {
+        return 0;
+      }
 
       // 更新 Store 中的活动数据
       const activities: FamilyActivity[] = data.map((row: DatabaseSyncActivityRow) => ({
@@ -323,9 +329,13 @@ class FamilyDataService {
         .order('timestamp', { ascending: false })
         .limit(100);
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
-      if (!data) { return 0; }
+      if (!data) {
+        return 0;
+      }
 
       // 更新 Store 中的消息数据
       const messages: FamilyMessage[] = data.map((row: DatabaseSyncMessageRow) => ({
@@ -361,9 +371,13 @@ class FamilyDataService {
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
-      if (!data) { return []; }
+      if (!data) {
+        return [];
+      }
 
       return data.map((row: DatabaseSyncMemberRow) => ({
         id: row.id,
@@ -405,9 +419,13 @@ class FamilyDataService {
         .order('timestamp', { ascending: false })
         .limit(limit);
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
-      if (!data) { return []; }
+      if (!data) {
+        return [];
+      }
 
       return data.map((row: DatabaseSyncActivityRow) => ({
         id: row.id,
@@ -443,9 +461,13 @@ class FamilyDataService {
 
       const { data, error } = await query;
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
-      if (!data) { return []; }
+      if (!data) {
+        return [];
+      }
 
       return data.map((row: DatabaseSyncMessageRow) => ({
         id: row.id,
@@ -485,7 +507,9 @@ class FamilyDataService {
         .select()
         .single();
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
       // 更新本地 Store
       const newActivity: FamilyActivity = {
@@ -520,7 +544,9 @@ class FamilyDataService {
         .select()
         .single();
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
       // 更新本地 Store
       const newMessage: FamilyMessage = {
@@ -548,7 +574,9 @@ class FamilyDataService {
         .select()
         .single();
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
       // 更新本地 Store
       useFamilyStore.getState().updateMemberStatus(id, status);
@@ -570,7 +598,9 @@ class FamilyDataService {
         .select()
         .single();
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
       // 更新本地 Store
       useFamilyStore.getState().markMessageAsRead(id);
@@ -612,7 +642,7 @@ class FamilyDataService {
         (_payload: unknown) => {
           console.info('[FamilyDataService] Member changed:', _payload);
           this.syncMembers();
-        }
+        },
       )
       .subscribe();
 
@@ -643,7 +673,7 @@ class FamilyDataService {
         (_payload: unknown) => {
           console.info('[FamilyDataService] Activity changed:', _payload);
           this.syncActivities();
-        }
+        },
       )
       .subscribe();
 
@@ -674,7 +704,7 @@ class FamilyDataService {
         (_payload: unknown) => {
           console.info('[FamilyDataService] Message changed:', _payload);
           this.syncMessages();
-        }
+        },
       )
       .subscribe();
 
@@ -763,13 +793,11 @@ class FamilyDataService {
         },
       }));
 
-      const { error } = await supabase
-        .from('family_members')
-        .insert(members)
-        .select()
-        .single();
+      const { error } = await supabase.from('family_members').insert(members).select().single();
 
-      if (error) { throw error; }
+      if (error) {
+        throw error;
+      }
 
       console.info('[FamilyDataService] Members seeded successfully');
     } catch (error) {
@@ -837,7 +865,10 @@ export async function fetchFamilyActivities(limit?: number): Promise<FamilyActiv
 /**
  * 拉取消息数据
  */
-export async function fetchFamilyMessages(channelId?: string, limit?: number): Promise<FamilyMessage[]> {
+export async function fetchFamilyMessages(
+  channelId?: string,
+  limit?: number,
+): Promise<FamilyMessage[]> {
   return familyDataService.fetchMessages(channelId, limit);
 }
 
@@ -858,7 +889,10 @@ export async function addFamilyMessage(message: Omit<FamilyMessage, 'id'>): Prom
 /**
  * 更新成员状态
  */
-export async function updateFamilyMemberStatus(id: string, status: FamilyMember['status']): Promise<void> {
+export async function updateFamilyMemberStatus(
+  id: string,
+  status: FamilyMember['status'],
+): Promise<void> {
   return familyDataService.updateMemberStatus(id, status);
 }
 

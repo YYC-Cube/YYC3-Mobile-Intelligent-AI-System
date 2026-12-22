@@ -12,7 +12,12 @@
  * ============================================================
  */
 
-import type { FamilySkill, SkillResult, SkillExecutionContext, SkillParameter } from '@yyc3/family-agents';
+import type {
+  FamilySkill,
+  SkillResult,
+  SkillExecutionContext,
+  SkillParameter,
+} from '@yyc3/family-agents';
 import type { FamilyMemberId, SkillCategory } from '@yyc3/family-agents';
 import { EventEmitter } from 'events';
 import { spawn, type ChildProcess } from 'child_process';
@@ -114,7 +119,12 @@ class HTTPTransport implements MCPTransport {
   }
 
   async connect(): Promise<void> {
-    const response = await this.sendRequest({ jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2024-11-05' } });
+    const response = await this.sendRequest({
+      jsonrpc: '2.0',
+      id: 0,
+      method: 'initialize',
+      params: { protocolVersion: '2024-11-05' },
+    });
     if (response.error) {
       throw new Error(`MCP initialize failed: ${response.error.message}`);
     }
@@ -143,12 +153,23 @@ class HTTPTransport implements MCPTransport {
       });
 
       if (!response.ok) {
-        return { jsonrpc: '2.0', id: request.id, error: { code: response.status, message: `HTTP ${response.status}: ${response.statusText}` } };
+        return {
+          jsonrpc: '2.0',
+          id: request.id,
+          error: {
+            code: response.status,
+            message: `HTTP ${response.status}: ${response.statusText}`,
+          },
+        };
       }
 
-      return await response.json() as JsonRpcResponse;
+      return (await response.json()) as JsonRpcResponse;
     } catch (error) {
-      return { jsonrpc: '2.0', id: request.id, error: { code: -1, message: error instanceof Error ? error.message : 'Network error' } };
+      return {
+        jsonrpc: '2.0',
+        id: request.id,
+        error: { code: -1, message: error instanceof Error ? error.message : 'Network error' },
+      };
     }
   }
 }
@@ -159,7 +180,10 @@ class SSETransport implements MCPTransport {
   private headers: Record<string, string>;
   private eventSource: EventSource | null = null;
   private requestId = 0;
-  private pendingRequests: Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }> = new Map();
+  private pendingRequests: Map<
+    number,
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
+  > = new Map();
 
   constructor(url: string, headers?: Record<string, string>) {
     this.url = url;
@@ -205,7 +229,7 @@ class SSETransport implements MCPTransport {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...this.headers },
         body: JSON.stringify(request),
-      }).catch(err => {
+      }).catch((err) => {
         this.pendingRequests.delete(id);
         reject(err);
       });
@@ -237,7 +261,10 @@ class StdioTransport implements MCPTransport {
   private args: string[];
   private child: ChildProcess | null = null;
   private requestId = 0;
-  private pendingRequests: Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }> = new Map();
+  private pendingRequests: Map<
+    number,
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
+  > = new Map();
   private buffer = '';
   private closed = false;
 
@@ -262,7 +289,6 @@ class StdioTransport implements MCPTransport {
     });
 
     this.child.stderr?.on('data', (data: Buffer) => {
-       
       console.error(`[MCP stdio stderr] ${data.toString('utf-8').trim()}`);
     });
 
@@ -276,7 +302,11 @@ class StdioTransport implements MCPTransport {
     });
 
     // Send initialize handshake
-    const initResult = await this.send('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'yyc3-mcp-client', version: '1.0.0' } });
+    const initResult = await this.send('initialize', {
+      protocolVersion: '2024-11-05',
+      capabilities: {},
+      clientInfo: { name: 'yyc3-mcp-client', version: '1.0.0' },
+    });
     if (!initResult) {
       throw new Error('MCP stdio initialize failed: empty response');
     }
@@ -482,9 +512,15 @@ export class MCPSkillBridge extends EventEmitter {
     const transport = this.transports.get(serverId);
     if (transport) {
       try {
-        const result = await transport.send('tools/list') as { tools?: Array<{ name: string; description?: string; inputSchema?: Record<string, unknown> }> };
+        const result = (await transport.send('tools/list')) as {
+          tools?: Array<{
+            name: string;
+            description?: string;
+            inputSchema?: Record<string, unknown>;
+          }>;
+        };
         if (result?.tools) {
-          const tools: MCPToolInfo[] = result.tools.map(t => ({
+          const tools: MCPToolInfo[] = result.tools.map((t) => ({
             name: t.name,
             description: t.description ?? '',
             parameters: [],
@@ -513,7 +549,7 @@ export class MCPSkillBridge extends EventEmitter {
     const transport = this.transports.get(serverId);
     if (transport) {
       try {
-        const result = await transport.send('resources/list') as { resources?: MCPResource[] };
+        const result = (await transport.send('resources/list')) as { resources?: MCPResource[] };
         if (result?.resources) {
           this.resourceCache.set(serverId, result.resources);
           return result.resources;
@@ -539,7 +575,7 @@ export class MCPSkillBridge extends EventEmitter {
     const transport = this.transports.get(serverId);
     if (transport) {
       try {
-        const result = await transport.send('prompts/list') as { prompts?: MCPPrompt[] };
+        const result = (await transport.send('prompts/list')) as { prompts?: MCPPrompt[] };
         if (result?.prompts) {
           this.promptCache.set(serverId, result.prompts);
           return result.prompts;
@@ -561,7 +597,9 @@ export class MCPSkillBridge extends EventEmitter {
     const transport = this.transports.get(endpointId);
     if (transport) {
       try {
-        const result = await transport.send('resources/read', { uri }) as { contents?: MCPResourceContent[] };
+        const result = (await transport.send('resources/read', { uri })) as {
+          contents?: MCPResourceContent[];
+        };
         if (result?.contents?.[0]) {
           return result.contents[0];
         }
@@ -586,7 +624,11 @@ export class MCPSkillBridge extends EventEmitter {
     }
   }
 
-  async getPrompt(endpointId: string, name: string, args?: Record<string, unknown>): Promise<MCPPromptContent> {
+  async getPrompt(
+    endpointId: string,
+    name: string,
+    args?: Record<string, unknown>,
+  ): Promise<MCPPromptContent> {
     const endpoint = this.endpoints.get(endpointId);
     if (!endpoint) {
       throw new Error(`MCP endpoint ${endpointId} not found`);
@@ -595,10 +637,15 @@ export class MCPSkillBridge extends EventEmitter {
     const transport = this.transports.get(endpointId);
     if (transport) {
       try {
-        const result = await transport.send('prompts/get', { name, arguments: args }) as MCPPromptContent;
+        const result = (await transport.send('prompts/get', {
+          name,
+          arguments: args,
+        })) as MCPPromptContent;
         return result;
       } catch (error) {
-        throw new Error(error instanceof Error ? error.message : 'Prompt retrieval failed', { cause: error });
+        throw new Error(error instanceof Error ? error.message : 'Prompt retrieval failed', {
+          cause: error,
+        });
       }
     }
 
@@ -624,10 +671,12 @@ export class MCPSkillBridge extends EventEmitter {
     const server = this.servers.get(endpointId);
     if (server) {
       const tools = await this.discoverTools(endpointId);
-      const tool = tools.find(t => t.name === call.tool);
+      const tool = tools.find((t) => t.name === call.tool);
       if (!tool) {
         return {
-          content: [{ type: 'text', text: `Tool "${call.tool}" not found on server "${server.name}"` }],
+          content: [
+            { type: 'text', text: `Tool "${call.tool}" not found on server "${server.name}"` },
+          ],
           isError: true,
         };
       }
@@ -637,10 +686,10 @@ export class MCPSkillBridge extends EventEmitter {
     const transport = this.transports.get(endpointId);
     if (transport) {
       try {
-        const result = await transport.send('tools/call', {
+        const result = (await transport.send('tools/call', {
           name: call.tool,
           arguments: call.arguments,
-        }) as { content?: Array<{ type: string; text: string }>; isError?: boolean };
+        })) as { content?: Array<{ type: string; text: string }>; isError?: boolean };
 
         if (result?.content) {
           this.emit('mcp:called', { endpointId, tool: call.tool, success: true });
@@ -652,7 +701,9 @@ export class MCPSkillBridge extends EventEmitter {
       } catch (error) {
         this.emit('mcp:error', { endpointId, tool: call.tool, error });
         return {
-          content: [{ type: 'text', text: error instanceof Error ? error.message : 'MCP transport error' }],
+          content: [
+            { type: 'text', text: error instanceof Error ? error.message : 'MCP transport error' },
+          ],
           isError: true,
         };
       }
@@ -660,7 +711,12 @@ export class MCPSkillBridge extends EventEmitter {
 
     // Fallback: descriptive response when no transport connected
     return {
-      content: [{ type: 'text', text: `MCP call to ${endpoint.server}/${call.tool} — transport: ${endpoint.transport} (not connected)` }],
+      content: [
+        {
+          type: 'text',
+          text: `MCP call to ${endpoint.server}/${call.tool} — transport: ${endpoint.transport} (not connected)`,
+        },
+      ],
       isError: false,
     };
   }
@@ -682,7 +738,8 @@ export class MCPSkillBridge extends EventEmitter {
       name,
       version: '1.0.0',
       owner: owner as FamilyMemberId,
-      description: description ?? `MCP skill bridged from ${endpoint?.server ?? endpointId}/${toolName}`,
+      description:
+        description ?? `MCP skill bridged from ${endpoint?.server ?? endpointId}/${toolName}`,
       parameters: parameters ?? [],
       category: category as SkillCategory,
       mcp: { server: endpointId, tool: toolName },
@@ -701,12 +758,16 @@ export class MCPSkillBridge extends EventEmitter {
     };
   }
 
-  wrapServerAsSkills(serverId: string, owner: FamilyMemberId, category: SkillCategory): FamilySkill[] {
+  wrapServerAsSkills(
+    serverId: string,
+    owner: FamilyMemberId,
+    category: SkillCategory,
+  ): FamilySkill[] {
     const server = this.servers.get(serverId);
     if (!server) return [];
 
     const tools = this.toolCache.get(serverId) ?? [];
-    return tools.map(tool =>
+    return tools.map((tool) =>
       this.wrapAsSkill(
         `mcp:${serverId}:${tool.name}`,
         tool.name,
@@ -729,7 +790,7 @@ export class MCPSkillBridge extends EventEmitter {
   }
 
   getConnectedEndpoints(): MCPEndpoint[] {
-    return Array.from(this.endpoints.values()).filter(e => e.connected);
+    return Array.from(this.endpoints.values()).filter((e) => e.connected);
   }
 
   getHealthStatus(): Array<{ id: string; connected: boolean; lastActivity: number }> {
@@ -761,7 +822,7 @@ export class MCPSkillBridge extends EventEmitter {
       totalTools,
       totalResources,
       totalPrompts,
-      connected: Array.from(this.connectionPool.values()).filter(p => p.connected).length,
+      connected: Array.from(this.connectionPool.values()).filter((p) => p.connected).length,
     };
   }
 

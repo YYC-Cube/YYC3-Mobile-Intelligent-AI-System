@@ -20,7 +20,8 @@ export const dataAnalysisSkill = defineSkill(
     name: 'Revenue Data Analysis',
     version: '1.0.0',
     owner: 'grandmaster',
-    description: 'Ministry of Revenue (户部) — data aggregation, trend analysis, and financial reporting.',
+    description:
+      'Ministry of Revenue (户部) — data aggregation, trend analysis, and financial reporting.',
     category: 'analysis',
     parameters: [
       {
@@ -66,13 +67,15 @@ export const dataAnalysisSkill = defineSkill(
           operation: 'comparison',
           firstHalfAvg: first.reduce((a, b) => a + b, 0) / first.length,
           secondHalfAvg: second.reduce((a, b) => a + b, 0) / second.length,
-          change: (second.reduce((a, b) => a + b, 0) / second.length) - (first.reduce((a, b) => a + b, 0) / first.length),
+          change:
+            second.reduce((a, b) => a + b, 0) / second.length -
+            first.reduce((a, b) => a + b, 0) / first.length,
         };
       }
       case 'anomaly': {
         const mean = data.reduce((a, b) => a + b, 0) / data.length;
         const std = Math.sqrt(data.reduce((s, v) => s + (v - mean) ** 2, 0) / data.length);
-        const outliers = data.filter(v => std > 0 && Math.abs((v - mean) / std) > 2);
+        const outliers = data.filter((v) => std > 0 && Math.abs((v - mean) / std) > 2);
         return { operation: 'anomaly', mean, std, outliers, outlierCount: outliers.length };
       }
       default: {

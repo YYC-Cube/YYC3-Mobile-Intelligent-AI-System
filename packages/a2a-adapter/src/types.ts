@@ -21,7 +21,6 @@
  * https://github.com/google/A2A
  */
 
-
 // ═══ Agent Card — 智能体名片 ═══
 
 export interface AgentCard {

@@ -164,48 +164,49 @@ export class FamilySkillRegistry extends EventEmitter {
   }
 
   list(query?: SkillSearchQuery): FamilySkill[] {
-    if (!query) return Array.from(this.skills.values()).map(e => e.skill);
+    if (!query) return Array.from(this.skills.values()).map((e) => e.skill);
 
     let results = Array.from(this.skills.values());
 
     if (query.category) {
       const ids = this.byCategory.get(query.category) ?? [];
       const idSet = new Set(ids);
-      results = results.filter(e => idSet.has(e.skill.id));
+      results = results.filter((e) => idSet.has(e.skill.id));
     }
 
     if (query.owner) {
       const ids = this.byOwner.get(query.owner) ?? [];
       const idSet = new Set(ids);
-      results = results.filter(e => idSet.has(e.skill.id));
+      results = results.filter((e) => idSet.has(e.skill.id));
     }
 
     if (query.query) {
       const q = query.query.toLowerCase();
-      results = results.filter(e =>
-        e.skill.name.toLowerCase().includes(q) ||
-        e.skill.description.toLowerCase().includes(q) ||
-        e.skill.id.toLowerCase().includes(q)
+      results = results.filter(
+        (e) =>
+          e.skill.name.toLowerCase().includes(q) ||
+          e.skill.description.toLowerCase().includes(q) ||
+          e.skill.id.toLowerCase().includes(q),
       );
     }
 
-    return results.map(e => e.skill);
+    return results.map((e) => e.skill);
   }
 
   listByOwner(owner: string): FamilySkill[] {
     const ids = this.byOwner.get(owner) ?? [];
-    return ids.map(id => this.skills.get(id)?.skill).filter((s): s is FamilySkill => !!s);
+    return ids.map((id) => this.skills.get(id)?.skill).filter((s): s is FamilySkill => !!s);
   }
 
   listByCategory(category: SkillCategory): FamilySkill[] {
     const ids = this.byCategory.get(category) ?? [];
-    return ids.map(id => this.skills.get(id)?.skill).filter((s): s is FamilySkill => !!s);
+    return ids.map((id) => this.skills.get(id)?.skill).filter((s): s is FamilySkill => !!s);
   }
 
   getMCPSkills(): FamilySkill[] {
     return Array.from(this.skills.values())
-      .map(e => e.skill)
-      .filter(s => !!s.mcp);
+      .map((e) => e.skill)
+      .filter((s) => !!s.mcp);
   }
 
   getStats(): {
@@ -238,7 +239,10 @@ export class FamilySkillRegistry extends EventEmitter {
 
   // ================= Edit / Import / Export =================
 
-  async updateSkill(skillId: string, updates: Partial<Pick<FamilySkill, 'name' | 'description' | 'parameters' | 'validate'>>): Promise<SkillRegistrationResult> {
+  async updateSkill(
+    skillId: string,
+    updates: Partial<Pick<FamilySkill, 'name' | 'description' | 'parameters' | 'validate'>>,
+  ): Promise<SkillRegistrationResult> {
     const entry = this.skills.get(skillId);
     if (!entry) {
       return { success: false, errors: [`Skill ${skillId} not found`] };
@@ -274,7 +278,10 @@ export class FamilySkillRegistry extends EventEmitter {
     this.skills.set(skill.id, entry);
     this.addToIndex(skill);
 
-    this.emit(existing ? 'skill:reimported' : 'skill:imported', { skillId: skill.id, owner: skill.owner });
+    this.emit(existing ? 'skill:reimported' : 'skill:imported', {
+      skillId: skill.id,
+      owner: skill.owner,
+    });
     return { success: true, skillId: skill.id };
   }
 
