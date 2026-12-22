@@ -151,8 +151,15 @@ describe('MessageBus', () => {
       retryBus.subscribe(SYS_TYPE, handler);
 
       await retryBus.publish(makeMsg({ id: 'fail-1' }), 1);
-      await new Promise((r) => setTimeout(r, 3000));
+      // 轮询等待 failed 事件（总窗口 8s，每 50ms 检查一次）：
+      // 固定 sleep 3000ms 在 CI 负载下偶发超窗（flaky，2026-12-23 CI 实证），
+      // backoffFactor=1 时重试链 = 处理+1s+处理+1s+处理，慢机需更宽裕窗口
+      const deadline = Date.now() + 8000;
+      while (!failHandler.mock.calls.length && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 50));
+      }
       expect(failHandler).toHaveBeenCalled();
+      expect(handler).toHaveBeenCalledTimes(3); // 初次 + 2 次重试
       retryBus.destroy();
     });
   });
