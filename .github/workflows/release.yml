@@ -18,12 +18,19 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          # @yyc3 scope 的发布目标 = 团队私有 Verdaccio 源（与 ~/.npmrc 本地拓扑一致），
+          # 非 npm 公共源——scope registry 映射写入项目级 .npmrc（见下一步）。
+      - name: Configure @yyc3 scope registry (private Verdaccio)
+        run: |
+          # changesets 的 npm client 从项目 .npmrc 读 registry 映射与 token
+          printf '@yyc3:registry=http://192.168.3.45:8007/\n//192.168.3.45:8007/:_authToken=${VERDACCIO_TOKEN}\n' > .npmrc
+        env:
+          VERDACCIO_TOKEN: ${{ secrets.VERDACCIO_TOKEN }}
       - run: pnpm install --frozen-lockfile
       - name: Build all packages
         run: |
           for pkg in family-core family-agents dynasty-core family-skills dynasty-bridge; do
-            cd packages/$pkg && npx tsc && cd ../..
+            (cd packages/$pkg && npx tsc)
           done
       - name: Create Release Pull Request or Publish
         uses: changesets/action@v1
@@ -34,4 +41,5 @@ jobs:
           title: "chore: release packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # NPM_TOKEN 保留给未来公共源发布场景；当前 @yyc3 包全部发往私有 Verdaccio
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
