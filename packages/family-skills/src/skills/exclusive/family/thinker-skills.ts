@@ -20,18 +20,34 @@ export const causalReasoningSkill = defineSkill(
     name: 'Causal Reasoning',
     version: '1.0.0',
     owner: 'thinker',
-    description: 'Identify causal relationships in data — detect cause-effect chains, confounders, and mediating variables.',
+    description:
+      'Identify causal relationships in data — detect cause-effect chains, confounders, and mediating variables.',
     category: 'analysis',
     parameters: [
-      { name: 'variables', type: 'array', required: true, description: 'Variables to analyze [{ name, values, type }].' },
-      { name: 'hypothesis', type: 'string', required: false, description: 'Optional causal hypothesis to test.' },
+      {
+        name: 'variables',
+        type: 'array',
+        required: true,
+        description: 'Variables to analyze [{ name, values, type }].',
+      },
+      {
+        name: 'hypothesis',
+        type: 'string',
+        required: false,
+        description: 'Optional causal hypothesis to test.',
+      },
     ],
   },
   async (params) => {
     const variables = (params.variables as Array<Record<string, unknown>>) ?? [];
     const hypothesis = String(params.hypothesis ?? '');
 
-    const pairs: Array<{ cause: string; effect: string; strength: number; direction: 'positive' | 'negative' }> = [];
+    const pairs: Array<{
+      cause: string;
+      effect: string;
+      strength: number;
+      direction: 'positive' | 'negative';
+    }> = [];
     for (let i = 0; i < variables.length; i++) {
       for (let j = i + 1; j < variables.length; j++) {
         const a = variables[i]!;
@@ -92,11 +108,22 @@ export const knowledgeSynthesisSkill = defineSkill(
     name: 'Knowledge Synthesis',
     version: '1.0.0',
     owner: 'thinker',
-    description: 'Synthesize insights from multiple data sources — merge findings, identify consensus, and resolve contradictions.',
+    description:
+      'Synthesize insights from multiple data sources — merge findings, identify consensus, and resolve contradictions.',
     category: 'analysis',
     parameters: [
-      { name: 'sources', type: 'array', required: true, description: 'Array of data sources [{ id, findings, confidence, domain }].' },
-      { name: 'focusArea', type: 'string', required: false, description: 'Optional focus area for synthesis.' },
+      {
+        name: 'sources',
+        type: 'array',
+        required: true,
+        description: 'Array of data sources [{ id, findings, confidence, domain }].',
+      },
+      {
+        name: 'focusArea',
+        type: 'string',
+        required: false,
+        description: 'Optional focus area for synthesis.',
+      },
     ],
   },
   async (params) => {
@@ -124,18 +151,30 @@ export const knowledgeSynthesisSkill = defineSkill(
 
     const consensus = Object.entries(keywordFreq)
       .filter(([, count]) => count >= Math.ceil(sources.length * 0.5))
-      .map(([keyword, count]) => ({ keyword, sourceCount: count, agreement: count / sources.length }))
+      .map(([keyword, count]) => ({
+        keyword,
+        sourceCount: count,
+        agreement: count / sources.length,
+      }))
       .sort((a, b) => b.sourceCount - a.sourceCount);
 
     const uniqueFindings = [...new Set(allFindings)];
-    const avgConfidence = sources.length > 0
-      ? sources.reduce((sum, s) => sum + (Number(s.confidence) || 0.5), 0) / sources.length
-      : 0.5;
+    const avgConfidence =
+      sources.length > 0
+        ? sources.reduce((sum, s) => sum + (Number(s.confidence) || 0.5), 0) / sources.length
+        : 0.5;
 
     const synthesis: string[] = [];
-    if (consensus.length > 0) synthesis.push(`Consensus: ${consensus.slice(0, 3).map(c => c.keyword).join(', ')}`);
+    if (consensus.length > 0)
+      synthesis.push(
+        `Consensus: ${consensus
+          .slice(0, 3)
+          .map((c) => c.keyword)
+          .join(', ')}`,
+      );
     synthesis.push(`${sources.length} sources analyzed, ${uniqueFindings.length} unique findings`);
-    if (Object.keys(domainMap).length > 1) synthesis.push(`Cross-domain: ${Object.keys(domainMap).join(' ↔ ')}`);
+    if (Object.keys(domainMap).length > 1)
+      synthesis.push(`Cross-domain: ${Object.keys(domainMap).join(' ↔ ')}`);
 
     return {
       sourceCount: sources.length,
@@ -146,7 +185,8 @@ export const knowledgeSynthesisSkill = defineSkill(
       avgConfidence,
       focusArea: focusArea || 'all',
       synthesis,
-      contradictions: sources.length > 1 && consensus.length === 0 ? ['No consensus found across sources'] : [],
+      contradictions:
+        sources.length > 1 && consensus.length === 0 ? ['No consensus found across sources'] : [],
     };
   },
   (params) => {
@@ -163,7 +203,9 @@ function pearsonCorrelation(x: number[], y: number[]): number {
   if (n === 0) return 0;
   const meanX = x.reduce((a, b) => a + b, 0) / n;
   const meanY = y.reduce((a, b) => a + b, 0) / n;
-  let num = 0, denX = 0, denY = 0;
+  let num = 0,
+    denX = 0,
+    denY = 0;
   for (let i = 0; i < n; i++) {
     const dx = x[i]! - meanX;
     const dy = y[i]! - meanY;

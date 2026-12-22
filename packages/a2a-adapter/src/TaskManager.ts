@@ -25,13 +25,7 @@
  */
 
 import EventEmitter from 'eventemitter3';
-import type {
-  Task,
-  TaskResult,
-  TaskMessage,
-  TaskQuery,
-  A2AEvent,
-} from './types';
+import type { Task, TaskResult, TaskMessage, TaskQuery, A2AEvent } from './types';
 import type { AgentCardRegistry } from './AgentCardRegistry';
 
 export interface TaskManagerConfig {
@@ -97,7 +91,9 @@ export class TaskManager extends EventEmitter {
   // ═══ 任务提交与执行 ═══
 
   /** 提交一个新任务 */
-  async submit(task: Omit<Task, 'id' | 'state' | 'createdAt' | 'updatedAt' | 'messages'>): Promise<Task> {
+  async submit(
+    task: Omit<Task, 'id' | 'state' | 'createdAt' | 'updatedAt' | 'messages'>,
+  ): Promise<Task> {
     const fullTask: Task = {
       ...task,
       id: `task-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
@@ -162,11 +158,11 @@ export class TaskManager extends EventEmitter {
   query(query: TaskQuery): Task[] {
     let results = Array.from(this.tasks.values());
 
-    if (query.from) results = results.filter(t => t.from === query.from);
-    if (query.to) results = results.filter(t => t.to === query.to);
-    if (query.state) results = results.filter(t => t.state === query.state);
-    if (query.action) results = results.filter(t => t.action === query.action);
-    if (query.since) results = results.filter(t => t.createdAt >= query.since!);
+    if (query.from) results = results.filter((t) => t.from === query.from);
+    if (query.to) results = results.filter((t) => t.to === query.to);
+    if (query.state) results = results.filter((t) => t.state === query.state);
+    if (query.action) results = results.filter((t) => t.action === query.action);
+    if (query.since) results = results.filter((t) => t.createdAt >= query.since!);
     if (query.limit) results = results.slice(0, query.limit);
 
     return results.sort((a, b) => b.createdAt - a.createdAt);
@@ -177,10 +173,10 @@ export class TaskManager extends EventEmitter {
     const all = Array.from(this.tasks.values());
     return {
       total: all.length,
-      pending: all.filter(t => t.state === 'submitted' || t.state === 'working').length,
-      completed: all.filter(t => t.state === 'completed').length,
-      failed: all.filter(t => t.state === 'failed').length,
-      cancelled: all.filter(t => t.state === 'cancelled').length,
+      pending: all.filter((t) => t.state === 'submitted' || t.state === 'working').length,
+      completed: all.filter((t) => t.state === 'completed').length,
+      failed: all.filter((t) => t.state === 'failed').length,
+      cancelled: all.filter((t) => t.state === 'cancelled').length,
       queued: this.queue.length,
       active: this.activeCount,
     };
@@ -210,7 +206,10 @@ export class TaskManager extends EventEmitter {
     const controller = new AbortController();
     this.abortControllers.set(task.id, controller);
 
-    const timeoutId = setTimeout(() => controller.abort(), task.timeout ?? this.config.defaultTimeout);
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      task.timeout ?? this.config.defaultTimeout,
+    );
 
     const executor = this.executors.get(task.to);
 
@@ -219,7 +218,11 @@ export class TaskManager extends EventEmitter {
         msg.id = `${task.id}-msg-${(task.messages?.length ?? 0) + 1}`;
         msg.timestamp = Date.now();
         task.messages?.push(msg);
-        this.emit('task:progress', { task, message: msg, timestamp: Date.now() } as unknown as A2AEvent);
+        this.emit('task:progress', {
+          task,
+          message: msg,
+          timestamp: Date.now(),
+        } as unknown as A2AEvent);
       };
 
       let result: TaskResult;
@@ -241,10 +244,10 @@ export class TaskManager extends EventEmitter {
       task.state = result.success ? 'completed' : 'failed';
       task.updatedAt = Date.now();
 
-      this.emit(
-        result.success ? 'task:completed' : 'task:failed',
-        { task, timestamp: Date.now() } as unknown as A2AEvent,
-      );
+      this.emit(result.success ? 'task:completed' : 'task:failed', {
+        task,
+        timestamp: Date.now(),
+      } as unknown as A2AEvent);
     } catch (error: unknown) {
       clearTimeout(timeoutId);
       this.abortControllers.delete(task.id);
@@ -281,12 +284,18 @@ export class TaskManager extends EventEmitter {
   private async callAgentEndpoint(task: Task, signal: AbortSignal): Promise<TaskResult> {
     const targetCard = this.registry.get(task.to);
     if (!targetCard) {
-      return { success: false, error: { code: 'AGENT_NOT_FOUND', message: `Agent ${task.to} not found` } };
+      return {
+        success: false,
+        error: { code: 'AGENT_NOT_FOUND', message: `Agent ${task.to} not found` },
+      };
     }
 
     // internal:// 协议表示进程内调用 — 无实际 HTTP 请求
     if (targetCard.url.startsWith('internal://')) {
-      return { success: false, error: { code: 'NO_EXECUTOR', message: `No executor registered for ${task.to}` } };
+      return {
+        success: false,
+        error: { code: 'NO_EXECUTOR', message: `No executor registered for ${task.to}` },
+      };
     }
 
     try {
@@ -297,7 +306,10 @@ export class TaskManager extends EventEmitter {
         signal,
       });
       if (!response.ok) {
-        return { success: false, error: { code: 'HTTP_ERROR', message: `HTTP ${response.status}` } };
+        return {
+          success: false,
+          error: { code: 'HTTP_ERROR', message: `HTTP ${response.status}` },
+        };
       }
       return await response.json();
     } catch (error: unknown) {
@@ -327,8 +339,9 @@ export class TaskManager extends EventEmitter {
     const now = Date.now();
     const retention = this.config.retentionPeriod;
     for (const [id, task] of this.tasks) {
-      const isTerminal = task.state === 'completed' || task.state === 'failed' || task.state === 'cancelled';
-      if (isTerminal && (now - task.updatedAt) > retention) {
+      const isTerminal =
+        task.state === 'completed' || task.state === 'failed' || task.state === 'cancelled';
+      if (isTerminal && now - task.updatedAt > retention) {
         this.tasks.delete(id);
       }
     }

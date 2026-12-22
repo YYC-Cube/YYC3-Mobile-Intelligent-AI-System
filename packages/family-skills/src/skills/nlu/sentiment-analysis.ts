@@ -20,7 +20,8 @@ export const sentimentAnalysisSkill = defineSkill(
     name: 'Sentiment Analysis',
     version: '1.0.0',
     owner: 'qianhang',
-    description: 'Fine-grained sentiment analysis with polarity scoring, aspect-based sentiment, and opinion mining.',
+    description:
+      'Fine-grained sentiment analysis with polarity scoring, aspect-based sentiment, and opinion mining.',
     category: 'nlu',
     parameters: [
       {
@@ -36,16 +37,68 @@ export const sentimentAnalysisSkill = defineSkill(
     const lower = text.toLowerCase();
 
     const positiveWords = [
-      '好', '棒', '优秀', '完美', '喜欢', '赞', '不错', '满意', 'great', 'good', 'excellent',
-      'perfect', 'love', 'awesome', 'amazing', 'wonderful', 'fantastic', 'best', 'happy', 'nice',
-      'beautiful', 'brilliant', 'outstanding', 'superb',
+      '好',
+      '棒',
+      '优秀',
+      '完美',
+      '喜欢',
+      '赞',
+      '不错',
+      '满意',
+      'great',
+      'good',
+      'excellent',
+      'perfect',
+      'love',
+      'awesome',
+      'amazing',
+      'wonderful',
+      'fantastic',
+      'best',
+      'happy',
+      'nice',
+      'beautiful',
+      'brilliant',
+      'outstanding',
+      'superb',
     ];
     const negativeWords = [
-      '坏', '差', '糟糕', '烂', '讨厌', '垃圾', '失望', '不满', '难用', 'bad', 'terrible',
-      'awful', 'horrible', 'worst', 'hate', 'ugly', 'poor', 'disappointing', 'annoying', 'broken',
-      'useless', 'pathetic', 'disgusting',
+      '坏',
+      '差',
+      '糟糕',
+      '烂',
+      '讨厌',
+      '垃圾',
+      '失望',
+      '不满',
+      '难用',
+      'bad',
+      'terrible',
+      'awful',
+      'horrible',
+      'worst',
+      'hate',
+      'ugly',
+      'poor',
+      'disappointing',
+      'annoying',
+      'broken',
+      'useless',
+      'pathetic',
+      'disgusting',
     ];
-    const intensifiers = ['非常', '特别', '极其', '很', '太', 'very', 'extremely', 'really', 'super', 'incredibly'];
+    const intensifiers = [
+      '非常',
+      '特别',
+      '极其',
+      '很',
+      '太',
+      'very',
+      'extremely',
+      'really',
+      'super',
+      'incredibly',
+    ];
     const negators = ['不', '没', '没有', '不是', '别', 'not', "n't", 'never', 'no', 'neither'];
 
     let positiveScore = 0;

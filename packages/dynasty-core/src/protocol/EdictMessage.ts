@@ -40,11 +40,7 @@ export function createEdictMessage(
   };
 }
 
-export function createEdict(
-  text: string,
-  channel?: string,
-  urgency?: EdictUrgency,
-): EdictMessage {
+export function createEdict(text: string, channel?: string, urgency?: EdictUrgency): EdictMessage {
   return createEdictMessage('emperor', 'taizi', 'edict', {
     content: { text, channel },
     urgency: urgency ?? 'medium',
@@ -82,7 +78,12 @@ export function createReview(
 }
 
 export function createDispatch(
-  tasks: Array<{ id: string; assignee: DynastyAgentID; description: string; priority: 'low' | 'medium' | 'high' }>,
+  tasks: Array<{
+    id: string;
+    assignee: DynastyAgentID;
+    description: string;
+    priority: 'low' | 'medium' | 'high';
+  }>,
   edictId: string,
 ): EdictMessage {
   return createEdictMessage('shangshu', 'shangshu', 'dispatch', {

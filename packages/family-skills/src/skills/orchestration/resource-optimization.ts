@@ -20,7 +20,8 @@ export const resourceOptimizationSkill = defineSkill(
     name: 'Resource Optimization',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Optimizes resource allocation across agents — balances workload, prevents bottlenecks.',
+    description:
+      'Optimizes resource allocation across agents — balances workload, prevents bottlenecks.',
     category: 'orchestration',
     parameters: [
       {
@@ -55,23 +56,27 @@ export const resourceOptimizationSkill = defineSkill(
       return {
         taskId: String(task.id ?? `task-${i}`),
         assignedTo: targetAgent?.id ?? 'unassigned',
-        reason: targetAgent ? `Lowest utilization at ${(targetAgent.utilization * 100).toFixed(1)}%` : 'No agent available',
+        reason: targetAgent
+          ? `Lowest utilization at ${(targetAgent.utilization * 100).toFixed(1)}%`
+          : 'No agent available',
       };
     });
 
-    const avgUtilization = agentLoads.length > 0
-      ? agentLoads.reduce((sum, a) => sum + a.utilization, 0) / agentLoads.length
-      : 0;
+    const avgUtilization =
+      agentLoads.length > 0
+        ? agentLoads.reduce((sum, a) => sum + a.utilization, 0) / agentLoads.length
+        : 0;
 
     return {
       assignments,
       agentLoads,
       averageUtilization: avgUtilization,
-      recommendation: avgUtilization > 0.8
-        ? 'System under high load. Consider scaling.'
-        : avgUtilization > 0.5
-          ? 'Moderate load. Resources well-balanced.'
-          : 'Low load. System has spare capacity.',
+      recommendation:
+        avgUtilization > 0.8
+          ? 'System under high load. Consider scaling.'
+          : avgUtilization > 0.5
+            ? 'Moderate load. Resources well-balanced.'
+            : 'Low load. System has spare capacity.',
     };
   },
   (params) => {

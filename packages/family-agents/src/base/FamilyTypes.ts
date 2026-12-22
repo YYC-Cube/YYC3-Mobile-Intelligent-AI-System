@@ -12,7 +12,6 @@
  * ============================================================
  */
 
-
 export type FamilyMemberId =
   | 'qianhang'
   | 'thinker'
@@ -47,10 +46,7 @@ export type SkillCategory =
   | 'nvidia'
   | 'meta';
 
-export type FamilyOrchestrationMode =
-  | 'family-only'
-  | 'dynasty-only'
-  | 'family+dynasty';
+export type FamilyOrchestrationMode = 'family-only' | 'dynasty-only' | 'family+dynasty';
 
 export type EmotionTone =
   | 'warm'
@@ -336,7 +332,4 @@ export const FAMILY_PROFILES: Record<FamilyMemberId, FamilyMemberProfile> = {
   },
 };
 
-export const FAMILY_ORCHESTRATION_FLOW: FamilyMemberId[] = [
-  'qianhang',
-  'tianshu',
-];
+export const FAMILY_ORCHESTRATION_FLOW: FamilyMemberId[] = ['qianhang', 'tianshu'];

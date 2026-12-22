@@ -16,19 +16,19 @@
  * @file: types.ts
  * @description: AIAssistant 所有类型定义
  */
-import type React from "react";
+import type React from 'react';
 
 /** 聊天消息 */
 export interface ChatMessage {
   id: string;
-  role: "user" | "assistant" | "system";
+  role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: number;
   personaId?: string;
   emotion?: string;
 }
 
-export type CommandCategory = "cluster" | "model" | "data" | "security" | "monitor";
+export type CommandCategory = 'cluster' | 'model' | 'data' | 'security' | 'monitor';
 
 /** 系统命令 */
 export interface SystemCommand {
@@ -108,7 +108,15 @@ export interface AIModule {
   loaded: boolean;
 }
 
-export type TabKey = "chat" | "commands" | "people" | "skills" | "plugins" | "modules" | "prompts" | "settings";
+export type TabKey =
+  | 'chat'
+  | 'commands'
+  | 'people'
+  | 'skills'
+  | 'plugins'
+  | 'modules'
+  | 'prompts'
+  | 'settings';
 
 /** 所有 Tab 配置 */
 export interface TabConfig {
@@ -125,7 +133,7 @@ export interface AIAssistantProps {
   baseUrl?: string;
   loading?: boolean;
   /** 渲染模式: floating = 浮动按钮+面板, inline = 内嵌面板 */
-  mode?: "floating" | "inline";
+  mode?: 'floating' | 'inline';
   /** inline 模式下是否默认展开 */
   defaultOpen?: boolean;
 }

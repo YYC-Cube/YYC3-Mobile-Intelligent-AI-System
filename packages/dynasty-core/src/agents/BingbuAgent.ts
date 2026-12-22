@@ -35,9 +35,27 @@ export class BingbuAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'develop_code', name: '代码开发', description: '实现新功能、编写代码', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'fix_bug', name: 'Bug修复', description: '定位和修复代码缺陷', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'refactor_code', name: '代码重构', description: '重构现有代码以提高质量', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'develop_code',
+      name: '代码开发',
+      description: '实现新功能、编写代码',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'fix_bug',
+      name: 'Bug修复',
+      description: '定位和修复代码缺陷',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'refactor_code',
+      name: '代码重构',
+      description: '重构现有代码以提高质量',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
@@ -48,7 +66,9 @@ export class BingbuAgent extends DynastyBaseAgent {
 
   async handleEdict(message: EdictMessage): Promise<EdictMessage> {
     const edictId = message.payload.edict_id ?? '';
-    const content = message.payload.content as { tasks?: Array<{ id: string; description: string }> };
+    const content = message.payload.content as {
+      tasks?: Array<{ id: string; description: string }>;
+    };
     const tasks = content?.tasks ?? [];
     const results: CodeDevelopmentResult[] = [];
 
@@ -68,9 +88,12 @@ export class BingbuAgent extends DynastyBaseAgent {
       content: {
         edict_id: edictId,
         task_id: tasks.length > 0 ? tasks[0]!.id : `bingbu-${Date.now()}`,
-        status: results.every(r => r.tests_passed) ? 'success' : 'partial',
+        status: results.every((r) => r.tests_passed) ? 'success' : 'partial',
         result: { developments: results },
-        metrics: { executionTime: results.reduce((s, r) => s + r.lines_added * 10, 0), qualityScore: results.every(r => r.tests_passed) ? 1.0 : 0.7 },
+        metrics: {
+          executionTime: results.reduce((s, r) => s + r.lines_added * 10, 0),
+          qualityScore: results.every((r) => r.tests_passed) ? 1.0 : 0.7,
+        },
       },
     });
   }
@@ -78,13 +101,17 @@ export class BingbuAgent extends DynastyBaseAgent {
   developCode(taskId: string, description: string): CodeDevelopmentResult {
     const desc = description.toLowerCase();
     let action: CodeDevelopmentResult['action'] = 'implement';
-    if (desc.includes('修复') || desc.includes('fix') || desc.includes('bug')) { action = 'fix'; this.bugFixCount++; }
-    else if (desc.includes('重构') || desc.includes('refactor')) action = 'refactor';
+    if (desc.includes('修复') || desc.includes('fix') || desc.includes('bug')) {
+      action = 'fix';
+      this.bugFixCount++;
+    } else if (desc.includes('重构') || desc.includes('refactor')) action = 'refactor';
     else if (desc.includes('优化') || desc.includes('optimize')) action = 'optimize';
 
     const filesChanged = this.inferFiles(description);
     return {
-      task_id: taskId, action, files_changed: filesChanged,
+      task_id: taskId,
+      action,
+      files_changed: filesChanged,
       lines_added: Math.floor(Math.random() * 200) + 20,
       lines_removed: action === 'implement' ? 0 : Math.floor(Math.random() * 50),
       tests_passed: Math.random() > 0.1,
@@ -92,13 +119,18 @@ export class BingbuAgent extends DynastyBaseAgent {
     };
   }
 
-  getBugFixCount(): number { return this.bugFixCount; }
-  getCodeResults(edictId: string): CodeDevelopmentResult[] { return this.codeStore.get(edictId) ?? []; }
+  getBugFixCount(): number {
+    return this.bugFixCount;
+  }
+  getCodeResults(edictId: string): CodeDevelopmentResult[] {
+    return this.codeStore.get(edictId) ?? [];
+  }
 
   private inferFiles(description: string): string[] {
     const desc = description.toLowerCase();
     const files: string[] = [];
-    if (desc.includes('防火墙') || desc.includes('firewall')) files.push('src/security/firewall.ts');
+    if (desc.includes('防火墙') || desc.includes('firewall'))
+      files.push('src/security/firewall.ts');
     if (desc.includes('路由') || desc.includes('route')) files.push('src/routes/index.ts');
     if (desc.includes('数据库') || desc.includes('database')) files.push('src/db/migration.ts');
     if (desc.includes('api')) files.push('src/api/handler.ts');

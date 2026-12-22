@@ -19,4 +19,10 @@ export { FileStorageAdapter } from './FileStorageAdapter.js';
 export { RedisAdapter } from './RedisAdapter.js';
 export { StorageManager } from './StorageManager.js';
 export type { StorageTier, StorageManagerConfig } from './StorageManager.js';
-export type { StorageAdapter, StorageEntry, StorageQuery, StorageStats, ExportData } from './types.js';
+export type {
+  StorageAdapter,
+  StorageEntry,
+  StorageQuery,
+  StorageStats,
+  ExportData,
+} from './types.js';

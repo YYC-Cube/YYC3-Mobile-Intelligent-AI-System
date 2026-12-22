@@ -20,7 +20,7 @@
  * 兼容 Figma Make iframe 沙箱环境
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 
 interface FadeInProps {
   children: React.ReactNode;
@@ -28,16 +28,16 @@ interface FadeInProps {
   className?: string;
   style?: React.CSSProperties;
   onClick?: (e: React.MouseEvent) => void;
-  direction?: "up" | "down" | "left" | "right" | "none";
+  direction?: 'up' | 'down' | 'left' | 'right' | 'none';
 }
 
 export function FadeIn({
   children,
   delay = 0,
-  className = "",
+  className = '',
   style,
   onClick,
-  direction = "up",
+  direction = 'up',
 }: FadeInProps) {
   const [show, setShow] = useState(false);
 
@@ -47,11 +47,11 @@ export function FadeIn({
   }, [delay]);
 
   const transforms: Record<string, string> = {
-    up: "translateY(12px)",
-    down: "translateY(-12px)",
-    left: "translateX(12px)",
-    right: "translateX(-12px)",
-    none: "none",
+    up: 'translateY(12px)',
+    down: 'translateY(-12px)',
+    left: 'translateX(12px)',
+    right: 'translateX(-12px)',
+    none: 'none',
   };
 
   return (
@@ -61,8 +61,8 @@ export function FadeIn({
       style={{
         ...style,
         opacity: show ? 1 : 0,
-        transform: show ? "none" : transforms[direction],
-        transition: "opacity 0.5s ease, transform 0.5s ease",
+        transform: show ? 'none' : transforms[direction],
+        transition: 'opacity 0.5s ease, transform 0.5s ease',
       }}
     >
       {children}

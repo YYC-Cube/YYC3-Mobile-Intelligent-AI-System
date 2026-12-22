@@ -34,8 +34,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 2,
-      staleTime: 30_000,        // 30s 内数据视为新鲜
-      gcTime: 5 * 60_000,       // 5min 后回收缓存
+      staleTime: 30_000, // 30s 内数据视为新鲜
+      gcTime: 5 * 60_000, // 5min 后回收缓存
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
     },
@@ -54,11 +54,7 @@ export interface QueryProviderProps {
 }
 
 export function QueryProvider({ children, client }: QueryProviderProps) {
-  return (
-    <QueryClientProvider client={client ?? queryClient}>
-      {children}
-    </QueryClientProvider>
-  );
+  return <QueryClientProvider client={client ?? queryClient}>{children}</QueryClientProvider>;
 }
 
 export { queryClient, QueryClient, QueryClientProvider };

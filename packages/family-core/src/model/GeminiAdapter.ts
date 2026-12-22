@@ -78,7 +78,10 @@ export class GeminiAdapter extends BaseModelAdapter {
           };
         case 'file':
           return {
-            fileData: { mimeType: block.mimeType ?? 'application/octet-stream', fileUri: block.fileUri ?? '' },
+            fileData: {
+              mimeType: block.mimeType ?? 'application/octet-stream',
+              fileUri: block.fileUri ?? '',
+            },
           };
         case 'text':
         default:
@@ -88,10 +91,13 @@ export class GeminiAdapter extends BaseModelAdapter {
   }
 
   constructor(config: ModelAdapterConfig, modelInfo?: ModelInfo) {
-    super(config, modelInfo ?? {
-      limits: { maxInputTokens: 1048576 },
-      pricing: { inputPrice: 0.00000125 },
-    });
+    super(
+      config,
+      modelInfo ?? {
+        limits: { maxInputTokens: 1048576 },
+        pricing: { inputPrice: 0.00000125 },
+      },
+    );
 
     this.baseUrl = config.baseUrl ?? DEFAULT_GEMINI_BASE_URL;
     this.apiKey = config.apiKey ?? '';
@@ -123,12 +129,12 @@ export class GeminiAdapter extends BaseModelAdapter {
       endpoint = `${this.baseUrl}/models/${config.model}:generateContent?key=${this.apiKey}`;
       const chatReq = original as ChatRequest;
       const contents = chatReq.messages
-        .filter(m => m.role !== 'system')
-        .map(m => ({
+        .filter((m) => m.role !== 'system')
+        .map((m) => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: GeminiAdapter.buildGeminiParts(m.content),
         }));
-      const systemInstruction = chatReq.messages.find(m => m.role === 'system');
+      const systemInstruction = chatReq.messages.find((m) => m.role === 'system');
 
       body = {
         contents,
@@ -139,13 +145,17 @@ export class GeminiAdapter extends BaseModelAdapter {
       };
 
       // 支持 safetySettings
-      const safetySettings = (chatReq as unknown as { safetySettings?: Array<{ category: string; threshold: string }> }).safetySettings;
+      const safetySettings = (
+        chatReq as unknown as { safetySettings?: Array<{ category: string; threshold: string }> }
+      ).safetySettings;
       if (safetySettings) {
         body.safetySettings = safetySettings;
       }
 
       if (systemInstruction) {
-        body.systemInstruction = { parts: GeminiAdapter.buildGeminiParts(systemInstruction.content) };
+        body.systemInstruction = {
+          parts: GeminiAdapter.buildGeminiParts(systemInstruction.content),
+        };
       }
     } else if ('prompt' in original) {
       endpoint = `${this.baseUrl}/models/${config.model}:generateContent?key=${this.apiKey}`;
@@ -190,12 +200,18 @@ export class GeminiAdapter extends BaseModelAdapter {
       const raw = await response.json();
       const normalized = this.normalizeGeminiResponse(raw, original);
 
-      metrics.increment('model_adapter.gemini.api_call', 1, { model: config.model, status: 'success' });
+      metrics.increment('model_adapter.gemini.api_call', 1, {
+        model: config.model,
+        status: 'success',
+      });
 
       return { raw, normalized };
     } catch (error) {
       clearTimeout(timeoutId);
-      metrics.increment('model_adapter.gemini.api_call', 1, { model: config.model, status: 'error' });
+      metrics.increment('model_adapter.gemini.api_call', 1, {
+        model: config.model,
+        status: 'error',
+      });
       throw error;
     }
   }
@@ -210,18 +226,20 @@ export class GeminiAdapter extends BaseModelAdapter {
 
     const endpoint = `${this.baseUrl}/models/${config.model}:streamGenerateContent?alt=sse&key=${this.apiKey}`;
 
-    const contents = 'messages' in original
-      ? (original as ChatRequest).messages
-        .filter(m => m.role !== 'system')
-        .map(m => ({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: GeminiAdapter.buildGeminiParts(m.content),
-        }))
-      : [{ role: 'user', parts: [{ text: (original as CompletionRequest).prompt }] }];
+    const contents =
+      'messages' in original
+        ? (original as ChatRequest).messages
+            .filter((m) => m.role !== 'system')
+            .map((m) => ({
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts: GeminiAdapter.buildGeminiParts(m.content),
+            }))
+        : [{ role: 'user', parts: [{ text: (original as CompletionRequest).prompt }] }];
 
-    const systemInstruction = 'messages' in original
-      ? (original as ChatRequest).messages.find(m => m.role === 'system')
-      : undefined;
+    const systemInstruction =
+      'messages' in original
+        ? (original as ChatRequest).messages.find((m) => m.role === 'system')
+        : undefined;
 
     const body: Record<string, unknown> = {
       contents,
@@ -265,7 +283,9 @@ export class GeminiAdapter extends BaseModelAdapter {
             try {
               yield JSON.parse(data);
             } catch (e) {
-              logger.warn('Malformed stream chunk in Gemini response', 'GeminiAdapter', { error: e instanceof Error ? e.message : String(e) });
+              logger.warn('Malformed stream chunk in Gemini response', 'GeminiAdapter', {
+                error: e instanceof Error ? e.message : String(e),
+              });
             }
           }
         }
@@ -290,7 +310,7 @@ export class GeminiAdapter extends BaseModelAdapter {
 
     const content = candidate.content as Record<string, unknown> | undefined;
     const parts = content?.parts as Array<{ text?: string }> | undefined;
-    const text = parts?.map(p => p.text).join('') ?? '';
+    const text = parts?.map((p) => p.text).join('') ?? '';
     const finishReason = candidate.finishReason as string | undefined;
 
     return {
@@ -377,7 +397,7 @@ export class GeminiAdapter extends BaseModelAdapter {
     const candidate = candidates[0] ?? {};
     const content = candidate.content as Record<string, unknown> | undefined;
     const parts = content?.parts as Array<{ text?: string }> | undefined;
-    const text = parts?.map(p => p.text).join('') ?? '';
+    const text = parts?.map((p) => p.text).join('') ?? '';
     const finishReason = (candidate.finishReason as string) ?? 'stop';
     const usage = (raw.usageMetadata as Record<string, number>) ?? {};
 

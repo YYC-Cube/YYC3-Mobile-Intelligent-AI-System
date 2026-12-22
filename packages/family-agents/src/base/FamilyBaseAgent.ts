@@ -80,7 +80,9 @@ export abstract class FamilyBaseAgent extends BaseAgent {
     return { ...this.emotion };
   }
 
-  updateEmotion(updates: Partial<Pick<FamilyEmotionState, 'tone' | 'temperature' | 'engagement'>>): void {
+  updateEmotion(
+    updates: Partial<Pick<FamilyEmotionState, 'tone' | 'temperature' | 'engagement'>>,
+  ): void {
     this.emotion = {
       ...this.emotion,
       ...updates,

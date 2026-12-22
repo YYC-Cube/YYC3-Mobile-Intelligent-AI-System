@@ -48,5 +48,5 @@ export interface ProcessingContext {
 export enum EngineStatus {
   RUNNING = 'running',
   STOPPED = 'stopped',
-  ERROR = 'error'
+  ERROR = 'error',
 }

@@ -20,7 +20,8 @@ export const creativeGenerationSkill = defineSkill(
     name: 'Creative Generation',
     version: '1.0.0',
     owner: 'grace',
-    description: 'Creative content generation — generates marketing copy, UI text, naming suggestions, and creative briefs.',
+    description:
+      'Creative content generation — generates marketing copy, UI text, naming suggestions, and creative briefs.',
     category: 'creative',
     parameters: [
       {
@@ -56,14 +57,8 @@ export const creativeGenerationSkill = defineSkill(
         `让${brief}成为你的下一个突破`,
         `${brief}：重新定义未来的选择`,
       ],
-      naming: [
-        `${brief}Pro`, `${brief}X`, `灵${brief}`, `${brief}Hub`,
-      ],
-      slogan: [
-        `${brief}，不止于此`,
-        `选择${brief}，选择卓越`,
-        `${brief}，为未来而生`,
-      ],
+      naming: [`${brief}Pro`, `${brief}X`, `灵${brief}`, `${brief}Hub`],
+      slogan: [`${brief}，不止于此`, `选择${brief}，选择卓越`, `${brief}，为未来而生`],
       description: [
         `${brief}是一款创新解决方案，致力于提升用户体验和效率。`,
         `通过${brief}，您可以轻松实现目标，享受无缝体验。`,
@@ -78,7 +73,7 @@ export const creativeGenerationSkill = defineSkill(
     };
 
     const modifier = toneModifiers[tone] ?? toneModifiers['professional']!;
-    const options = (templates[type] ?? templates['copy']!).map(t => modifier(t));
+    const options = (templates[type] ?? templates['copy']!).map((t) => modifier(t));
 
     return {
       brief,

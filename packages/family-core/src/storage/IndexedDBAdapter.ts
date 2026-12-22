@@ -108,7 +108,7 @@ export class IndexedDBAdapter implements StorageAdapter {
   async delete(key: string): Promise<boolean> {
     const db = await this.getDB();
     const fullKey = `${PREFIX}${key}`;
-    const exists = await this.getEntry(fullKey) !== null;
+    const exists = (await this.getEntry(fullKey)) !== null;
 
     if (!exists) return false;
 
@@ -137,8 +137,9 @@ export class IndexedDBAdapter implements StorageAdapter {
         : store.getAllKeys();
 
       request.onsuccess = () => {
-        const keys = (request.result as string[])
-          .map(k => k.startsWith(PREFIX) ? k.slice(PREFIX.length) : k);
+        const keys = (request.result as string[]).map((k) =>
+          k.startsWith(PREFIX) ? k.slice(PREFIX.length) : k,
+        );
         resolve(keys);
       };
       request.onerror = () => reject(request.error);

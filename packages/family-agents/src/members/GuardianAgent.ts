@@ -14,13 +14,24 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type { PerceptionResult, DecisionResult, ActionResult, MemoryEntry, ReflectionResult } from '../base/PDAMRCycle';
+import type {
+  PerceptionResult,
+  DecisionResult,
+  ActionResult,
+  MemoryEntry,
+  ReflectionResult,
+} from '../base/PDAMRCycle';
 import type { FamilyMessage } from '../base/FamilyTypes';
 import type { AgentResponse } from '@yyc3/family-core';
 import { FAMILY_PROFILES } from '../base/FamilyTypes';
 
 export interface ThreatDetection {
-  threats: Array<{ type: string; severity: 'low' | 'medium' | 'high' | 'critical'; source: string; description: string }>;
+  threats: Array<{
+    type: string;
+    severity: 'low' | 'medium' | 'high' | 'critical';
+    source: string;
+    description: string;
+  }>;
   overallRisk: 'low' | 'medium' | 'high' | 'critical';
   recommendations: string[];
 }
@@ -32,14 +43,21 @@ export interface SecurityBaseline {
 }
 
 class GuardianPDAMR extends PDAMRCycle {
-  constructor() { super('guardian'); }
+  constructor() {
+    super('guardian');
+  }
 
   async perceive(input: unknown): Promise<PerceptionResult> {
     return { raw: input, filtered: input };
   }
 
   async decide(perception: PerceptionResult): Promise<DecisionResult> {
-    return { action: 'threat_detect', parameters: { input: perception.filtered }, confidence: 0.9, reasoning: '安全威胁检测' };
+    return {
+      action: 'threat_detect',
+      parameters: { input: perception.filtered },
+      confidence: 0.9,
+      reasoning: '安全威胁检测',
+    };
   }
 
   async act(decision: DecisionResult): Promise<ActionResult> {
@@ -68,14 +86,34 @@ export class GuardianAgent extends FamilyBaseAgent {
   }
 
   protected setupFamilyCapabilities(): void {
-    this.addCapability({ id: 'threat-detect', name: '威胁检测', description: '识别异常登录、注入攻击等安全威胁', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'behavior-baseline', name: '行为基线', description: '为用户和 API 建立正常行为基线', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'owasp-guard', name: 'OWASP 防护', description: 'OWASP Top 10 攻击防护', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'threat-detect',
+      name: '威胁检测',
+      description: '识别异常登录、注入攻击等安全威胁',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'behavior-baseline',
+      name: '行为基线',
+      description: '为用户和 API 建立正常行为基线',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'owasp-guard',
+      name: 'OWASP 防护',
+      description: 'OWASP Top 10 攻击防护',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupFamilyCommandHandlers(): void {
     this.registerCommandHandler('scan', async (params) => this.scanThreats(params));
-    this.registerCommandHandler('baseline', async (params) => this.updateBaseline(params.userId, params.patterns));
+    this.registerCommandHandler('baseline', async (params) =>
+      this.updateBaseline(params.userId, params.patterns),
+    );
   }
 
   async scanThreats(input: Record<string, unknown>): Promise<ThreatDetection> {
@@ -83,8 +121,15 @@ export class GuardianAgent extends FamilyBaseAgent {
     return { threats: [], overallRisk: 'low', recommendations: [] };
   }
 
-  async updateBaseline(userId: string, patterns: Record<string, unknown>): Promise<SecurityBaseline> {
-    const baseline: SecurityBaseline = { userId, normalPatterns: patterns, lastUpdated: Date.now() };
+  async updateBaseline(
+    userId: string,
+    patterns: Record<string, unknown>,
+  ): Promise<SecurityBaseline> {
+    const baseline: SecurityBaseline = {
+      userId,
+      normalPatterns: patterns,
+      lastUpdated: Date.now(),
+    };
     this.baselines.set(userId, baseline);
     return baseline;
   }

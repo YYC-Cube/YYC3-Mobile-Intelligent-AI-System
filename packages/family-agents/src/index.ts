@@ -40,16 +40,9 @@ export type {
   FamilyMemberProfile,
 } from './base/FamilyTypes';
 
-export {
-  FAMILY_PROFILES,
-  FAMILY_ORCHESTRATION_FLOW,
-} from './base/FamilyTypes';
+export { FAMILY_PROFILES, FAMILY_ORCHESTRATION_FLOW } from './base/FamilyTypes';
 
-export type {
-  PersonaTraits,
-  TonePattern,
-  AgentPersonaConfig,
-} from './base/AgentPersona';
+export type { PersonaTraits, TonePattern, AgentPersonaConfig } from './base/AgentPersona';
 
 export { AgentPersona } from './base/AgentPersona';
 

@@ -20,7 +20,8 @@ export const conflictResolutionSkill = defineSkill(
     name: 'Conflict Resolution',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Detects and resolves conflicts between agent outputs — merges contradictory results, prioritizes by confidence.',
+    description:
+      'Detects and resolves conflicts between agent outputs — merges contradictory results, prioritizes by confidence.',
     category: 'orchestration',
     parameters: [
       {
@@ -45,8 +46,8 @@ export const conflictResolutionSkill = defineSkill(
     const conflicts: Array<{ type: string; description: string; sources: string[] }> = [];
 
     const hasConflict = results.some((r, _i, arr) => {
-      const others = arr.filter(x => x !== r);
-      return others.some(o => {
+      const others = arr.filter((x) => x !== r);
+      return others.some((o) => {
         const rSuccess = r.success;
         const oSuccess = o.success;
         return rSuccess !== oSuccess;
@@ -61,7 +62,7 @@ export const conflictResolutionSkill = defineSkill(
       });
     }
 
-    const successfulResults = results.filter(r => r.success === true);
+    const successfulResults = results.filter((r) => r.success === true);
     const consensus = successfulResults.length > 0 ? successfulResults[0] : results[0];
 
     return {
@@ -69,9 +70,10 @@ export const conflictResolutionSkill = defineSkill(
       conflicts,
       totalResults: results.length,
       successfulCount: successfulResults.length,
-      resolution: conflicts.length > 0
-        ? `Resolved ${conflicts.length} conflict(s). Selected result with success=true.`
-        : 'No conflicts detected.',
+      resolution:
+        conflicts.length > 0
+          ? `Resolved ${conflicts.length} conflict(s). Selected result with success=true.`
+          : 'No conflicts detected.',
     };
   },
   (params) => {

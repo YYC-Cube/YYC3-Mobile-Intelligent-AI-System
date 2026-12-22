@@ -14,7 +14,13 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type { PerceptionResult, DecisionResult, ActionResult, MemoryEntry, ReflectionResult } from '../base/PDAMRCycle';
+import type {
+  PerceptionResult,
+  DecisionResult,
+  ActionResult,
+  MemoryEntry,
+  ReflectionResult,
+} from '../base/PDAMRCycle';
 import type { FamilyMessage } from '../base/FamilyTypes';
 import type { AgentResponse } from '@yyc3/family-core';
 import { FAMILY_PROFILES } from '../base/FamilyTypes';
@@ -27,7 +33,13 @@ export interface TimeSeriesPrediction {
 }
 
 export interface AnomalyReport {
-  anomalies: Array<{ timestamp: string; metric: string; expected: number; actual: number; severity: 'low' | 'medium' | 'high' }>;
+  anomalies: Array<{
+    timestamp: string;
+    metric: string;
+    expected: number;
+    actual: number;
+    severity: 'low' | 'medium' | 'high';
+  }>;
   riskLevel: 'low' | 'medium' | 'high' | 'critical';
 }
 
@@ -40,7 +52,9 @@ export interface RiskAlert {
 }
 
 class ProphetPDAMR extends PDAMRCycle {
-  constructor() { super('prophet'); }
+  constructor() {
+    super('prophet');
+  }
 
   async perceive(input: unknown): Promise<PerceptionResult> {
     return { raw: input, filtered: input };
@@ -48,10 +62,24 @@ class ProphetPDAMR extends PDAMRCycle {
 
   async decide(perception: PerceptionResult): Promise<DecisionResult> {
     const input = perception.filtered;
-    if (typeof input === 'object' && input !== null && 'metric' in (input as Record<string, unknown>)) {
-      return { action: 'time_series_predict', parameters: { input }, confidence: 0.87, reasoning: '时间序列预测' };
+    if (
+      typeof input === 'object' &&
+      input !== null &&
+      'metric' in (input as Record<string, unknown>)
+    ) {
+      return {
+        action: 'time_series_predict',
+        parameters: { input },
+        confidence: 0.87,
+        reasoning: '时间序列预测',
+      };
     }
-    return { action: 'anomaly_detect', parameters: { input }, confidence: 0.85, reasoning: '异常检测' };
+    return {
+      action: 'anomaly_detect',
+      parameters: { input },
+      confidence: 0.85,
+      reasoning: '异常检测',
+    };
   }
 
   async act(decision: DecisionResult): Promise<ActionResult> {
@@ -84,9 +112,27 @@ export class ProphetAgent extends FamilyBaseAgent {
   }
 
   protected setupFamilyCapabilities(): void {
-    this.addCapability({ id: 'time-series', name: '时间序列预测', description: '对关键 KPI 进行未来趋势预测', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'anomaly-detect', name: '异常检测', description: '识别数据流中的异常点并预警', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'risk-alert', name: '风险预警', description: '多级预警体系 P0-P3 分级响应', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'time-series',
+      name: '时间序列预测',
+      description: '对关键 KPI 进行未来趋势预测',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'anomaly-detect',
+      name: '异常检测',
+      description: '识别数据流中的异常点并预警',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'risk-alert',
+      name: '风险预警',
+      description: '多级预警体系 P0-P3 分级响应',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupFamilyCommandHandlers(): void {
@@ -98,14 +144,21 @@ export class ProphetAgent extends FamilyBaseAgent {
     const result = await this.pdamr.run(input);
     const memory = this.pdamr.getMemory();
     const lastAction = memory[memory.length - 1]?.action;
-    return lastAction?.data as TimeSeriesPrediction ?? { metric: input.metric, predictions: [], trend: 'stable', confidence: 0.5 };
+    return (
+      (lastAction?.data as TimeSeriesPrediction) ?? {
+        metric: input.metric,
+        predictions: [],
+        trend: 'stable',
+        confidence: 0.5,
+      }
+    );
   }
 
   async detectAnomalies(input: Record<string, unknown>): Promise<AnomalyReport> {
     await this.pdamr.run(input);
     const memory = this.pdamr.getMemory();
     const lastAction = memory[memory.length - 1]?.action;
-    return lastAction?.data as AnomalyReport ?? { anomalies: [], riskLevel: 'low' };
+    return (lastAction?.data as AnomalyReport) ?? { anomalies: [], riskLevel: 'low' };
   }
 
   async handleFamilyMessage(message: FamilyMessage): Promise<AgentResponse> {

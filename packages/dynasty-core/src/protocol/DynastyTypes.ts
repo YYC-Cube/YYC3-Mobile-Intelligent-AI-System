@@ -28,13 +28,7 @@ export type DynastyAgentID =
 
 export type DynastyTier = 'emperor' | 'heir' | 'council' | 'ministry';
 
-export type EdictType =
-  | 'edict'
-  | 'memorial'
-  | 'review'
-  | 'dispatch'
-  | 'report'
-  | 'reward';
+export type EdictType = 'edict' | 'memorial' | 'review' | 'dispatch' | 'report' | 'reward';
 
 export type EdictStatus =
   | 'pending_taizi'
@@ -215,7 +209,17 @@ export const DYNASTY_ROLES: Record<DynastyAgentID, DynastyAgentRole> = {
     tier: 'council',
     icon: '📮',
     responsibilities: ['派发任务至六部', '汇总回奏'],
-    canSendTo: ['emperor', 'zhongshu', 'menxia', 'hubu', 'libu', 'bingbu', 'xingbu', 'gongbu', 'libu_hr'],
+    canSendTo: [
+      'emperor',
+      'zhongshu',
+      'menxia',
+      'hubu',
+      'libu',
+      'bingbu',
+      'xingbu',
+      'gongbu',
+      'libu_hr',
+    ],
     canReceiveFrom: ['menxia', 'zhongshu', 'hubu', 'libu', 'bingbu', 'xingbu', 'gongbu', 'libu_hr'],
   },
   hubu: {
@@ -291,24 +295,150 @@ export const DYNASTY_ROLES: Record<DynastyAgentID, DynastyAgentRole> = {
 };
 
 export const DYNASTY_HONORS: DynastyHonor[] = [
-  { id: 'tai_zi_shao_shi', name: '太子少师', icon: '🎎✨', description: '成为太子', rarity: 1, condition: '成为太子' },
-  { id: 'zhong_shu_she_ren', name: '中书舍人', icon: '📜🖊️', description: '成为中书省', rarity: 1, condition: '成为中书省' },
-  { id: 'men_xia_gei_shi', name: '门下给事中', icon: '🔍🛡️', description: '成为门下省', rarity: 1, condition: '成为门下省' },
-  { id: 'shang_shu_pu_ye', name: '尚书仆射', icon: '📮⚖️', description: '成为尚书省', rarity: 1, condition: '成为尚书省' },
-  { id: 'hu_bu_lang_zhong', name: '户部郎中', icon: '💰📊', description: '成为户部', rarity: 1, condition: '成为户部' },
-  { id: 'li_bu_shi_lang', name: '礼部侍郎', icon: '📝📖', description: '成为礼部', rarity: 1, condition: '成为礼部' },
-  { id: 'bing_bu_can_jiang', name: '兵部参将', icon: '⚔️💻', description: '成为兵部', rarity: 1, condition: '成为兵部' },
-  { id: 'xing_bu_gei_shi', name: '刑部给事中', icon: '⚖️🔒', description: '成为刑部', rarity: 1, condition: '成为刑部' },
-  { id: 'gong_bu_da_jiang', name: '工部大匠', icon: '🔧🏗️', description: '成为工部', rarity: 1, condition: '成为工部' },
-  { id: 'li_bu_zhu_shi', name: '吏部主事', icon: '📋🤖', description: '成为吏部', rarity: 1, condition: '成为吏部' },
-  { id: 'chen_zhong_si_chen', name: '晨钟司晨', icon: '🌅🔔', description: '成为早朝官', rarity: 1, condition: '成为早朝官' },
-  { id: 'ri_li_wan_ji', name: '日理万机', icon: '📜💯', description: '完成100个任务', rarity: 2, condition: '完成100个任务' },
-  { id: 'feng_bo_zhi_jian', name: '封驳直谏', icon: '🚫💬', description: '门下省成功驳回10次', rarity: 3, condition: '门下省成功驳回10次' },
-  { id: 'bai_zhan_bu_dai', name: '百战不殆', icon: '⚔️🛡️', description: '兵部修复100个bug', rarity: 2, condition: '兵部修复100个bug' },
-  { id: 'tong_qiang_tie_bi', name: '铜墙铁壁', icon: '🛡️🔐', description: '刑部阻止5次安全入侵', rarity: 4, condition: '刑部阻止5次安全入侵' },
-  { id: 'san_sheng_tong_xin', name: '三省同心', icon: '🤝🌀', description: '一次任务零封驳完美协作', rarity: 4, condition: '一次任务零封驳完美协作' },
-  { id: 'ren_cong_zhong_zhao', name: '人从众曌', icon: '🌹👑', description: '获得20个五星回奏', rarity: 5, condition: '获得20个五星回奏' },
-  { id: 'jiu_gui_yi', name: '九九归一', icon: '🌀🌌', description: '连续99个任务无阻塞', rarity: 6, condition: '连续99个任务无阻塞' },
+  {
+    id: 'tai_zi_shao_shi',
+    name: '太子少师',
+    icon: '🎎✨',
+    description: '成为太子',
+    rarity: 1,
+    condition: '成为太子',
+  },
+  {
+    id: 'zhong_shu_she_ren',
+    name: '中书舍人',
+    icon: '📜🖊️',
+    description: '成为中书省',
+    rarity: 1,
+    condition: '成为中书省',
+  },
+  {
+    id: 'men_xia_gei_shi',
+    name: '门下给事中',
+    icon: '🔍🛡️',
+    description: '成为门下省',
+    rarity: 1,
+    condition: '成为门下省',
+  },
+  {
+    id: 'shang_shu_pu_ye',
+    name: '尚书仆射',
+    icon: '📮⚖️',
+    description: '成为尚书省',
+    rarity: 1,
+    condition: '成为尚书省',
+  },
+  {
+    id: 'hu_bu_lang_zhong',
+    name: '户部郎中',
+    icon: '💰📊',
+    description: '成为户部',
+    rarity: 1,
+    condition: '成为户部',
+  },
+  {
+    id: 'li_bu_shi_lang',
+    name: '礼部侍郎',
+    icon: '📝📖',
+    description: '成为礼部',
+    rarity: 1,
+    condition: '成为礼部',
+  },
+  {
+    id: 'bing_bu_can_jiang',
+    name: '兵部参将',
+    icon: '⚔️💻',
+    description: '成为兵部',
+    rarity: 1,
+    condition: '成为兵部',
+  },
+  {
+    id: 'xing_bu_gei_shi',
+    name: '刑部给事中',
+    icon: '⚖️🔒',
+    description: '成为刑部',
+    rarity: 1,
+    condition: '成为刑部',
+  },
+  {
+    id: 'gong_bu_da_jiang',
+    name: '工部大匠',
+    icon: '🔧🏗️',
+    description: '成为工部',
+    rarity: 1,
+    condition: '成为工部',
+  },
+  {
+    id: 'li_bu_zhu_shi',
+    name: '吏部主事',
+    icon: '📋🤖',
+    description: '成为吏部',
+    rarity: 1,
+    condition: '成为吏部',
+  },
+  {
+    id: 'chen_zhong_si_chen',
+    name: '晨钟司晨',
+    icon: '🌅🔔',
+    description: '成为早朝官',
+    rarity: 1,
+    condition: '成为早朝官',
+  },
+  {
+    id: 'ri_li_wan_ji',
+    name: '日理万机',
+    icon: '📜💯',
+    description: '完成100个任务',
+    rarity: 2,
+    condition: '完成100个任务',
+  },
+  {
+    id: 'feng_bo_zhi_jian',
+    name: '封驳直谏',
+    icon: '🚫💬',
+    description: '门下省成功驳回10次',
+    rarity: 3,
+    condition: '门下省成功驳回10次',
+  },
+  {
+    id: 'bai_zhan_bu_dai',
+    name: '百战不殆',
+    icon: '⚔️🛡️',
+    description: '兵部修复100个bug',
+    rarity: 2,
+    condition: '兵部修复100个bug',
+  },
+  {
+    id: 'tong_qiang_tie_bi',
+    name: '铜墙铁壁',
+    icon: '🛡️🔐',
+    description: '刑部阻止5次安全入侵',
+    rarity: 4,
+    condition: '刑部阻止5次安全入侵',
+  },
+  {
+    id: 'san_sheng_tong_xin',
+    name: '三省同心',
+    icon: '🤝🌀',
+    description: '一次任务零封驳完美协作',
+    rarity: 4,
+    condition: '一次任务零封驳完美协作',
+  },
+  {
+    id: 'ren_cong_zhong_zhao',
+    name: '人从众曌',
+    icon: '🌹👑',
+    description: '获得20个五星回奏',
+    rarity: 5,
+    condition: '获得20个五星回奏',
+  },
+  {
+    id: 'jiu_gui_yi',
+    name: '九九归一',
+    icon: '🌀🌌',
+    description: '连续99个任务无阻塞',
+    rarity: 6,
+    condition: '连续99个任务无阻塞',
+  },
 ];
 
 export const EDICT_FLOW: EdictType[] = [

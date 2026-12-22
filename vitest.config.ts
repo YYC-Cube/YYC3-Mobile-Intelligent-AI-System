@@ -14,6 +14,7 @@ export default defineConfig({
       '@yyc3/dynasty-core': path.resolve(__dirname, 'packages/dynasty-core/src/index.ts'),
       '@yyc3/dynasty-bridge': path.resolve(__dirname, 'packages/dynasty-bridge/src/index.ts'),
       '@yyc3/family-ui': path.resolve(__dirname, 'packages/family-ui/src/index.ts'),
+      '@yyc3/a2a-adapter': path.resolve(__dirname, 'packages/a2a-adapter/src/index.ts'),
     },
   },
 });

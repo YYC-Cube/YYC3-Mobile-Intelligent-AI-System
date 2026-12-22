@@ -25,7 +25,21 @@ export interface TaiziClassification {
 }
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  task: ['修复', '实现', '开发', '创建', '部署', '更新', '添加', '删除', '优化', '重构', '修缮', '上线', '迁移'],
+  task: [
+    '修复',
+    '实现',
+    '开发',
+    '创建',
+    '部署',
+    '更新',
+    '添加',
+    '删除',
+    '优化',
+    '重构',
+    '修缮',
+    '上线',
+    '迁移',
+  ],
   chat: ['你好', '嗨', '早上好', '晚上好', '辛苦了', '谢谢'],
   query: ['查询', '统计', '报表', '状态', '进度', '数据', '分析', '多少'],
   complaint: ['故障', '错误', '超时', '崩溃', '安全', '入侵', '泄露', '紧急'],
@@ -44,9 +58,27 @@ export class TaiziAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'classify_message', name: '消息分拣', description: '将用户消息分类为闲聊或旨意', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'format_edict', name: '格式化旨意', description: '将用户文本整理为结构化旨意', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'forward_to_emperor', name: '转呈皇帝', description: '将闲聊或回复转呈皇帝', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'classify_message',
+      name: '消息分拣',
+      description: '将用户消息分类为闲聊或旨意',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'format_edict',
+      name: '格式化旨意',
+      description: '将用户文本整理为结构化旨意',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'forward_to_emperor',
+      name: '转呈皇帝',
+      description: '将闲聊或回复转呈皇帝',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
@@ -83,7 +115,11 @@ export class TaiziAgent extends DynastyBaseAgent {
       });
     }
 
-    const formatted = this.formatAsEdict(text, classification, message.payload.edict_id ?? message.message_id);
+    const formatted = this.formatAsEdict(
+      text,
+      classification,
+      message.payload.edict_id ?? message.message_id,
+    );
 
     return createEdictMessage('taizi', 'zhongshu', 'edict', {
       edict_id: formatted.edict_id,
@@ -100,25 +136,48 @@ export class TaiziAgent extends DynastyBaseAgent {
     let bestScore = 0;
 
     for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-      const score = keywords.filter(kw => lower.includes(kw)).length;
-      if (score > bestScore) { bestScore = score; bestCategory = category as TaiziClassification['category']; }
+      const score = keywords.filter((kw) => lower.includes(kw)).length;
+      if (score > bestScore) {
+        bestScore = score;
+        bestCategory = category as TaiziClassification['category'];
+      }
     }
 
     let urgency: EdictUrgency = 'medium';
     let urgencyScore = 0;
     for (const [level, keywords] of Object.entries(URGENCY_KEYWORDS)) {
-      const score = keywords.filter(kw => lower.includes(kw)).length;
-      if (score > urgencyScore) { urgencyScore = score; urgency = level as EdictUrgency; }
+      const score = keywords.filter((kw) => lower.includes(kw)).length;
+      if (score > urgencyScore) {
+        urgencyScore = score;
+        urgency = level as EdictUrgency;
+      }
     }
 
     const isEdict = bestCategory !== 'chat';
-    const keywords = Object.values(CATEGORY_KEYWORDS).flat().filter(kw => lower.includes(kw));
+    const keywords = Object.values(CATEGORY_KEYWORDS)
+      .flat()
+      .filter((kw) => lower.includes(kw));
 
-    return { is_edict: isEdict, category: bestCategory, urgency, summary: `${bestCategory}: ${text.substring(0, 80)}`, keywords };
+    return {
+      is_edict: isEdict,
+      category: bestCategory,
+      urgency,
+      summary: `${bestCategory}: ${text.substring(0, 80)}`,
+      keywords,
+    };
   }
 
-  formatAsEdict(text: string, classification: TaiziClassification, edictId: string): {
-    edict_id: string; title: string; description: string; category: string; keywords: string[]; priority: string;
+  formatAsEdict(
+    text: string,
+    classification: TaiziClassification,
+    edictId: string,
+  ): {
+    edict_id: string;
+    title: string;
+    description: string;
+    category: string;
+    keywords: string[];
+    priority: string;
   } {
     return {
       edict_id: edictId,

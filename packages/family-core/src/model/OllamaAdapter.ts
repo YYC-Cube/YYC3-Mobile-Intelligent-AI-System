@@ -46,10 +46,13 @@ export class OllamaAdapter extends BaseModelAdapter {
   private cacheTTL: number;
 
   constructor(config: ModelAdapterConfig, modelInfo?: ModelInfo) {
-    super(config, modelInfo ?? {
-      limits: { maxInputTokens: 32768 },
-      pricing: { inputPrice: 0 },
-    });
+    super(
+      config,
+      modelInfo ?? {
+        limits: { maxInputTokens: 32768 },
+        pricing: { inputPrice: 0 },
+      },
+    );
 
     this.baseUrl = config.baseUrl ?? DEFAULT_OLLAMA_BASE_URL;
     this.cacheTTL = config.cacheTTL ?? 300000;
@@ -125,12 +128,18 @@ export class OllamaAdapter extends BaseModelAdapter {
       const raw = await response.json();
       const normalized = this.normalizeOllamaResponse(raw, original);
 
-      metrics.increment('model_adapter.ollama.api_call', 1, { model: config.model, status: 'success' });
+      metrics.increment('model_adapter.ollama.api_call', 1, {
+        model: config.model,
+        status: 'success',
+      });
 
       return { raw, normalized };
     } catch (error) {
       clearTimeout(timeoutId);
-      metrics.increment('model_adapter.ollama.api_call', 1, { model: config.model, status: 'error' });
+      metrics.increment('model_adapter.ollama.api_call', 1, {
+        model: config.model,
+        status: 'error',
+      });
       throw error;
     }
   }
@@ -189,7 +198,9 @@ export class OllamaAdapter extends BaseModelAdapter {
           try {
             yield JSON.parse(line);
           } catch (e) {
-            logger.warn('Malformed stream chunk in Ollama response', 'OllamaAdapter', { error: e instanceof Error ? e.message : String(e) });
+            logger.warn('Malformed stream chunk in Ollama response', 'OllamaAdapter', {
+              error: e instanceof Error ? e.message : String(e),
+            });
           }
         }
       }
@@ -230,12 +241,15 @@ export class OllamaAdapter extends BaseModelAdapter {
       throw new Error(`Health check failed: ${response.status}`);
     }
 
-    const data = await response.json() as { models?: Array<{ name: string }> };
-    const modelNames = data.models?.map(m => m.name) ?? [];
+    const data = (await response.json()) as { models?: Array<{ name: string }> };
+    const modelNames = data.models?.map((m) => m.name) ?? [];
     const config = this.getConfig();
 
-    if (!modelNames.includes(config.model) && !modelNames.some(n => n.startsWith(config.model))) {
-      logger.warn('Ollama model not found locally', 'OllamaAdapter', { model: config.model, available: modelNames });
+    if (!modelNames.includes(config.model) && !modelNames.some((n) => n.startsWith(config.model))) {
+      logger.warn('Ollama model not found locally', 'OllamaAdapter', {
+        model: config.model,
+        available: modelNames,
+      });
     }
   }
 
@@ -296,7 +310,8 @@ export class OllamaAdapter extends BaseModelAdapter {
       } as EmbeddingResponse;
     }
 
-    const content = (raw.message as Record<string, string>)?.content ?? (raw.response as string) ?? '';
+    const content =
+      (raw.message as Record<string, string>)?.content ?? (raw.response as string) ?? '';
     const doneReason = (raw.done_reason as string) ?? 'stop';
     const evalCount = (raw.eval_count as number) ?? 0;
     const promptEvalCount = (raw.prompt_eval_count as number) ?? 0;

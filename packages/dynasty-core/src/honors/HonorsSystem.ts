@@ -46,12 +46,17 @@ export class HonorsSystem extends EventEmitter {
     return this.registry;
   }
 
-  grantHonor(agentId: DynastyAgentID, honorId: string, reason: string, edictId?: string): HonorGrant | null {
+  grantHonor(
+    agentId: DynastyAgentID,
+    honorId: string,
+    reason: string,
+    edictId?: string,
+  ): HonorGrant | null {
     const honor = this.registry.getById(honorId);
     if (!honor) return null;
 
     const alreadyGranted = this.grants.some(
-      g => g.agent_id === agentId && g.honor_id === honorId,
+      (g) => g.agent_id === agentId && g.honor_id === honorId,
     );
     if (alreadyGranted) return null;
 
@@ -79,14 +84,26 @@ export class HonorsSystem extends EventEmitter {
   checkEligibility(agentId: DynastyAgentID, honorId: string): HonorEligibility {
     const honor = this.registry.getById(honorId);
     if (!honor) {
-      return { honor_id: honorId, agent_id: agentId, eligible: false, progress: 0, requirement: '未知荣誉' };
+      return {
+        honor_id: honorId,
+        agent_id: agentId,
+        eligible: false,
+        progress: 0,
+        requirement: '未知荣誉',
+      };
     }
 
     const alreadyGranted = this.grants.some(
-      g => g.agent_id === agentId && g.honor_id === honorId,
+      (g) => g.agent_id === agentId && g.honor_id === honorId,
     );
     if (alreadyGranted) {
-      return { honor_id: honorId, agent_id: agentId, eligible: false, progress: 1, requirement: '已获得' };
+      return {
+        honor_id: honorId,
+        agent_id: agentId,
+        eligible: false,
+        progress: 1,
+        requirement: '已获得',
+      };
     }
 
     const stats = this.getStats(agentId);
@@ -126,7 +143,7 @@ export class HonorsSystem extends EventEmitter {
   }
 
   getAgentHonors(agentId: DynastyAgentID): HonorGrant[] {
-    return this.grants.filter(g => g.agent_id === agentId);
+    return this.grants.filter((g) => g.agent_id === agentId);
   }
 
   getAllGrants(): HonorGrant[] {
@@ -155,11 +172,17 @@ export class HonorsSystem extends EventEmitter {
     return results;
   }
 
-  private evaluateCondition(honor: DynastyHonor, stats: AgentStats): { eligible: boolean; progress: number } {
+  private evaluateCondition(
+    honor: DynastyHonor,
+    stats: AgentStats,
+  ): { eligible: boolean; progress: number } {
     const condition = honor.condition;
 
     if (condition.includes('完成100个任务')) {
-      return { eligible: stats.tasks_completed >= 100, progress: Math.min(stats.tasks_completed / 100, 1) };
+      return {
+        eligible: stats.tasks_completed >= 100,
+        progress: Math.min(stats.tasks_completed / 100, 1),
+      };
     }
     if (condition.includes('驳回10次')) {
       return { eligible: stats.rejections >= 10, progress: Math.min(stats.rejections / 10, 1) };
@@ -168,16 +191,28 @@ export class HonorsSystem extends EventEmitter {
       return { eligible: stats.bugs_fixed >= 100, progress: Math.min(stats.bugs_fixed / 100, 1) };
     }
     if (condition.includes('阻止5次安全入侵')) {
-      return { eligible: stats.threats_blocked >= 5, progress: Math.min(stats.threats_blocked / 5, 1) };
+      return {
+        eligible: stats.threats_blocked >= 5,
+        progress: Math.min(stats.threats_blocked / 5, 1),
+      };
     }
     if (condition.includes('零封驳')) {
-      return { eligible: stats.perfect_collaborations >= 1, progress: stats.perfect_collaborations > 0 ? 1 : 0 };
+      return {
+        eligible: stats.perfect_collaborations >= 1,
+        progress: stats.perfect_collaborations > 0 ? 1 : 0,
+      };
     }
     if (condition.includes('20个五星回奏')) {
-      return { eligible: stats.five_star_reports >= 20, progress: Math.min(stats.five_star_reports / 20, 1) };
+      return {
+        eligible: stats.five_star_reports >= 20,
+        progress: Math.min(stats.five_star_reports / 20, 1),
+      };
     }
     if (condition.includes('连续99个任务无阻塞')) {
-      return { eligible: stats.consecutive_success >= 99, progress: Math.min(stats.consecutive_success / 99, 1) };
+      return {
+        eligible: stats.consecutive_success >= 99,
+        progress: Math.min(stats.consecutive_success / 99, 1),
+      };
     }
 
     if (condition.includes('成为')) {

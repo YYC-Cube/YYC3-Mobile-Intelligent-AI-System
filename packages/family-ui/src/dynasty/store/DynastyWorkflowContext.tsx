@@ -12,12 +12,26 @@
  * ============================================================
  */
 
-import React, { createContext, useContext, useReducer, type ReactNode, useEffect, useRef } from "react";
-import type { EdictMessage, EdictType } from "@yyc3/dynasty-core";
-import type { TaskReceipt } from "@yyc3/dynasty-bridge";
-import { useDynastyRuntime, type DynastyRuntimeValue } from "./DynastyRuntimeContext.js";
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from 'react';
+import type { EdictMessage, EdictType } from '@yyc3/dynasty-core';
+import type { TaskReceipt } from '@yyc3/dynasty-bridge';
+import { useDynastyRuntime, type DynastyRuntimeValue } from './DynastyRuntimeContext.js';
 
-export type EdictStatus = '待承旨' | '待草拟' | '待审议' | '待派发' | '执行中' | '待回奏' | '已办结';
+export type EdictStatus =
+  | '待承旨'
+  | '待草拟'
+  | '待审议'
+  | '待派发'
+  | '执行中'
+  | '待回奏'
+  | '已办结';
 
 export function buildRuntimeEdict(title: string, content: string, type: EdictType): EdictMessage {
   return {
@@ -70,11 +84,16 @@ type WorkflowAction =
 
 export function receiptToEdictStatus(status: TaskReceipt['status']): EdictStatus {
   switch (status) {
-    case 'queued': return '待承旨';
-    case 'dispatched': return '执行中';
-    case 'completed': return '已办结';
-    case 'failed': return '待审议';
-    default: return '待承旨';
+    case 'queued':
+      return '待承旨';
+    case 'dispatched':
+      return '执行中';
+    case 'completed':
+      return '已办结';
+    case 'failed':
+      return '待审议';
+    default:
+      return '待承旨';
   }
 }
 
@@ -91,7 +110,12 @@ function deriveEdictsFromReceipts(receipts: TaskReceipt[]): Edict[] {
       title,
       content,
       status: receiptToEdictStatus(receipt.status),
-      type: receipt.mode === 'family+dynasty' ? '制书' : receipt.mode === 'dynasty-only' ? '敕书' : '敕牒',
+      type:
+        receipt.mode === 'family+dynasty'
+          ? '制书'
+          : receipt.mode === 'dynasty-only'
+            ? '敕书'
+            : '敕牒',
       createdAt: new Date(receipt.createdAt).toISOString(),
       seal: receipt.status !== 'queued',
       receipt,
@@ -118,7 +142,7 @@ export const initialState: WorkflowState = {
       type: '敕牒',
       createdAt: new Date().toISOString(),
       seal: true,
-    }
+    },
   ],
   history: [
     {
@@ -127,16 +151,19 @@ export const initialState: WorkflowState = {
       timestamp: new Date().toISOString(),
       action: '拟旨',
       operator: '天堂·天子',
-      details: '创建了敕书：重建洛阳南市水系'
-    }
+      details: '创建了敕书：重建洛阳南市水系',
+    },
   ],
   isConnected: false,
 };
 
-const WorkflowContext = createContext<{
-  state: WorkflowState;
-  dispatch: React.Dispatch<WorkflowAction>;
-} | undefined>(undefined);
+const WorkflowContext = createContext<
+  | {
+      state: WorkflowState;
+      dispatch: React.Dispatch<WorkflowAction>;
+    }
+  | undefined
+>(undefined);
 
 export function workflowReducer(state: WorkflowState, action: WorkflowAction): WorkflowState {
   switch (action.type) {
@@ -158,17 +185,17 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
             timestamp: new Date().toISOString(),
             action: '拟旨',
             operator: '天堂·天子',
-            details: `创建了${newEdict.type}：${newEdict.title}`
+            details: `创建了${newEdict.type}：${newEdict.title}`,
           },
-          ...state.history
-        ]
+          ...state.history,
+        ],
       };
     }
     case 'UPDATE_EDICT_STATUS': {
       return {
         ...state,
-        edicts: state.edicts.map(e =>
-          e.id === action.payload.id ? { ...e, status: action.payload.status } : e
+        edicts: state.edicts.map((e) =>
+          e.id === action.payload.id ? { ...e, status: action.payload.status } : e,
         ),
         history: [
           {
@@ -177,18 +204,16 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
             timestamp: new Date().toISOString(),
             action: '流转',
             operator: action.payload.operator,
-            details: `状态变更为：${action.payload.status}`
+            details: `状态变更为：${action.payload.status}`,
           },
-          ...state.history
-        ]
+          ...state.history,
+        ],
       };
     }
     case 'SEAL_EDICT': {
       return {
         ...state,
-        edicts: state.edicts.map(e =>
-          e.id === action.payload.id ? { ...e, seal: true } : e
-        ),
+        edicts: state.edicts.map((e) => (e.id === action.payload.id ? { ...e, seal: true } : e)),
         history: [
           {
             id: `LOG-${Date.now()}`,
@@ -196,10 +221,10 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
             timestamp: new Date().toISOString(),
             action: '盖玺',
             operator: '最高权限',
-            details: '加盖传国玉玺，敕令生效'
+            details: '加盖传国玉玺，敕令生效',
           },
-          ...state.history
-        ]
+          ...state.history,
+        ],
       };
     }
     case 'SET_CONNECTION': {
@@ -209,16 +234,15 @@ export function workflowReducer(state: WorkflowState, action: WorkflowAction): W
       return {
         ...state,
         edicts: action.payload.edicts,
-        history: action.payload.history
+        history: action.payload.history,
       };
     }
     case 'SYNC_RECEIPTS': {
       const derived = deriveEdictsFromReceipts(action.payload.receipts);
-      const existingIds = new Set(state.edicts.map(e => e.id));
-      const merged = [
-        ...state.edicts,
-        ...derived.filter(d => !existingIds.has(d.id)),
-      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      const existingIds = new Set(state.edicts.map((e) => e.id));
+      const merged = [...state.edicts, ...derived.filter((d) => !existingIds.has(d.id))].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
       return { ...state, edicts: merged };
     }
     default:
@@ -245,18 +269,17 @@ export function WorkflowProvider({ children }: { children: ReactNode }): React.R
     }
   }, [runtime?.isReady, runtime?.receipts.length]);
 
-  const dispatchWithRuntime = useRef<React.Dispatch<WorkflowAction>>(
-    (action: WorkflowAction) => {
-      dispatch(action);
+  const dispatchWithRuntime = useRef<React.Dispatch<WorkflowAction>>((action: WorkflowAction) => {
+    dispatch(action);
 
-      if (action.type === 'CREATE_EDICT' && runtimeRef.current) {
-        const { title, content, type } = action.payload;
-        const edictType: EdictType = type === '制书' ? 'edict' : type === '敕书' ? 'dispatch' : 'memorial';
-        const message = buildRuntimeEdict(title, content, edictType);
-        void runtimeRef.current.submitEdict(message);
-      }
+    if (action.type === 'CREATE_EDICT' && runtimeRef.current) {
+      const { title, content, type } = action.payload;
+      const edictType: EdictType =
+        type === '制书' ? 'edict' : type === '敕书' ? 'dispatch' : 'memorial';
+      const message = buildRuntimeEdict(title, content, edictType);
+      void runtimeRef.current.submitEdict(message);
     }
-  ).current;
+  }).current;
 
   useEffect(() => {
     const connectTimer = setTimeout(() => {

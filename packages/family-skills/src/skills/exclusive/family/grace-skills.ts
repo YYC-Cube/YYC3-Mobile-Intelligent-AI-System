@@ -20,12 +20,25 @@ export const contentPolishSkill = defineSkill(
     name: 'Content Polish',
     version: '1.0.0',
     owner: 'grace',
-    description: 'Refine and polish content for quality — improve readability, tone consistency, and structural flow.',
+    description:
+      'Refine and polish content for quality — improve readability, tone consistency, and structural flow.',
     category: 'creative',
     parameters: [
       { name: 'content', type: 'string', required: true, description: 'Content text to polish.' },
-      { name: 'tone', type: 'string', required: false, description: 'Target tone: professional, warm, concise, engaging.', default: 'professional' },
-      { name: 'language', type: 'string', required: false, description: 'Content language: zh, en.', default: 'zh' },
+      {
+        name: 'tone',
+        type: 'string',
+        required: false,
+        description: 'Target tone: professional, warm, concise, engaging.',
+        default: 'professional',
+      },
+      {
+        name: 'language',
+        type: 'string',
+        required: false,
+        description: 'Content language: zh, en.',
+        default: 'zh',
+      },
     ],
   },
   async (params) => {
@@ -35,18 +48,30 @@ export const contentPolishSkill = defineSkill(
 
     const issues: Array<{ type: string; description: string; suggestion: string }> = [];
 
-    const sentences = content.split(/[。！？.!?]+/).filter(s => s.trim().length > 0);
-    if (sentences.some(s => s.length > 100)) {
-      issues.push({ type: 'readability', description: 'Some sentences exceed 100 characters', suggestion: 'Break into shorter sentences for better readability' });
+    const sentences = content.split(/[。！？.!?]+/).filter((s) => s.trim().length > 0);
+    if (sentences.some((s) => s.length > 100)) {
+      issues.push({
+        type: 'readability',
+        description: 'Some sentences exceed 100 characters',
+        suggestion: 'Break into shorter sentences for better readability',
+      });
     }
 
-    const paragraphs = content.split(/\n\n+/).filter(p => p.trim().length > 0);
+    const paragraphs = content.split(/\n\n+/).filter((p) => p.trim().length > 0);
     if (paragraphs.length === 1 && content.length > 200) {
-      issues.push({ type: 'structure', description: 'Single long paragraph detected', suggestion: 'Divide into multiple paragraphs with clear topic sentences' });
+      issues.push({
+        type: 'structure',
+        description: 'Single long paragraph detected',
+        suggestion: 'Divide into multiple paragraphs with clear topic sentences',
+      });
     }
 
     if (content.includes('  ')) {
-      issues.push({ type: 'formatting', description: 'Multiple consecutive spaces found', suggestion: 'Normalize spacing to single spaces' });
+      issues.push({
+        type: 'formatting',
+        description: 'Multiple consecutive spaces found',
+        suggestion: 'Normalize spacing to single spaces',
+      });
     }
 
     const TONE_MODIFIERS: Record<string, { additions: string[]; removals: string[] }> = {
@@ -63,9 +88,13 @@ export const contentPolishSkill = defineSkill(
     }
     polished = polished.replace(/\s+/g, ' ').trim();
 
-    const readabilityScore = sentences.length > 0
-      ? Math.max(0, 1 - (sentences.reduce((sum, s) => sum + s.length, 0) / sentences.length - 30) * 0.01)
-      : 0.5;
+    const readabilityScore =
+      sentences.length > 0
+        ? Math.max(
+            0,
+            1 - (sentences.reduce((sum, s) => sum + s.length, 0) / sentences.length - 30) * 0.01,
+          )
+        : 0.5;
 
     return {
       polished,
@@ -75,13 +104,18 @@ export const contentPolishSkill = defineSkill(
       language,
       originalLength: content.length,
       polishedLength: polished.length,
-      improvement: issues.length === 0 ? 'Content is well-polished' : `${issues.length} improvement(s) applied`,
+      improvement:
+        issues.length === 0
+          ? 'Content is well-polished'
+          : `${issues.length} improvement(s) applied`,
     };
   },
   (params) => {
     const errors: string[] = [];
-    if (!params.content || typeof params.content !== 'string') errors.push('Parameter "content" is required');
-    if (typeof params.content === 'string' && params.content.trim().length === 0) errors.push('Content must not be empty');
+    if (!params.content || typeof params.content !== 'string')
+      errors.push('Parameter "content" is required');
+    if (typeof params.content === 'string' && params.content.trim().length === 0)
+      errors.push('Content must not be empty');
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };
   },
 );
@@ -92,12 +126,30 @@ export const multimodalComposeSkill = defineSkill(
     name: 'Multimodal Compose',
     version: '1.0.0',
     owner: 'grace',
-    description: 'Compose multi-format creative content — generate structured outputs for text, image prompts, and layout specifications.',
+    description:
+      'Compose multi-format creative content — generate structured outputs for text, image prompts, and layout specifications.',
     category: 'creative',
     parameters: [
-      { name: 'brief', type: 'string', required: true, description: 'Creative brief or concept description.' },
-      { name: 'formats', type: 'array', required: false, description: 'Output formats: text, image_prompt, layout_spec.', default: ['text', 'image_prompt'] },
-      { name: 'style', type: 'string', required: false, description: 'Visual style: minimal, vibrant, elegant, bold.', default: 'elegant' },
+      {
+        name: 'brief',
+        type: 'string',
+        required: true,
+        description: 'Creative brief or concept description.',
+      },
+      {
+        name: 'formats',
+        type: 'array',
+        required: false,
+        description: 'Output formats: text, image_prompt, layout_spec.',
+        default: ['text', 'image_prompt'],
+      },
+      {
+        name: 'style',
+        type: 'string',
+        required: false,
+        description: 'Visual style: minimal, vibrant, elegant, bold.',
+        default: 'elegant',
+      },
     ],
   },
   async (params) => {
@@ -140,7 +192,14 @@ export const multimodalComposeSkill = defineSkill(
           { type: 'content', position: 'middle', proportion: 0.3 },
           { type: 'footer', position: 'bottom', proportion: 0.1 },
         ],
-        colorPalette: style === 'minimal' ? ['#FFFFFF', '#333333', '#666666'] : style === 'vibrant' ? ['#FF6B6B', '#4ECDC4', '#FFE66D'] : style === 'bold' ? ['#1A1A2E', '#E94560', '#F5F5F5'] : ['#2C3E50', '#E67E22', '#ECF0F1'],
+        colorPalette:
+          style === 'minimal'
+            ? ['#FFFFFF', '#333333', '#666666']
+            : style === 'vibrant'
+              ? ['#FF6B6B', '#4ECDC4', '#FFE66D']
+              : style === 'bold'
+                ? ['#1A1A2E', '#E94560', '#F5F5F5']
+                : ['#2C3E50', '#E67E22', '#ECF0F1'],
         typography: { heading: 'Playfair Display', body: 'Inter', mono: 'JetBrains Mono' },
       };
     }
@@ -155,7 +214,8 @@ export const multimodalComposeSkill = defineSkill(
   },
   (params) => {
     const errors: string[] = [];
-    if (!params.brief || typeof params.brief !== 'string') errors.push('Parameter "brief" is required');
+    if (!params.brief || typeof params.brief !== 'string')
+      errors.push('Parameter "brief" is required');
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };
   },
 );

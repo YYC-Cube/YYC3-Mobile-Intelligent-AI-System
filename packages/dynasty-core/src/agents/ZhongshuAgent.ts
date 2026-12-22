@@ -41,14 +41,36 @@ export class ZhongshuAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'draft_memorial', name: '草拟奏章', description: '将旨意转化为执行方案', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'decompose_tasks', name: '任务分解', description: '将大任务分解为可执行的子任务', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'revise_plan', name: '修订方案', description: '根据封驳意见修订方案', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'draft_memorial',
+      name: '草拟奏章',
+      description: '将旨意转化为执行方案',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'decompose_tasks',
+      name: '任务分解',
+      description: '将大任务分解为可执行的子任务',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'revise_plan',
+      name: '修订方案',
+      description: '根据封驳意见修订方案',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
     this.registerCommandHandler('draft_memorial', async (params: Record<string, unknown>) => {
-      return this.draftPlan(params.edict_id as string, params.description as string, (params.keywords as string[]) ?? []);
+      return this.draftPlan(
+        params.edict_id as string,
+        params.description as string,
+        (params.keywords as string[]) ?? [],
+      );
     });
   }
 
@@ -59,9 +81,12 @@ export class ZhongshuAgent extends DynastyBaseAgent {
       case 'review':
         return this.handleRevision(message);
       default:
-        return [createEdictMessage('zhongshu', message.from, message.type, {
-          edict_id: message.payload.edict_id, content: { acknowledged: true },
-        })];
+        return [
+          createEdictMessage('zhongshu', message.from, message.type, {
+            edict_id: message.payload.edict_id,
+            content: { acknowledged: true },
+          }),
+        ];
     }
   }
 
@@ -88,16 +113,17 @@ export class ZhongshuAgent extends DynastyBaseAgent {
     for (const assignee of assignments) {
       counter++;
       const ministryKeywords = TASK_KEYWORDS[assignee] ?? [];
-      const relevant = keywords.filter(k => ministryKeywords.some(mk => k.includes(mk)));
-      const taskDesc = relevant.length > 0
-        ? `${assignee}负责: ${relevant.join('、')}相关任务`
-        : `${assignee}负责: ${description.substring(0, 60)}相关部分`;
+      const relevant = keywords.filter((k) => ministryKeywords.some((mk) => k.includes(mk)));
+      const taskDesc =
+        relevant.length > 0
+          ? `${assignee}负责: ${relevant.join('、')}相关任务`
+          : `${assignee}负责: ${description.substring(0, 60)}相关部分`;
 
       subtasks.push({
         id: `task-${edictId}-${counter}`,
         description: taskDesc,
         assigned_to: assignee as DynastyAgentID,
-        priority: keywords.some(k => ['紧急', '安全', '崩溃'].includes(k)) ? 'high' : 'medium',
+        priority: keywords.some((k) => ['紧急', '安全', '崩溃'].includes(k)) ? 'high' : 'medium',
       });
     }
 
@@ -114,7 +140,12 @@ export class ZhongshuAgent extends DynastyBaseAgent {
   }
 
   private handleNewEdict(message: EdictMessage): EdictMessage {
-    const content = message.payload.content as { edict_id?: string; description?: string; keywords?: string[]; text?: string };
+    const content = message.payload.content as {
+      edict_id?: string;
+      description?: string;
+      keywords?: string[];
+      text?: string;
+    };
     const edictId = content?.edict_id ?? message.payload.edict_id ?? message.message_id;
     const description = content?.description ?? content?.text ?? '';
     const keywords = content?.keywords ?? [];
@@ -123,7 +154,13 @@ export class ZhongshuAgent extends DynastyBaseAgent {
     return createEdictMessage('zhongshu', 'menxia', 'memorial', {
       edict_id: edictId,
       title: `奏章: ${plan.plan_summary}`,
-      content: { edict_id: edictId, plan: plan.plan_summary, subtasks: plan.subtasks, estimated_effort: plan.estimated_effort, risk_assessment: plan.risk_assessment },
+      content: {
+        edict_id: edictId,
+        plan: plan.plan_summary,
+        subtasks: plan.subtasks,
+        estimated_effort: plan.estimated_effort,
+        risk_assessment: plan.risk_assessment,
+      },
       urgency: message.payload.urgency,
     });
   }
@@ -135,7 +172,13 @@ export class ZhongshuAgent extends DynastyBaseAgent {
     return createEdictMessage('zhongshu', 'menxia', 'memorial', {
       edict_id: rc.edict_id,
       title: `修订奏章: ${plan.plan_summary}`,
-      content: { edict_id: rc.edict_id, plan: plan.plan_summary, subtasks: plan.subtasks, estimated_effort: plan.estimated_effort, risk_assessment: plan.risk_assessment + ' (修订后)' },
+      content: {
+        edict_id: rc.edict_id,
+        plan: plan.plan_summary,
+        subtasks: plan.subtasks,
+        estimated_effort: plan.estimated_effort,
+        risk_assessment: plan.risk_assessment + ' (修订后)',
+      },
       urgency: message.payload.urgency,
       metadata: { revised: true, revision_comments: rc.comments },
     });
@@ -146,7 +189,7 @@ export class ZhongshuAgent extends DynastyBaseAgent {
     const combined = `${description} ${keywords.join(' ')}`.toLowerCase();
 
     for (const [ministry, kws] of Object.entries(TASK_KEYWORDS)) {
-      const score = kws.filter(kw => combined.includes(kw)).length;
+      const score = kws.filter((kw) => combined.includes(kw)).length;
       if (score > 0) scores.set(ministry, score);
     }
 

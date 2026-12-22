@@ -20,7 +20,8 @@ export const anomalyDetectionSkill = defineSkill(
     name: 'Anomaly Detection',
     version: '1.0.0',
     owner: 'prophet',
-    description: 'Statistical anomaly detection — identifies outliers using z-score and IQR methods on numeric data.',
+    description:
+      'Statistical anomaly detection — identifies outliers using z-score and IQR methods on numeric data.',
     category: 'prediction',
     parameters: [
       {
@@ -50,7 +51,12 @@ export const anomalyDetectionSkill = defineSkill(
     const threshold = Number(params.threshold ?? (method === 'iqr' ? 1.5 : 2));
 
     if (data.length < 3) {
-      return { anomalies: [], anomalyCount: 0, method, message: 'Insufficient data for anomaly detection.' };
+      return {
+        anomalies: [],
+        anomalyCount: 0,
+        method,
+        message: 'Insufficient data for anomaly detection.',
+      };
     }
 
     let anomalies: Array<{ index: number; value: number; score: number }>;
@@ -81,17 +87,23 @@ export const anomalyDetectionSkill = defineSkill(
   },
 );
 
-function detectZScore(data: number[], threshold: number): Array<{ index: number; value: number; score: number }> {
+function detectZScore(
+  data: number[],
+  threshold: number,
+): Array<{ index: number; value: number; score: number }> {
   const mean = data.reduce((a, b) => a + b, 0) / data.length;
   const std = Math.sqrt(data.reduce((sum, v) => sum + (v - mean) ** 2, 0) / data.length);
   if (std === 0) return [];
 
   return data
     .map((value, index) => ({ index, value, score: Math.abs((value - mean) / std) }))
-    .filter(item => item.score > threshold);
+    .filter((item) => item.score > threshold);
 }
 
-function detectIQR(data: number[], threshold: number): Array<{ index: number; value: number; score: number }> {
+function detectIQR(
+  data: number[],
+  threshold: number,
+): Array<{ index: number; value: number; score: number }> {
   const sorted = [...data].sort((a, b) => a - b);
   const q1 = sorted[Math.floor(sorted.length * 0.25)]!;
   const q3 = sorted[Math.floor(sorted.length * 0.75)]!;
@@ -107,7 +119,7 @@ function detectIQR(data: number[], threshold: number): Array<{ index: number; va
       value,
       score: value < lower ? (lower - value) / iqr : value > upper ? (value - upper) / iqr : 0,
     }))
-    .filter(item => item.score > 0);
+    .filter((item) => item.score > 0);
 }
 
 function calculateStats(data: number[]) {

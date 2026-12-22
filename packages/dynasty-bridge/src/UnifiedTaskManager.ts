@@ -12,7 +12,6 @@
  * ============================================================
  */
 
-
 export interface UnifiedTask {
   id: string;
   description: string;
@@ -63,11 +62,15 @@ export class UnifiedTaskManager {
     return task;
   }
 
-  assignToArchitecture(taskId: string, architecture: 'family' | 'dynasty', agentId: string): boolean {
+  assignToArchitecture(
+    taskId: string,
+    architecture: 'family' | 'dynasty',
+    agentId: string,
+  ): boolean {
     const task = this.tasks.get(taskId);
     if (!task) return false;
 
-    const existing = task.assignedTo.find(a => a.architecture === architecture);
+    const existing = task.assignedTo.find((a) => a.architecture === architecture);
     if (existing) {
       existing.id = agentId;
     } else {
@@ -107,12 +110,12 @@ export class UnifiedTaskManager {
   }
 
   getTasksByStatus(status: UnifiedTask['status']): UnifiedTask[] {
-    return Array.from(this.tasks.values()).filter(t => t.status === status);
+    return Array.from(this.tasks.values()).filter((t) => t.status === status);
   }
 
   getTasksByArchitecture(architecture: 'family' | 'dynasty'): UnifiedTask[] {
-    return Array.from(this.tasks.values()).filter(t =>
-      t.assignedTo.some(a => a.architecture === architecture),
+    return Array.from(this.tasks.values()).filter((t) =>
+      t.assignedTo.some((a) => a.architecture === architecture),
     );
   }
 
@@ -129,15 +132,18 @@ export class UnifiedTaskManager {
     const tasks = Array.from(this.tasks.values());
     return {
       total: tasks.length,
-      pending: tasks.filter(t => t.status === 'pending').length,
-      inProgress: tasks.filter(t => t.status === 'in_progress').length,
-      completed: tasks.filter(t => t.status === 'completed').length,
-      failed: tasks.filter(t => t.status === 'failed').length,
-      familyTasks: tasks.filter(t => t.assignedTo.some(a => a.architecture === 'family')).length,
-      dynastyTasks: tasks.filter(t => t.assignedTo.some(a => a.architecture === 'dynasty')).length,
-      dualTasks: tasks.filter(t =>
-        t.assignedTo.some(a => a.architecture === 'family') &&
-        t.assignedTo.some(a => a.architecture === 'dynasty'),
+      pending: tasks.filter((t) => t.status === 'pending').length,
+      inProgress: tasks.filter((t) => t.status === 'in_progress').length,
+      completed: tasks.filter((t) => t.status === 'completed').length,
+      failed: tasks.filter((t) => t.status === 'failed').length,
+      familyTasks: tasks.filter((t) => t.assignedTo.some((a) => a.architecture === 'family'))
+        .length,
+      dynastyTasks: tasks.filter((t) => t.assignedTo.some((a) => a.architecture === 'dynasty'))
+        .length,
+      dualTasks: tasks.filter(
+        (t) =>
+          t.assignedTo.some((a) => a.architecture === 'family') &&
+          t.assignedTo.some((a) => a.architecture === 'dynasty'),
       ).length,
     };
   }

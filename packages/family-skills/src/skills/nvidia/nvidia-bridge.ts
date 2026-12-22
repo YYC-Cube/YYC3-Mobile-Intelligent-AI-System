@@ -33,7 +33,9 @@ function findSkillsRoot(): string {
     path.resolve(process.cwd(), '../../docs/skills'),
     path.resolve(process.cwd(), '../../../docs/skills'),
   ];
-  for (const d of candidates) { if (fs.existsSync(d)) return path.resolve(d); }
+  for (const d of candidates) {
+    if (fs.existsSync(d)) return path.resolve(d);
+  }
   return candidates[1]!;
 }
 
@@ -44,8 +46,11 @@ const COMPS_DIR = path.join(ROOT, 'components.d');
 /** 读取 YAML 文件 */
 function loadYaml(p: string): Record<string, unknown> | null {
   if (!fs.existsSync(p)) return null;
-  try { return yaml.load(fs.readFileSync(p, 'utf-8')) as Record<string, unknown>; }
-  catch { return null; }
+  try {
+    return yaml.load(fs.readFileSync(p, 'utf-8')) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }
 
 /** 提取 SKILL.md frontmatter */
@@ -55,25 +60,41 @@ function loadFrontmatter(dir: string): Record<string, unknown> | null {
   const content = fs.readFileSync(p, 'utf-8');
   const m = content.match(/^---\n([\s\S]*?)\n---/);
   if (!m) return null;
-  try { return yaml.load(m[1]!) as Record<string, unknown>; }
-  catch { return null; }
+  try {
+    return yaml.load(m[1]!) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }
 
 // ═══ 类型 ═══
 
 export interface NVSkillCard {
-  id: string; name: string; version: string; description: string;
-  license: string; signed: boolean; tags: string[];
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  license: string;
+  signed: boolean;
+  tags: string[];
   evalSummary?: Record<string, number>;
 }
 
 export interface NVComponent {
-  id: string; name: string; repo: string; description: string;
-  skills: NVSkillCard[]; totalSkills: number; signedSkills: number; avgSecurity: number;
+  id: string;
+  name: string;
+  repo: string;
+  description: string;
+  skills: NVSkillCard[];
+  totalSkills: number;
+  signedSkills: number;
+  avgSecurity: number;
 }
 
 export interface NVIDIAStats {
-  totalComponents: number; totalSkills: number; signedSkills: number;
+  totalComponents: number;
+  totalSkills: number;
+  signedSkills: number;
   components: Record<string, number>;
   byMember: Record<string, { count: number; names: string[] }>;
 }
@@ -81,14 +102,37 @@ export interface NVIDIAStats {
 // ═══ 家人映射 ═══
 
 export const COMPONENT_TO_MEMBER: Record<string, string> = {
-  AIQ: 'meta-oracle', 'RAG Blueprint': 'meta-oracle', cuOpt: 'meta-oracle', cuFOLIO: 'meta-oracle', NemoClaw: 'meta-oracle',
-  Nemotron: 'thinker', 'NeMo AutoModel': 'thinker', 'NeMo MBridge': 'thinker', 'NeMo RL': 'thinker', 'NeMo Platform': 'thinker',
-  'NeMo Retriever': 'navigator', 'Nemotron Speech': 'navigator',
-  'Megatron Core': 'thinker', cuDF: 'thinker', 'Data Designer': 'thinker', cuPyNumeric: 'thinker',
-  'TAO Toolkit': 'creative', 'Video Search and Summarization': 'creative', DeepStream: 'creative', DALI: 'creative',
-  'Physical AI': 'prophet', PhysicsNeMo: 'prophet', 'Earth-2 Studio': 'prophet', 'Digital Health': 'prophet', 'Medical AI Skills': 'prophet',
-  TileGym: 'master', 'CUDA-Q': 'master', 'Skill Card Generator': 'master',
-  Dynamo: 'sentinel', 'Holoscan SDK': 'sentinel', 'Holoscan Sensor Bridge': 'sentinel',
+  AIQ: 'meta-oracle',
+  'RAG Blueprint': 'meta-oracle',
+  cuOpt: 'meta-oracle',
+  cuFOLIO: 'meta-oracle',
+  NemoClaw: 'meta-oracle',
+  Nemotron: 'thinker',
+  'NeMo AutoModel': 'thinker',
+  'NeMo MBridge': 'thinker',
+  'NeMo RL': 'thinker',
+  'NeMo Platform': 'thinker',
+  'NeMo Retriever': 'navigator',
+  'Nemotron Speech': 'navigator',
+  'Megatron Core': 'thinker',
+  cuDF: 'thinker',
+  'Data Designer': 'thinker',
+  cuPyNumeric: 'thinker',
+  'TAO Toolkit': 'creative',
+  'Video Search and Summarization': 'creative',
+  DeepStream: 'creative',
+  DALI: 'creative',
+  'Physical AI': 'prophet',
+  PhysicsNeMo: 'prophet',
+  'Earth-2 Studio': 'prophet',
+  'Digital Health': 'prophet',
+  'Medical AI Skills': 'prophet',
+  TileGym: 'master',
+  'CUDA-Q': 'master',
+  'Skill Card Generator': 'master',
+  Dynamo: 'sentinel',
+  'Holoscan SDK': 'sentinel',
+  'Holoscan Sensor Bridge': 'sentinel',
 };
 
 // ═══ 加载技能 ═══
@@ -116,10 +160,19 @@ function loadSkill(dirName: string): NVSkillCard | null {
     const dims: Record<string, number> = {};
     let inTable = false;
     for (const line of text.split('\n')) {
-      if (line.includes('| Dimension |')) { inTable = true; continue; }
+      if (line.includes('| Dimension |')) {
+        inTable = true;
+        continue;
+      }
       if (!inTable || !line.startsWith('| ')) continue;
-      const parts = line.split('|').map(s => s.trim()).filter(Boolean);
-      if (parts.length >= 2) { const v = parseFloat(parts[1]!); if (!isNaN(v)) dims[parts[0]!.toLowerCase()] = v; }
+      const parts = line
+        .split('|')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (parts.length >= 2) {
+        const v = parseFloat(parts[1]!);
+        if (!isNaN(v)) dims[parts[0]!.toLowerCase()] = v;
+      }
     }
     if (dims.security !== undefined) card.evalSummary = dims;
   }
@@ -144,7 +197,10 @@ function loadComponent(fileName: string): NVComponent | null {
   }
 
   const skills: NVSkillCard[] = [];
-  for (const d of skillDirs) { const s = loadSkill(d); if (s) skills.push(s); }
+  for (const d of skillDirs) {
+    const s = loadSkill(d);
+    if (s) skills.push(s);
+  }
 
   return {
     id: fileName.replace(/\.yml$/, ''),
@@ -153,8 +209,11 @@ function loadComponent(fileName: string): NVComponent | null {
     description: String(raw.description ?? ''),
     skills,
     totalSkills: skills.length,
-    signedSkills: skills.filter(s => s.signed).length,
-    avgSecurity: skills.length > 0 ? Math.round(skills.reduce((a, s) => a + (s.evalSummary?.security ?? 0), 0) / skills.length) : 0,
+    signedSkills: skills.filter((s) => s.signed).length,
+    avgSecurity:
+      skills.length > 0
+        ? Math.round(skills.reduce((a, s) => a + (s.evalSummary?.security ?? 0), 0) / skills.length)
+        : 0,
   };
 }
 
@@ -163,9 +222,10 @@ function loadComponent(fileName: string): NVComponent | null {
 /** 发现所有 NVIDIA 组件 */
 export function discoverComponents(): NVComponent[] {
   if (!fs.existsSync(COMPS_DIR)) return [];
-  return fs.readdirSync(COMPS_DIR)
-    .filter(f => f.endsWith('.yml') && f !== 'README.md')
-    .map(f => loadComponent(f))
+  return fs
+    .readdirSync(COMPS_DIR)
+    .filter((f) => f.endsWith('.yml') && f !== 'README.md')
+    .map((f) => loadComponent(f))
     .filter((x): x is NVComponent => x !== null)
     .sort((a, b) => b.totalSkills - a.totalSkills);
 }
@@ -173,9 +233,10 @@ export function discoverComponents(): NVComponent[] {
 /** 发现所有 NVIDIA 技能 */
 export function discoverNVIDIASkills(): NVSkillCard[] {
   if (!fs.existsSync(SKILLS_DIR)) return [];
-  return fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
-    .filter(e => e.isDirectory())
-    .map(e => loadSkill(e.name))
+  return fs
+    .readdirSync(SKILLS_DIR, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => loadSkill(e.name))
     .filter((x): x is NVSkillCard => x !== null);
 }
 
@@ -184,10 +245,12 @@ export function getNVIDIAStats(): NVIDIAStats {
   const comps = discoverComponents();
   const compCount: Record<string, number> = {};
   const byMember: Record<string, { count: number; names: string[] }> = {};
-  let totalSkills = 0, signedSkills = 0;
+  let totalSkills = 0,
+    signedSkills = 0;
 
   for (const c of comps) {
-    totalSkills += c.totalSkills; signedSkills += c.signedSkills;
+    totalSkills += c.totalSkills;
+    signedSkills += c.signedSkills;
     compCount[c.name] = c.totalSkills;
     const mid = COMPONENT_TO_MEMBER[c.name] ?? 'meta-oracle';
     if (!byMember[mid]) byMember[mid] = { count: 0, names: [] };
@@ -195,12 +258,20 @@ export function getNVIDIAStats(): NVIDIAStats {
     byMember[mid].names.push(c.name);
   }
 
-  return { totalComponents: comps.length, totalSkills, signedSkills, components: compCount, byMember };
+  return {
+    totalComponents: comps.length,
+    totalSkills,
+    signedSkills,
+    components: compCount,
+    byMember,
+  };
 }
 
 /** 按家人查询 */
 export function getComponentsByMember(memberId: string): NVComponent[] {
-  return discoverComponents().filter(c => (COMPONENT_TO_MEMBER[c.name] ?? 'meta-oracle') === memberId);
+  return discoverComponents().filter(
+    (c) => (COMPONENT_TO_MEMBER[c.name] ?? 'meta-oracle') === memberId,
+  );
 }
 
 /** 搜索 */
@@ -208,8 +279,15 @@ export function search(query: string): { components: NVComponent[]; skills: NVSk
   const q = query.toLowerCase();
   const all = discoverComponents();
   return {
-    components: all.filter(c => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)),
-    skills: all.flatMap(c => c.skills).filter(s => s.id.includes(q) || s.name.toLowerCase().includes(q) || s.tags.some(t => t.includes(q))),
+    components: all.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q),
+    ),
+    skills: all
+      .flatMap((c) => c.skills)
+      .filter(
+        (s) =>
+          s.id.includes(q) || s.name.toLowerCase().includes(q) || s.tags.some((t) => t.includes(q)),
+      ),
   };
 }
 
@@ -219,10 +297,22 @@ export function verifySkill(name: string): boolean {
 }
 
 /** SDK 可用 */
-export function isAvailable(): boolean { return fs.existsSync(COMPS_DIR) && fs.existsSync(SKILLS_DIR); }
-export function hasRootCert(): boolean { return fs.existsSync(path.join(ROOT, 'nv-agent-root-cert.pem')); }
+export function isAvailable(): boolean {
+  return fs.existsSync(COMPS_DIR) && fs.existsSync(SKILLS_DIR);
+}
+export function hasRootCert(): boolean {
+  return fs.existsSync(path.join(ROOT, 'nv-agent-root-cert.pem'));
+}
 
 /** 兼容旧 API */
-export function getSkillsByCategory(cat: string): NVSkillCard[] { return discoverComponents().filter(c => (COMPONENT_TO_MEMBER[c.name] ?? '') === cat).flatMap(c => c.skills); }
-export function searchNVIDIASkills(q: string): NVSkillCard[] { return search(q).skills; }
-export function getSkillDetail(name: string): NVSkillCard | null { return loadSkill(name); }
+export function getSkillsByCategory(cat: string): NVSkillCard[] {
+  return discoverComponents()
+    .filter((c) => (COMPONENT_TO_MEMBER[c.name] ?? '') === cat)
+    .flatMap((c) => c.skills);
+}
+export function searchNVIDIASkills(q: string): NVSkillCard[] {
+  return search(q).skills;
+}
+export function getSkillDetail(name: string): NVSkillCard | null {
+  return loadSkill(name);
+}

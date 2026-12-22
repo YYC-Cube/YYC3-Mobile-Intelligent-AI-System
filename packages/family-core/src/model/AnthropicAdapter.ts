@@ -65,10 +65,13 @@ export class AnthropicAdapter extends BaseModelAdapter {
   private cacheTTL: number;
 
   constructor(config: ModelAdapterConfig, modelInfo?: ModelInfo) {
-    super(config, modelInfo ?? {
-      limits: { maxInputTokens: 200000 },
-      pricing: { inputPrice: 0.000008 },
-    });
+    super(
+      config,
+      modelInfo ?? {
+        limits: { maxInputTokens: 200000 },
+        pricing: { inputPrice: 0.000008 },
+      },
+    );
 
     this.baseUrl = config.baseUrl ?? DEFAULT_ANTHROPIC_BASE_URL;
     this.apiKey = config.apiKey ?? '';
@@ -100,12 +103,15 @@ export class AnthropicAdapter extends BaseModelAdapter {
     if ('messages' in original) {
       endpoint = `${this.baseUrl}/messages`;
       const chatReq = original as ChatRequest;
-      const systemMessage = chatReq.messages.find(m => m.role === 'system');
-      const conversation = chatReq.messages.filter(m => m.role !== 'system');
+      const systemMessage = chatReq.messages.find((m) => m.role === 'system');
+      const conversation = chatReq.messages.filter((m) => m.role !== 'system');
 
       body = {
         model: config.model,
-        messages: conversation.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
+        messages: conversation.map((m) => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.content,
+        })),
         max_tokens: chatReq.maxTokens ?? 4096,
         temperature: chatReq.temperature ?? 0.7,
       };
@@ -165,12 +171,18 @@ export class AnthropicAdapter extends BaseModelAdapter {
       const raw = await response.json();
       const normalized = this.normalizeAnthropicResponse(raw, original);
 
-      metrics.increment('model_adapter.anthropic.api_call', 1, { model: config.model, status: 'success' });
+      metrics.increment('model_adapter.anthropic.api_call', 1, {
+        model: config.model,
+        status: 'success',
+      });
 
       return { raw, normalized };
     } catch (error) {
       clearTimeout(timeoutId);
-      metrics.increment('model_adapter.anthropic.api_call', 1, { model: config.model, status: 'error' });
+      metrics.increment('model_adapter.anthropic.api_call', 1, {
+        model: config.model,
+        status: 'error',
+      });
       throw error;
     }
   }
@@ -186,13 +198,15 @@ export class AnthropicAdapter extends BaseModelAdapter {
     const endpoint = `${this.baseUrl}/messages`;
     const chatReq = 'messages' in original ? (original as ChatRequest) : undefined;
     const messages = chatReq
-      ? chatReq.messages.filter(m => m.role !== 'system').map(m => ({
-          role: m.role === 'assistant' ? 'assistant' : 'user',
-          content: m.content,
-        }))
+      ? chatReq.messages
+          .filter((m) => m.role !== 'system')
+          .map((m) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: m.content,
+          }))
       : [{ role: 'user', content: (original as CompletionRequest).prompt }];
 
-    const systemMessage = chatReq?.messages.find(m => m.role === 'system')?.content;
+    const systemMessage = chatReq?.messages.find((m) => m.role === 'system')?.content;
 
     const body: Record<string, unknown> = {
       model: config.model,
@@ -251,7 +265,9 @@ export class AnthropicAdapter extends BaseModelAdapter {
             try {
               yield JSON.parse(data);
             } catch (e) {
-              logger.warn('Malformed stream chunk in Anthropic response', 'AnthropicAdapter', { error: e instanceof Error ? e.message : String(e) });
+              logger.warn('Malformed stream chunk in Anthropic response', 'AnthropicAdapter', {
+                error: e instanceof Error ? e.message : String(e),
+              });
             }
           }
         }

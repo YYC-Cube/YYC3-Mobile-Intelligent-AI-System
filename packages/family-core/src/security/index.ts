@@ -13,7 +13,11 @@
  */
 
 export { OutputValidator } from './OutputValidator.js';
-export type { OutputValidationRule, OutputValidationResult, OutputValidationReport } from './OutputValidator.js';
+export type {
+  OutputValidationRule,
+  OutputValidationResult,
+  OutputValidationReport,
+} from './OutputValidator.js';
 export { defaultOutputRules } from './OutputValidator.js';
 
 export { RateLimiter } from './RateLimiter.js';

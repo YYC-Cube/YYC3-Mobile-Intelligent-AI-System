@@ -137,7 +137,10 @@ export class DynastyMessageBus extends EventEmitter {
     this.processing = true;
 
     const queue = this.agentQueues.get(agentId);
-    if (!queue) { this.processing = false; return; }
+    if (!queue) {
+      this.processing = false;
+      return;
+    }
 
     while (queue.length > 0) {
       const entry = queue[0]!;
@@ -154,7 +157,7 @@ export class DynastyMessageBus extends EventEmitter {
         if (entry.retries < this.config.retryPolicy.maxRetries) {
           entry.retries++;
           entry.nextRetryAt = new Date(
-            Date.now() + Math.pow(this.config.retryPolicy.backoffFactor, entry.retries) * 1000
+            Date.now() + Math.pow(this.config.retryPolicy.backoffFactor, entry.retries) * 1000,
           );
           queue.push(entry);
           this.metrics.retried++;

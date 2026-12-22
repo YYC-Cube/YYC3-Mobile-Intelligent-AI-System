@@ -20,7 +20,8 @@ export const personalizeRenderSkill = defineSkill(
     name: 'Personalized Render',
     version: '1.0.0',
     owner: 'bole',
-    description: 'Personalized content rendering — adapts output format, detail level, and emphasis based on user preferences.',
+    description:
+      'Personalized content rendering — adapts output format, detail level, and emphasis based on user preferences.',
     category: 'recommendation',
     parameters: [
       {
@@ -49,12 +50,12 @@ export const personalizeRenderSkill = defineSkill(
     let adapted = content;
 
     if (detailLevel === 'brief') {
-      const sentences = adapted.split(/[。！？.!?]+/).filter(s => s.trim());
+      const sentences = adapted.split(/[。！？.!?]+/).filter((s) => s.trim());
       adapted = sentences.slice(0, 3).join('。');
       if (language === 'en') adapted = sentences.slice(0, 3).join('. ');
     }
 
-    const highlights = emphasis.map(e => {
+    const highlights = emphasis.map((e) => {
       const regex = new RegExp(e, 'gi');
       return { keyword: e, found: regex.test(content) };
     });
@@ -69,7 +70,12 @@ export const personalizeRenderSkill = defineSkill(
         style !== 'standard' ? `Style: ${style}` : null,
         detailLevel !== 'medium' ? `Detail level: ${detailLevel}` : null,
         language !== 'zh' ? `Language: ${language}` : null,
-        highlights.length > 0 ? `Emphasis: ${highlights.filter(h => h.found).map(h => h.keyword).join(', ')}` : null,
+        highlights.length > 0
+          ? `Emphasis: ${highlights
+              .filter((h) => h.found)
+              .map((h) => h.keyword)
+              .join(', ')}`
+          : null,
       ].filter(Boolean),
     };
   },

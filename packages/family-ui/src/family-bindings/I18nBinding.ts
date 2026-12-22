@@ -1,8 +1,16 @@
 import { EventEmitter } from 'eventemitter3';
 
 export type SupportedLocale =
-  | 'zh-CN' | 'zh-TW' | 'en-US' | 'ja-JP' | 'ko-KR'
-  | 'fr-FR' | 'de-DE' | 'es-ES' | 'pt-BR' | 'ar-SA';
+  | 'zh-CN'
+  | 'zh-TW'
+  | 'en-US'
+  | 'ja-JP'
+  | 'ko-KR'
+  | 'fr-FR'
+  | 'de-DE'
+  | 'es-ES'
+  | 'pt-BR'
+  | 'ar-SA';
 
 export interface TranslationEntry {
   key: string;
@@ -125,7 +133,7 @@ const DEFAULT_TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     'dynasty.dashboard.title': 'Tableau de bord',
     'dynasty.dashboard.officials': 'Officiels en ligne',
     'dynasty.dashboard.tasks': 'État des tâches',
-    'dynasty.dashboard.honor': 'Mur d\'honneur',
+    'dynasty.dashboard.honor': "Mur d'honneur",
     'achievement.oath': 'Serment',
     'achievement.vow': 'Vœu',
   },

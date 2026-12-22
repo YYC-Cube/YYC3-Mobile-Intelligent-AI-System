@@ -24,10 +24,10 @@
  * - t() 函数支持嵌套 key 和模板变量
  */
 
-import { useState, useCallback, useMemo, createContext, useContext } from "react";
-import { zhCN, enUS } from "../i18n";
-import type { TranslationKeys } from "../i18n";
-import type { Locale, LocaleInfo, I18nContextValue } from "../types";
+import { useState, useCallback, useMemo, createContext, useContext } from 'react';
+import { zhCN, enUS } from '../i18n';
+import type { TranslationKeys } from '../i18n';
+import type { Locale, LocaleInfo, I18nContextValue } from '../types';
 
 // RF-011: Re-export 已移除
 
@@ -36,16 +36,16 @@ import type { Locale, LocaleInfo, I18nContextValue } from "../types";
 // ============================================================
 
 const localeMap: Record<Locale, TranslationKeys> = {
-  "zh-CN": zhCN,
-  "en-US": enUS,
+  'zh-CN': zhCN,
+  'en-US': enUS,
 };
 
 export const SUPPORTED_LOCALES: LocaleInfo[] = [
-  { code: "zh-CN", label: "简体中文", nativeLabel: "简体中文" },
-  { code: "en-US", label: "English",  nativeLabel: "English" },
+  { code: 'zh-CN', label: '简体中文', nativeLabel: '简体中文' },
+  { code: 'en-US', label: 'English', nativeLabel: 'English' },
 ];
 
-const STORAGE_KEY = "yyc3_locale";
+const STORAGE_KEY = 'yyc3_locale';
 
 // ============================================================
 // 工具函数: 深度取值
@@ -56,22 +56,26 @@ const STORAGE_KEY = "yyc3_locale";
  * e.g. t("nav.dataMonitor") → zhCN.nav.dataMonitor
  */
 function getNestedValue(obj: Record<string, unknown>, path: string): string {
-  const keys = path.split(".");
+  const keys = path.split('.');
   let result: unknown = obj;
   for (const k of keys) {
-    if (result === null || result === undefined || typeof result !== "object") {return path;}
+    if (result === null || result === undefined || typeof result !== 'object') {
+      return path;
+    }
     result = (result as Record<string, unknown>)[k];
   }
-  return typeof result === "string" ? result : path;
+  return typeof result === 'string' ? result : path;
 }
 
 /**
  * 替换模板变量 e.g. "{n} 分钟前" + { n: 5 } → "5 分钟前"
  */
 function interpolate(template: string, vars?: Record<string, string | number>): string {
-  if (!vars) {return template;}
+  if (!vars) {
+    return template;
+  }
   return template.replace(/\{(\w+)\}/g, (_, key) =>
-    vars[key] !== null && vars[key] !== undefined ? String(vars[key]) : `{${key}}`
+    vars[key] !== null && vars[key] !== undefined ? String(vars[key]) : `{${key}}`,
   );
 }
 
@@ -80,7 +84,7 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
 // ============================================================
 
 export const I18nContext = createContext<I18nContextValue>({
-  locale: "zh-CN",
+  locale: 'zh-CN',
   setLocale: () => {},
   t: (key, vars) => {
     const raw = getNestedValue(zhCN as Record<string, unknown>, key);
@@ -95,10 +99,14 @@ export const I18nContext = createContext<I18nContextValue>({
 
 export function useI18nProvider() {
   const [locale, setLocaleState] = useState<Locale>(() => {
-    if (typeof window === "undefined") {return "zh-CN";}
+    if (typeof window === 'undefined') {
+      return 'zh-CN';
+    }
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "en-US" || saved === "zh-CN") {return saved;}
-    return "zh-CN"; // 默认中文
+    if (saved === 'en-US' || saved === 'zh-CN') {
+      return saved;
+    }
+    return 'zh-CN'; // 默认中文
   });
 
   const setLocale = useCallback((newLocale: Locale) => {
@@ -117,12 +125,12 @@ export function useI18nProvider() {
       const raw = getNestedValue(translations as Record<string, unknown>, key);
       return interpolate(raw, vars);
     },
-    [translations]
+    [translations],
   );
 
   const value = useMemo<I18nContextValue>(
     () => ({ locale, setLocale, t, locales: SUPPORTED_LOCALES }),
-    [locale, setLocale, t]
+    [locale, setLocale, t],
   );
 
   return value;

@@ -33,15 +33,15 @@ export class HonorsRegistry {
   }
 
   getByRarity(rarity: HonorRarity): DynastyHonor[] {
-    return this.getAll().filter(h => h.rarity === rarity);
+    return this.getAll().filter((h) => h.rarity === rarity);
   }
 
   getByAgent(agentId: DynastyAgentID): DynastyHonor[] {
-    return this.getAll().filter(h => h.granted_to?.includes(agentId));
+    return this.getAll().filter((h) => h.granted_to?.includes(agentId));
   }
 
   getEligibleForAgent(agentId: DynastyAgentID): DynastyHonor[] {
-    return this.getAll().filter(h => !h.granted_to?.includes(agentId));
+    return this.getAll().filter((h) => !h.granted_to?.includes(agentId));
   }
 
   getRarityLabel(rarity: HonorRarity): string {

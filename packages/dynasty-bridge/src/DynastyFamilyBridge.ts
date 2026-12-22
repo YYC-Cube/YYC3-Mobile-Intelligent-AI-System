@@ -14,11 +14,7 @@
 
 import { EventEmitter } from 'node:events';
 import type { FamilyMemberId, FamilyOrchestrationMode } from '@yyc3/family-agents';
-import type {
-  DynastyAgentID,
-  DispatchTask,
-  ReportContent,
-} from '@yyc3/dynasty-core';
+import type { DynastyAgentID, DispatchTask, ReportContent } from '@yyc3/dynasty-core';
 import { createEdictMessage } from '@yyc3/dynasty-core';
 
 export interface BridgeMapping {
@@ -141,7 +137,11 @@ export class DynastyFamilyBridge extends EventEmitter {
         timestamp: Date.now(),
       };
       this.dispatchLog.push(result);
-      this.emit('dispatch:failed', { bridgeId, edictId, reason: `No Family mapping for Dynasty agent ${task.assignee}` });
+      this.emit('dispatch:failed', {
+        bridgeId,
+        edictId,
+        reason: `No Family mapping for Dynasty agent ${task.assignee}`,
+      });
       return result;
     }
 
@@ -242,8 +242,8 @@ export class DynastyFamilyBridge extends EventEmitter {
     return {
       totalDispatches: this.dispatchLog.length,
       totalReports: this.reportLog.length,
-      successfulDispatches: this.dispatchLog.filter(d => d.status === 'success').length,
-      failedDispatches: this.dispatchLog.filter(d => d.status === 'failed').length,
+      successfulDispatches: this.dispatchLog.filter((d) => d.status === 'success').length,
+      failedDispatches: this.dispatchLog.filter((d) => d.status === 'failed').length,
       mappings: this.mappings.size,
       mode: this.mode,
     };

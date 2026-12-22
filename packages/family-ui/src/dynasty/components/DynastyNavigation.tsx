@@ -12,43 +12,45 @@
  * ============================================================
  */
 
-import { Link } from "react-router-dom";
-import { Bell, Settings, User } from "lucide-react";
+import { Link } from 'react-router-dom';
+import { Bell, Settings, User } from 'lucide-react';
 
 interface DynastyNavigationProps {
   current?: string;
 }
 
-export function DynastyNavigation({ current = "court" }: DynastyNavigationProps) {
+export function DynastyNavigation({ current = 'court' }: DynastyNavigationProps) {
   const tabs = [
-    { name: "朝堂总览", path: "/ai-family/dynasty/court" },
-    { name: "旨意工坊", path: "/ai-family/dynasty/edict" },
-    { name: "奏折阁", path: "/ai-family/dynasty/archive" },
-    { name: "太史监候", path: "/ai-family/dynasty/monitor" },
-    { name: "十三王朝", path: "/ai-family/dynasty/timeline" },
+    { name: '朝堂总览', path: '/ai-family/dynasty/court' },
+    { name: '旨意工坊', path: '/ai-family/dynasty/edict' },
+    { name: '奏折阁', path: '/ai-family/dynasty/archive' },
+    { name: '太史监候', path: '/ai-family/dynasty/monitor' },
+    { name: '十三王朝', path: '/ai-family/dynasty/timeline' },
   ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 h-14 bg-[#1A1F2E]/80 backdrop-blur-md border-b border-[var(--color-accent-gold)]/20 z-50 flex items-center justify-between px-6">
       <div className="flex items-center gap-4">
-        <h1 className="font-serif text-xl font-bold text-[var(--color-accent-gold)]">YYC³ Dynasty</h1>
+        <h1 className="font-serif text-xl font-bold text-[var(--color-accent-gold)]">
+          YYC³ Dynasty
+        </h1>
         <div className="text-xs text-[var(--color-text-secondary)] flex items-center gap-2">
-          <span>{tabs.find(t => t.path.endsWith(`/${current}`))?.name || "朝堂"}</span>
+          <span>{tabs.find((t) => t.path.endsWith(`/${current}`))?.name || '朝堂'}</span>
         </div>
       </div>
 
       <div className="flex gap-6">
-        {tabs.map(tab => {
+        {tabs.map((tab) => {
           const key = tab.path.split('/').pop() ?? '';
-          const isActive = current === key || (current === "" && key === "court");
+          const isActive = current === key || (current === '' && key === 'court');
           return (
             <Link
               key={tab.path}
               to={tab.path}
               className={`text-sm font-medium px-2 py-4 border-b-2 transition-colors ${
                 isActive
-                  ? "border-[var(--color-accent-gold)] text-[var(--color-accent-gold)]"
-                  : "border-transparent text-[var(--color-text-primary)] hover:text-[var(--color-accent-gold)]/80"
+                  ? 'border-[var(--color-accent-gold)] text-[var(--color-accent-gold)]'
+                  : 'border-transparent text-[var(--color-text-primary)] hover:text-[var(--color-accent-gold)]/80'
               }`}
             >
               {tab.name}

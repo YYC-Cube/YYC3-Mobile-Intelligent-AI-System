@@ -14,14 +14,8 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type {
-  FamilyIntent,
-  FamilyMessage,
-  UserRequestPayload,
-} from '../base/FamilyTypes';
-import type {
-  AgentResponse,
-} from '@yyc3/family-core';
+import type { FamilyIntent, FamilyMessage, UserRequestPayload } from '../base/FamilyTypes';
+import type { AgentResponse } from '@yyc3/family-core';
 import type {
   PerceptionResult,
   DecisionResult,
@@ -43,7 +37,9 @@ const INTENT_KEYWORDS: Record<string, string[]> = {
 };
 
 export class QianHangPDAMR extends PDAMRCycle {
-  constructor() { super('qianhang'); }
+  constructor() {
+    super('qianhang');
+  }
 
   private classificationHistory: Array<{ text: string; intent: string; correct: boolean }> = [];
 
@@ -112,9 +108,11 @@ export class QianHangPDAMR extends PDAMRCycle {
       observations.push(`已处理 ${memory.length} 条意图分类`);
     }
 
-    const avgConfidence = memory.length > 0
-      ? memory.filter(m => m.decision).reduce((sum, m) => sum + m.decision.confidence, 0) / memory.filter(m => m.decision).length
-      : 0;
+    const avgConfidence =
+      memory.length > 0
+        ? memory.filter((m) => m.decision).reduce((sum, m) => sum + m.decision.confidence, 0) /
+          memory.filter((m) => m.decision).length
+        : 0;
 
     if (avgConfidence < 0.7) {
       improvements.push('平均置信度偏低，考虑增加更多关键词或引入 LLM 辅助');
@@ -188,8 +186,13 @@ export class QianHangAgent extends FamilyBaseAgent {
   }
 
   async handleFamilyMessage(message: FamilyMessage): Promise<AgentResponse> {
-    const text = message.payload && typeof message.payload === 'object' && 'text' in message.payload ? (message.payload as UserRequestPayload).text : String(message.payload);
-    const intent = await this.classifyIntent(typeof text === 'string' ? text : JSON.stringify(text));
+    const text =
+      message.payload && typeof message.payload === 'object' && 'text' in message.payload
+        ? (message.payload as UserRequestPayload).text
+        : String(message.payload);
+    const intent = await this.classifyIntent(
+      typeof text === 'string' ? text : JSON.stringify(text),
+    );
     return { success: true, data: { intent }, executionTime: 0, timestamp: Date.now() };
   }
 }

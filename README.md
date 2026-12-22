@@ -1,84 +1,96 @@
-# YYC³ MovPlug-AI
+# YYC³ MovPlug-AI — 移动插拔式 Agent-Skills 生态系统
 
-> 🌹 **移动插拔式 Agent-Skills 生态系统** — 人从众曌众从人 · 亦师亦友亦伯乐
+![YYC³ AI Family](public/yyc3-family.png)
 
-[![CI](https://github.com/YanYuCloudCube/MovPlug-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/YanYuCloudCube/MovPlug-AI/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
+> 🌹 **人从众曌众从人 · 亦师亦友亦伯乐**
+> **_Words Initiate Quadrants, Language Serves as Core for Future_**
+> _万象归元于云枢 | 深栈智启新纪元_
+
+## 徽章体系
+
+### 状态徽章
+
+[![CI](https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System/actions/workflows/ci.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System/actions/workflows/ci.yml)
+[![Release](https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System/actions/workflows/release.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System/actions/workflows/release.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
+[![Version](https://img.shields.io/badge/version-0.1.0-orange.svg)](./CHANGELOG.md)
+
+### 技术栈徽章
+
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?logo=node.js&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-11-F69220?logo=pnpm&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-4-6E9F18?logo=vitest&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![ESLint](https://img.shields.io/badge/ESLint-10-4B32C3?logo=eslint&logoColor=white)
+
+### 质量徽章
+
+![Tests](https://img.shields.io/badge/tests-1121%20%E2%9C%94-brightgreen)
+![Coverage](https://img.shields.io/badge/typecheck-strict%20%E2%9C%94-brightgreen)
+![Lint](https://img.shields.io/badge/lint-0%20errors-brightgreen)
+![Code Style](https://img.shields.io/badge/code%20style-prettier-FF69B4?logo=prettier&logoColor=white)
+
+### 社区徽章
+
+[![Contributing](https://img.shields.io/badge/contributions-welcome-339933?logo=github)](./CONTRIBUTING.md)
+[![Code of Conduct](https://img.shields.io/badge/code%20of%20conduct-Contributor%20Covenant-FF69B4)](./CODE_OF_CONDUCT.md)
+[![Security Policy](https://img.shields.io/badge/security-report%20privately-9C27B0?logo=githubsecurityadvisories)](./SECURITY.md)
+[![Homepage](https://img.shields.io/badge/homepage-matrix.yyc3.top-1DA1F2)](https://matrix.yyc3.top)
 
 ## 🌟 项目简介
 
-YYC³ MovPlug-AI 是一个**双独立、可选组合**的 AI Agent-Skills 生态系统，融合了中国古典治理智慧与现代 AI 架构：
+YYC3-Mobile-Intelligent-AI-System 是一个**双独立、可选组合**的 AI Agent-Skills 生态系统，融合中国古典治理智慧与现代 AI 架构：
 
-- **AI Family** — 8 位人格化智能体，各自拥有独特的情感基调和专业技能
-- **Dynasty-Framework** — 三省六部治理框架，12 位朝堂 Agent 分权制衡
+- **AI Family** — 8 位人格化智能体，各自拥有独特情感基调与专业技能（PDAMR 认知循环）
+- **Dynasty-Framework** — 三省六部治理框架，12 位朝堂 Agent 分权制衡（圣旨协议）
 - **Dual Architecture Bridge** — 双架构可选桥接，Family 与 Dynasty 独立运行或协同工作
+- **A2A Protocol** — Agent Cards 注册/发现 + TaskManager 任务生命周期管理
 - **35 Skills** — 7 大类别技能生态，MCP 兼容设计
-- **9 UI Bindings** — 响应式绑定层 + 6 React 组件
+- **9 UI Bindings** — 响应式绑定层 + 6 React 组件 + i18n
 
-## 📦 Packages
+## 🏗️ 架构可视化
 
-| Package | 描述 | 版本 |
-|---------|------|------|
-| `@yyc3/family-core` | 核心引擎 — 编排、模型路由、消息总线、安全 | ![npm](https://img.shields.io/badge/v0.1.0-dev-orange) |
-| `@yyc3/family-agents` | 8 位家人 Agent — 人格化智能体 (PDAMR 认知循环) | ![npm](https://img.shields.io/badge/v0.1.0-dev-orange) |
-| `@yyc3/dynasty-core` | 三省六部治理框架 — 12 Agent + 圣旨协议 | ![npm](https://img.shields.io/badge/v0.1.0-dev-orange) |
-| `@yyc3/family-skills` | 35 Skills 生态 — NLU/分析/预测/推荐/编排/安全/质量/创意 | ![npm](https://img.shields.io/badge/v0.1.0-dev-orange) |
-| `@yyc3/dynasty-bridge` | 双架构可选桥接 — Family ↔ Dynasty | ![npm](https://img.shields.io/badge/v0.1.0-dev-orange) |
-| `@yyc3/family-ui` | UI 表现层 — 9 Bindings + 6 React 组件 + 10 语言 i18n | Private |
+```mermaid
+flowchart TB
+    subgraph UI["🟢 family-ui (表现层)"]
+        UI1[AIFamilyPage 时钟环形布局]
+        UI2[9 Bindings · 6 React 组件]
+        UI3[i18n 多语言]
+    end
+    subgraph Agents["🟠 family-agents"]
+        F[8 Family Agents<br/>PDAMR 认知循环]
+    end
+    subgraph Skills["🟡 family-skills"]
+        S[35 Skills · 7 类]
+    end
+    subgraph Bridge["🟣 dynasty-bridge"]
+        B[DynastyFamilyBridge<br/>DynastyOrchestrator]
+    end
+    subgraph Dynasty["🔵 dynasty-core"]
+        D[12 Dynasty Agents<br/>三省六部 · 圣旨协议]
+    end
+    subgraph A2A["⚪ a2a-adapter"]
+        A[AgentCardRegistry<br/>TaskManager]
+    end
+    subgraph Core["🔴 family-core (基础引擎层)"]
+        C1[MessageBus 消息总线]
+        C2[AgentManager 编排]
+        C3[ModelRouter 多模型路由]
+        C4[Security 安全四模块]
+        C5[StorageManager 存储]
+    end
 
-## 🚀 快速开始
-
-### 环境要求
-
-- Node.js ≥ 20.0.0
-- pnpm ≥ 11.0.0
-
-### 安装
-
-```bash
-git clone https://github.com/YanYuCloudCube/MovPlug-AI.git
-cd MovPlug-AI
-pnpm install
-```
-
-### 构建
-
-```bash
-# 构建 all packages (按依赖顺序)
-pnpm build
-
-# 构建单个 package
-cd packages/family-core && npx tsc
-```
-
-### 测试
-
-```bash
-# 测试 all packages
-pnpm test
-
-# 测试单个 package
-cd packages/family-agents && npx vitest run
-```
-
-## 🏗️ 架构
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    family-ui (表现层)                     │
-│  9 Bindings · 6 React Components · I18n(10语言) · Auth  │
-├───────────────────┬─────────────────────────────────────┤
-│  family-agents    │  dynasty-bridge                     │
-│  8 Family Agents  │  Bridge + Orchestrator + TaskManager│
-├───────────────────┼─────────────────────────────────────┤
-│  family-skills    │  dynasty-core                       │
-│  35 Skills · 7类  │  12 Dynasty Agents · Bus · Edict   │
-├───────────────────┴─────────────────────────────────────┤
-│                 family-core (基础引擎层)                  │
-│  BaseAgent · AgentManager · Orchestrator · MessageBus    │
-│  ToolRegistry · ModelRouter · Security (4模块)           │
-└─────────────────────────────────────────────────────────┘
+    UI --> F
+    UI --> B
+    UI --> A
+    F --> S
+    F --> Core
+    S --> Core
+    D --> Core
+    B --> D
+    B --> F
+    A --> Core
 ```
 
 ### 依赖链
@@ -86,77 +98,125 @@ cd packages/family-agents && npx vitest run
 ```
 family-core → family-agents → family-skills
 family-core → dynasty-core  → dynasty-bridge → family-ui
+family-core → a2a-adapter
+```
+
+### 模块导航
+
+| Package | 职责 | 核心模块 |
+|---------|------|----------|
+| [`@yyc3/family-core`](./packages/family-core/) | 核心引擎 | MessageBus · AgentManager · ModelRouter · Security · Storage |
+| [`@yyc3/family-agents`](./packages/family-agents/) | 8 位家人 | PDAMR 认知循环 · FamilyBaseAgent |
+| [`@yyc3/family-skills`](./packages/family-skills/) | 35 技能 | NLU/分析/预测/推荐/编排/安全/质量/创意 |
+| [`@yyc3/family-ui`](./packages/family-ui/) | 表现层 | AIFamilyPage · Bindings · i18n · theme |
+| [`@yyc3/dynasty-core`](./packages/dynasty-core/) | 朝堂引擎 | 12 Agent · DynastyMessageBus · Edict |
+| [`@yyc3/dynasty-bridge`](./packages/dynasty-bridge/) | 桥接 | DynastyFamilyBridge · DynastyOrchestrator |
+| [`@yyc3/a2a-adapter`](./packages/a2a-adapter/) | A2A 协议 | AgentCardRegistry · TaskManager |
+
+## 🚀 快速开始
+
+### 环境要求
+
+- Node.js ≥ 20.0.0（CI 使用 22）
+- pnpm ≥ 11.0.0（`packageManager: pnpm@11.5.3`）
+
+### 安装与验证
+
+```bash
+git clone https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System.git
+cd YYC3-Mobile-Intelligent-AI-System
+pnpm install
+
+# 全量验证（与 CI 一致）
+pnpm typecheck   # 7 包 tsc --noEmit 零错误
+pnpm lint        # ESLint 0 errors
+pnpm test        # 54 文件 1121 测试全绿
+pnpm build       # 按依赖顺序构建 7 包
+```
+
+### 环境配置
+
+```bash
+cp .env.example .env   # 填入 OPENAI_API_KEY 等（勿提交）
 ```
 
 ## 👥 AI Family 八位家人
 
-| 成员 | 角色 | 色调 | 技能领域 |
-|------|------|------|----------|
-| 🧭 言启·千行 | 导航员 | warm | NLU |
-| 🤔 语枢·万物 | 思考者 | scholarly | Analysis |
+| 成员 | 角色 | 情感基调 | 技能领域 |
+|------|------|----------|----------|
+| 👂 言启·千行 | 导航员 | warm | NLU |
+| 🧠 语枢·万物 | 思考者 | scholarly | Analysis |
 | 🔮 预见·先知 | 预言家 | calm | Prediction |
-| 🎯 千里·伯乐 | 推荐官 | inspiring | Recommendation |
-| 🧠 元启·天枢 | 总指挥 | sharp | Orchestration |
+| ⭐ 千里·伯乐 | 推荐官 | inspiring | Recommendation |
 | 🛡️ 智云·守护 | 安全官 | stern | Security |
-| 📚 格物·宗师 | 质量官 | scholarly | Quality |
+| ⚖️ 格物·宗师 | 质量官 | scholarly | Quality |
 | 🎨 创想·灵韵 | 创意官 | creative | Creative |
+| ⚙️ 元启·天枢 | 总指挥 | sharp | Orchestration |
 
 ## ⚔️ Dynasty-Framework 三省六部
 
-| Agent | 职能 |
-|-------|------|
-| 👑 皇帝 (Emperor) | 最高决策 |
-| 🤴 太子 (Taizi) | 储君代理 |
-| 中书省 (Zhongshu) | 草拟政令 |
-| 门下省 (Menxia) | 审核封驳 |
-| 尚书省 (Shangshu) | 执行分发 |
-| 户部 (Hubu) | 财税统计 |
-| 礼部 (Libu) | 礼仪标准 |
-| 兵部 (Bingbu) | 资源调度 |
-| 刑部 (Xingbu) | 审计合规 |
-| 工部 (Gongbu) | 工程构建 |
-| 吏部 (Libu HR) | 人事管理 |
-| 早朝官 (Zaochao) | 朝会协调 |
+```mermaid
+flowchart LR
+    EMP[👑 皇帝 Emperor<br/>最高决策] --> TZ[🤴 太子 Taizi 储君代理]
+    EMP --> ZS[中书省 草拟政令]
+    ZS --> MX[门下省 审核封驳]
+    MX --> SS[尚书省 执行分发]
+    SS --> HB[户部 财税统计]
+    SS --> LB[礼部 礼仪标准]
+    SS --> BB[兵部 资源调度]
+    SS --> XB[刑部 审计合规]
+    SS --> GB[工部 工程构建]
+    SS --> LBH[吏部 人事管理]
+    EMP --> ZC[早朝官 朝会协调]
+```
 
-## 🛡️ 安全模块
+## 🛡️ 安全模块（OWASP Agentic Top 10 对齐）
 
-YYC³ 内置 4 个安全模块 (OWASP Agentic Top 10 对齐):
+- **OutputValidator** — Agent 输出验证网关（AG03）
+- **RateLimiter** — 请求频率限制（AG10）
+- **AuditLogger** — 全链路审计日志（AG08）
+- **SkillSandbox** — Skill 执行沙箱（AG05）
 
-- **OutputValidator** — Agent 输出验证网关 (AG03)
-- **RateLimiter** — 请求频率限制 (AG10)
-- **AuditLogger** — 全链路审计日志 (AG08)
-- **SkillSandbox** — Skill 执行沙箱 (AG05)
+详见 [SECURITY.md](./SECURITY.md)。
 
+## 📚 文档导航
+
+| 类别 | 文档 | 说明 |
+|------|------|------|
+| 开发 | [开发者文档中心](./docs/developer/README.md) | 快速开始 · 架构 · 构建 · 测试 · 调试 · 发布 · FAQ |
+| 规范 | [AGENTS.md](./AGENTS.md) | AI Agent 开发指引 |
+| 规范 | [团队标规文档](./docs/YYC3-团队通用-标规文档/) | 五维驱动 · 开发标准 · 标头标尾 · 文档闭环 |
+| 规范 | [开发者指南](./docs/YYC3-团队通用-开发指南/) | 快速入门 · 架构总纲 · 插件 · 编码 · 测试 |
+| 治理 | [CHANGELOG.md](./CHANGELOG.md) | 版本变更记录 |
+| 治理 | [项目闭环验收系统](./docs/YYC3-项目闭环-验收系统/) | 闭环验收流程 |
+| 生态 | [YYC3-ECOSYSTEM-ARCHITECTURE.md](./docs/YYC3-ECOSYSTEM-ARCHITECTURE.md) | 生态架构 |
+| 生态 | [NVIDIA Skills](./docs/NVIDIA-Skills.md) | NVIDIA Skills 桥接 |
+| 社区 | [CONTRIBUTING.md](./CONTRIBUTING.md) | 贡献指南 |
+| 社区 | [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | 行为准则 |
+| 安全 | [SECURITY.md](./SECURITY.md) | 安全政策 |
+
+各 Package 独立文档：`packages/<name>/README.md`。
 
 ## 📊 项目数据
 
 | 指标 | 数值 |
 |------|------|
-| Packages | 6 |
-| 源文件 | 80+ TypeScript |
-| 代码行数 | 15,000+ |
-| 测试 | **657** (29 文件) |
-| Agent | 20 (8 Family + 12 Dynasty) |
+| Packages | 7 |
+| 源文件 | 315 TypeScript（标头合规 315/315） |
+| 测试 | **1121**（54 文件）+ 集成测试 10 |
+| Agent | 20（8 Family + 12 Dynasty） |
 | Skills | 35 |
 | UI Bindings | 9 |
-| React Components | 6 |
-| 安全模块 | 4 (OWASP Agentic Top 10) |
+| React 组件 | 6 |
+| 安全模块 | 4（OWASP Agentic Top 10 对齐） |
 
-## 📚 文档
+## 🤝 贡献
 
-| 文档 | 说明 |
-|------|------|
-| [AGENTS.md](./AGENTS.md) | AI Agent 开发指引 (Monorepo 结构/命令/规范) |
-| [CHANGELOG.md](./CHANGELOG.md) | 版本变更记录 |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | 贡献指南 |
-| [docs/](./docs/) | 项目文档库 |
-| [docs/planning/](./docs/planning/) | 规划与执行计划 |
-
-各 Package 独立文档请参阅 `packages/<name>/README.md`。
+欢迎贡献！请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)（开发流程/分支规范/新增 Agent·Skill·Binding 指南）与 [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)。
 
 ## 📄 License
 
-[Apache-2.0](./LICENSE)
+[Apache-2.0](./LICENSE) © 2026 YanYuCloudCube™
 
 ---
 

@@ -29,7 +29,13 @@ class Logger {
     this.useJson = typeof process !== 'undefined' && process.env.LOG_FORMAT === 'json';
   }
 
-  private log(level: LogLevel, message: string, module: string, data?: Record<string, unknown>, error?: Error): void {
+  private log(
+    level: LogLevel,
+    message: string,
+    module: string,
+    data?: Record<string, unknown>,
+    error?: Error,
+  ): void {
     if (LOG_LEVELS[level] < LOG_LEVELS[this.level]) return; // 级别过滤
 
     const timestamp = new Date().toISOString();
@@ -37,7 +43,11 @@ class Logger {
     if (this.useJson) {
       // JSON 格式输出（适合生产环境集中式日志）
       const entry: Record<string, unknown> = {
-        timestamp, level, module, message, ...(data ?? {}),
+        timestamp,
+        level,
+        module,
+        message,
+        ...(data ?? {}),
       };
       if (error) {
         entry.error = error.message;

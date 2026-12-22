@@ -20,12 +20,28 @@ export const workflowComposerSkill = defineSkill(
     name: 'Workflow Composer',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Compose multi-step workflow plans — define stages, dependencies, parallel branches, and rollback strategies.',
+    description:
+      'Compose multi-step workflow plans — define stages, dependencies, parallel branches, and rollback strategies.',
     category: 'orchestration',
     parameters: [
-      { name: 'objective', type: 'string', required: true, description: 'Workflow objective description.' },
-      { name: 'availableAgents', type: 'array', required: true, description: 'Available agents [{ id, capabilities }].' },
-      { name: 'constraints', type: 'object', required: false, description: 'Constraints { maxSteps, maxParallel, deadline }.' },
+      {
+        name: 'objective',
+        type: 'string',
+        required: true,
+        description: 'Workflow objective description.',
+      },
+      {
+        name: 'availableAgents',
+        type: 'array',
+        required: true,
+        description: 'Available agents [{ id, capabilities }].',
+      },
+      {
+        name: 'constraints',
+        type: 'object',
+        required: false,
+        description: 'Constraints { maxSteps, maxParallel, deadline }.',
+      },
     ],
   },
   async (params) => {
@@ -38,21 +54,39 @@ export const workflowComposerSkill = defineSkill(
     const TASK_PATTERNS: Array<{ keywords: string[]; agent: string; stage: string }> = [
       { keywords: ['分析', 'analyze', '数据', 'data'], agent: 'thinker', stage: 'analysis' },
       { keywords: ['预测', 'predict', '趋势', 'trend'], agent: 'prophet', stage: 'prediction' },
-      { keywords: ['推荐', 'recommend', '建议', 'suggest'], agent: 'bole', stage: 'recommendation' },
-      { keywords: ['安全', 'security', '审计', 'audit'], agent: 'guardian', stage: 'security-check' },
+      {
+        keywords: ['推荐', 'recommend', '建议', 'suggest'],
+        agent: 'bole',
+        stage: 'recommendation',
+      },
+      {
+        keywords: ['安全', 'security', '审计', 'audit'],
+        agent: 'guardian',
+        stage: 'security-check',
+      },
       { keywords: ['代码', 'code', '开发', 'develop'], agent: 'grandmaster', stage: 'code-review' },
       { keywords: ['创意', 'creative', '设计', 'design'], agent: 'grace', stage: 'creative' },
-      { keywords: ['编排', 'orchestrate', '流程', 'workflow'], agent: 'tianshu', stage: 'orchestration' },
+      {
+        keywords: ['编排', 'orchestrate', '流程', 'workflow'],
+        agent: 'tianshu',
+        stage: 'orchestration',
+      },
     ];
 
-    const stages: Array<{ id: string; name: string; agentId: string; dependencies: string[]; parallel: boolean }> = [];
+    const stages: Array<{
+      id: string;
+      name: string;
+      agentId: string;
+      dependencies: string[];
+      parallel: boolean;
+    }> = [];
     const matchedAgentIds = new Set<string>();
 
     let stageIdx = 0;
     for (const pattern of TASK_PATTERNS) {
       if (stageIdx >= maxSteps) break;
-      if (pattern.keywords.some(kw => objective.includes(kw))) {
-        const agentExists = agents.some(a => String(a.id) === pattern.agent);
+      if (pattern.keywords.some((kw) => objective.includes(kw))) {
+        const agentExists = agents.some((a) => String(a.id) === pattern.agent);
         if (!agentExists && agents.length > 0) continue;
 
         const dep = stages.length > 0 ? [stages[stages.length - 1]!.id] : [];
@@ -69,7 +103,13 @@ export const workflowComposerSkill = defineSkill(
     }
 
     if (stages.length === 0 && agents.length > 0) {
-      stages.push({ id: 'stage-1', name: 'default-processing', agentId: String(agents[0]!.id ?? 'thinker'), dependencies: [], parallel: false });
+      stages.push({
+        id: 'stage-1',
+        name: 'default-processing',
+        agentId: String(agents[0]!.id ?? 'thinker'),
+        dependencies: [],
+        parallel: false,
+      });
     }
 
     for (let i = 1; i < stages.length; i++) {
@@ -86,13 +126,18 @@ export const workflowComposerSkill = defineSkill(
       agentsUsed: [...matchedAgentIds],
       parallelGroups: findParallelGroups(stages),
       estimatedDuration: stages.length * 2000,
-      rollbackPlan: stages.length > 2 ? `Rollback to stage-${Math.max(1, stages.length - 2)} on failure` : 'Retry from start on failure',
+      rollbackPlan:
+        stages.length > 2
+          ? `Rollback to stage-${Math.max(1, stages.length - 2)} on failure`
+          : 'Retry from start on failure',
     };
   },
   (params) => {
     const errors: string[] = [];
-    if (!params.objective || typeof params.objective !== 'string') errors.push('Parameter "objective" is required');
-    if (!Array.isArray(params.availableAgents)) errors.push('Parameter "availableAgents" is required');
+    if (!params.objective || typeof params.objective !== 'string')
+      errors.push('Parameter "objective" is required');
+    if (!Array.isArray(params.availableAgents))
+      errors.push('Parameter "availableAgents" is required');
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };
   },
 );
@@ -103,11 +148,22 @@ export const crisisResponseSkill = defineSkill(
     name: 'Crisis Response',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Automated crisis detection and response — classify severity, assemble response team, and execute emergency protocol.',
+    description:
+      'Automated crisis detection and response — classify severity, assemble response team, and execute emergency protocol.',
     category: 'orchestration',
     parameters: [
-      { name: 'incident', type: 'object', required: true, description: 'Incident details { type, severity, description, affectedSystems }.' },
-      { name: 'availableAgents', type: 'array', required: false, description: 'Available agents for response team assembly.' },
+      {
+        name: 'incident',
+        type: 'object',
+        required: true,
+        description: 'Incident details { type, severity, description, affectedSystems }.',
+      },
+      {
+        name: 'availableAgents',
+        type: 'array',
+        required: false,
+        description: 'Available agents for response team assembly.',
+      },
     ],
   },
   async (params) => {
@@ -115,11 +171,20 @@ export const crisisResponseSkill = defineSkill(
     const agents = (params.availableAgents as Array<Record<string, unknown>>) ?? [];
 
     const type = String(incident.type ?? 'unknown').toLowerCase();
-    const severity = String(incident.severity ?? 'medium') as 'low' | 'medium' | 'high' | 'critical';
+    const severity = String(incident.severity ?? 'medium') as
+      | 'low'
+      | 'medium'
+      | 'high'
+      | 'critical';
     const description = String(incident.description ?? '');
     const affectedSystems = (incident.affectedSystems as string[]) ?? [];
 
-    const severityScore: Record<string, number> = { low: 0.2, medium: 0.5, high: 0.8, critical: 1.0 };
+    const severityScore: Record<string, number> = {
+      low: 0.2,
+      medium: 0.5,
+      high: 0.8,
+      critical: 1.0,
+    };
     const score = severityScore[severity] ?? 0.5;
 
     const RESPONSE_ROLES: Record<string, string[]> = {
@@ -131,21 +196,47 @@ export const crisisResponseSkill = defineSkill(
       default: ['tianshu', 'guardian'],
     };
 
-    const responseType = Object.keys(RESPONSE_ROLES).find(k => type.includes(k)) ?? 'default';
+    const responseType = Object.keys(RESPONSE_ROLES).find((k) => type.includes(k)) ?? 'default';
     const requiredRoles = RESPONSE_ROLES[responseType] ?? RESPONSE_ROLES['default']!;
 
     const responseTeam = agents
-      .filter(a => requiredRoles.includes(String(a.id)))
-      .map(a => ({ agentId: String(a.id), role: 'responder' }));
+      .filter((a) => requiredRoles.includes(String(a.id)))
+      .map((a) => ({ agentId: String(a.id), role: 'responder' }));
 
-    const playbook: Array<{ step: number; action: string; assignee: string; deadline: number }> = [];
-    playbook.push({ step: 1, action: 'Acknowledge incident and assess blast radius', assignee: 'tianshu', deadline: 5 * 60 * 1000 });
+    const playbook: Array<{ step: number; action: string; assignee: string; deadline: number }> =
+      [];
+    playbook.push({
+      step: 1,
+      action: 'Acknowledge incident and assess blast radius',
+      assignee: 'tianshu',
+      deadline: 5 * 60 * 1000,
+    });
     if (severity === 'critical' || severity === 'high') {
-      playbook.push({ step: 2, action: 'Isolate affected systems', assignee: 'guardian', deadline: 10 * 60 * 1000 });
+      playbook.push({
+        step: 2,
+        action: 'Isolate affected systems',
+        assignee: 'guardian',
+        deadline: 10 * 60 * 1000,
+      });
     }
-    playbook.push({ step: playbook.length + 1, action: `Diagnose root cause: ${description}`, assignee: responseTeam[0]?.agentId ?? 'thinker', deadline: 30 * 60 * 1000 });
-    playbook.push({ step: playbook.length + 1, action: 'Execute fix and verify', assignee: responseTeam[1]?.agentId ?? 'grandmaster', deadline: 60 * 60 * 1000 });
-    playbook.push({ step: playbook.length + 1, action: 'Post-incident review', assignee: 'tianshu', deadline: 24 * 60 * 60 * 1000 });
+    playbook.push({
+      step: playbook.length + 1,
+      action: `Diagnose root cause: ${description}`,
+      assignee: responseTeam[0]?.agentId ?? 'thinker',
+      deadline: 30 * 60 * 1000,
+    });
+    playbook.push({
+      step: playbook.length + 1,
+      action: 'Execute fix and verify',
+      assignee: responseTeam[1]?.agentId ?? 'grandmaster',
+      deadline: 60 * 60 * 1000,
+    });
+    playbook.push({
+      step: playbook.length + 1,
+      action: 'Post-incident review',
+      assignee: 'tianshu',
+      deadline: 24 * 60 * 60 * 1000,
+    });
 
     return {
       incidentId: `incident-${Date.now()}`,
@@ -161,7 +252,8 @@ export const crisisResponseSkill = defineSkill(
   },
   (params) => {
     const errors: string[] = [];
-    if (!params.incident || typeof params.incident !== 'object') errors.push('Parameter "incident" is required');
+    if (!params.incident || typeof params.incident !== 'object')
+      errors.push('Parameter "incident" is required');
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };
   },
 );
@@ -171,13 +263,21 @@ function findParallelGroups(stages: Array<{ id: string; dependencies: string[] }
   const visited = new Set<string>();
   for (const stage of stages) {
     if (stage.dependencies.length === 0 && !visited.has(stage.id)) {
-      const group = stages.filter(s => s.dependencies.length === 0 && !visited.has(s.id)).map(s => s.id);
-      if (group.length > 0) { groups.push(group); group.forEach(id => visited.add(id)); }
+      const group = stages
+        .filter((s) => s.dependencies.length === 0 && !visited.has(s.id))
+        .map((s) => s.id);
+      if (group.length > 0) {
+        groups.push(group);
+        group.forEach((id) => visited.add(id));
+      }
       break;
     }
   }
   for (const stage of stages) {
-    if (!visited.has(stage.id)) { groups.push([stage.id]); visited.add(stage.id); }
+    if (!visited.has(stage.id)) {
+      groups.push([stage.id]);
+      visited.add(stage.id);
+    }
   }
   return groups;
 }

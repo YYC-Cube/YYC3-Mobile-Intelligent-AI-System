@@ -70,7 +70,10 @@ export class RedisAdapter implements StorageAdapter {
     });
 
     this.client.on('error', (err) => {
-      logger.error(`Redis 连接错误: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter');
+      logger.error(
+        `Redis 连接错误: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+      );
     });
   }
 
@@ -94,7 +97,11 @@ export class RedisAdapter implements StorageAdapter {
       if (value === null) return null;
       return JSON.parse(value) as T;
     } catch (err) {
-      logger.error(`Redis get 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter', { key });
+      logger.error(
+        `Redis get 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+        { key },
+      );
       return null;
     }
   }
@@ -111,7 +118,11 @@ export class RedisAdapter implements StorageAdapter {
         await this.client.set(fullKey, serialized);
       }
     } catch (err) {
-      logger.error(`Redis set 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter', { key, namespace });
+      logger.error(
+        `Redis set 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+        { key, namespace },
+      );
     }
   }
 
@@ -121,7 +132,11 @@ export class RedisAdapter implements StorageAdapter {
       const result = await this.client.del(this.buildKey(key));
       return result > 0;
     } catch (err) {
-      logger.error(`Redis delete 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter', { key });
+      logger.error(
+        `Redis delete 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+        { key },
+      );
       return false;
     }
   }
@@ -132,7 +147,11 @@ export class RedisAdapter implements StorageAdapter {
       const result = await this.client.exists(this.buildKey(key));
       return result > 0;
     } catch (err) {
-      logger.error(`Redis exists 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter', { key });
+      logger.error(
+        `Redis exists 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+        { key },
+      );
       return false;
     }
   }
@@ -140,13 +159,15 @@ export class RedisAdapter implements StorageAdapter {
   async list(namespace?: string): Promise<string[]> {
     try {
       await this.ensureConnected();
-      const pattern = namespace
-        ? `${this.config.prefix}${namespace}:*`
-        : `${this.config.prefix}*`;
+      const pattern = namespace ? `${this.config.prefix}${namespace}:*` : `${this.config.prefix}*`;
       const keys = await this.client.keys(pattern);
       return keys.map((k) => k.replace(this.config.prefix!, ''));
     } catch (err) {
-      logger.error(`Redis list 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter', { namespace });
+      logger.error(
+        `Redis list 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+        { namespace },
+      );
       return [];
     }
   }
@@ -160,7 +181,11 @@ export class RedisAdapter implements StorageAdapter {
       const deleted = await this.client.del(...fullKeys);
       return deleted;
     } catch (err) {
-      logger.error(`Redis clear 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter', { namespace });
+      logger.error(
+        `Redis clear 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+        { namespace },
+      );
       return 0;
     }
   }
@@ -185,8 +210,17 @@ export class RedisAdapter implements StorageAdapter {
         newestEntry: null,
       };
     } catch (err) {
-      logger.error(`Redis getStats 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter');
-      return { totalKeys: 0, totalSizeBytes: 0, namespaces: [], oldestEntry: null, newestEntry: null };
+      logger.error(
+        `Redis getStats 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+      );
+      return {
+        totalKeys: 0,
+        totalSizeBytes: 0,
+        namespaces: [],
+        oldestEntry: null,
+        newestEntry: null,
+      };
     }
   }
 
@@ -205,7 +239,10 @@ export class RedisAdapter implements StorageAdapter {
     try {
       await this.client.quit();
     } catch (err) {
-      logger.error(`Redis disconnect 失败: ${err instanceof Error ? err.message : String(err)}`, 'RedisAdapter');
+      logger.error(
+        `Redis disconnect 失败: ${err instanceof Error ? err.message : String(err)}`,
+        'RedisAdapter',
+      );
       this.client.disconnect();
     }
   }

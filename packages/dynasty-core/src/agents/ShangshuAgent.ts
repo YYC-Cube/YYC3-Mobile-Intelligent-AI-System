@@ -13,7 +13,12 @@
  */
 
 import { DynastyBaseAgent } from './DynastyBaseAgent.js';
-import type { EdictMessage, DispatchTask, ReportContent, DynastyAgentID } from '../protocol/DynastyTypes.js';
+import type {
+  EdictMessage,
+  DispatchTask,
+  ReportContent,
+  DynastyAgentID,
+} from '../protocol/DynastyTypes.js';
 import { createEdictMessage } from '../protocol/EdictMessage.js';
 
 export interface DispatchResult {
@@ -30,9 +35,27 @@ export class ShangshuAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'dispatch_tasks', name: '派发任务', description: '将审议通过的方案派发至六部', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'aggregate_reports', name: '汇总回奏', description: '汇总六部回奏提交最终报告', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'track_progress', name: '进度追踪', description: '追踪各部执行进度', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'dispatch_tasks',
+      name: '派发任务',
+      description: '将审议通过的方案派发至六部',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'aggregate_reports',
+      name: '汇总回奏',
+      description: '汇总六部回奏提交最终报告',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'track_progress',
+      name: '进度追踪',
+      description: '追踪各部执行进度',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
@@ -48,9 +71,12 @@ export class ShangshuAgent extends DynastyBaseAgent {
       case 'report':
         return this.handleReport(message);
       default:
-        return [createEdictMessage('shangshu', message.from, message.type, {
-          edict_id: message.payload.edict_id, content: { acknowledged: true },
-        })];
+        return [
+          createEdictMessage('shangshu', message.from, message.type, {
+            edict_id: message.payload.edict_id,
+            content: { acknowledged: true },
+          }),
+        ];
     }
   }
 
@@ -62,7 +88,13 @@ export class ShangshuAgent extends DynastyBaseAgent {
     }
     this.expectedReports.set(data.edict_id, data.subtasks.length);
     this.pendingReports.set(data.edict_id, []);
-    return { edict_id: data.edict_id, dispatches: [...dispatchMap.entries()].map(([target, task_count]) => ({ target, task_count })) };
+    return {
+      edict_id: data.edict_id,
+      dispatches: [...dispatchMap.entries()].map(([target, task_count]) => ({
+        target,
+        task_count,
+      })),
+    };
   }
 
   createDispatchMessages(edictId: string, subtasks: DispatchTask[]): EdictMessage[] {
@@ -78,48 +110,76 @@ export class ShangshuAgent extends DynastyBaseAgent {
 
     const messages: EdictMessage[] = [];
     for (const [assignee, tasks] of byAssignee) {
-      messages.push(createEdictMessage('shangshu', assignee as DynastyAgentID, 'dispatch', {
-        edict_id: edictId,
-        content: { edict_id: edictId, tasks },
-      }));
+      messages.push(
+        createEdictMessage('shangshu', assignee as DynastyAgentID, 'dispatch', {
+          edict_id: edictId,
+          content: { edict_id: edictId, tasks },
+        }),
+      );
     }
     return messages;
   }
 
-  aggregateReports(edictId: string, reports: ReportContent[]): {
-    edict_id: string; task_id: string; status: 'success' | 'partial' | 'failed';
-    result: unknown; metrics: { executionTime: number; qualityScore?: number };
+  aggregateReports(
+    edictId: string,
+    reports: ReportContent[],
+  ): {
+    edict_id: string;
+    task_id: string;
+    status: 'success' | 'partial' | 'failed';
+    result: unknown;
+    metrics: { executionTime: number; qualityScore?: number };
   } {
-    const successCount = reports.filter(r => r.status === 'success').length;
-    const partialCount = reports.filter(r => r.status === 'partial').length;
+    const successCount = reports.filter((r) => r.status === 'success').length;
+    const partialCount = reports.filter((r) => r.status === 'partial').length;
     let status: 'success' | 'partial' | 'failed';
     if (successCount === reports.length) status = 'success';
     else if (successCount + partialCount === reports.length) status = 'partial';
     else status = 'failed';
 
-    const avgTime = reports.reduce((s, r) => s + (r.metrics?.executionTime ?? 0), 0) / reports.length;
+    const avgTime =
+      reports.reduce((s, r) => s + (r.metrics?.executionTime ?? 0), 0) / reports.length;
 
     return {
-      edict_id: edictId, task_id: `aggregate-${edictId}`, status,
-      result: { total_tasks: reports.length, successful: successCount, partial: partialCount, failed: reports.length - successCount - partialCount, details: reports.map(r => ({ task_id: r.task_id, status: r.status })) },
+      edict_id: edictId,
+      task_id: `aggregate-${edictId}`,
+      status,
+      result: {
+        total_tasks: reports.length,
+        successful: successCount,
+        partial: partialCount,
+        failed: reports.length - successCount - partialCount,
+        details: reports.map((r) => ({ task_id: r.task_id, status: r.status })),
+      },
       metrics: { executionTime: avgTime, qualityScore: successCount / reports.length },
     };
   }
 
   getPendingReportCount(edictId: string): { received: number; expected: number } {
-    return { received: this.pendingReports.get(edictId)?.length ?? 0, expected: this.expectedReports.get(edictId) ?? 0 };
+    return {
+      received: this.pendingReports.get(edictId)?.length ?? 0,
+      expected: this.expectedReports.get(edictId) ?? 0,
+    };
   }
 
   private handleApprovedReview(message: EdictMessage): EdictMessage[] {
     const rc = message.payload.content as { edict_id: string; verdict: string; comments: string };
     if (rc.verdict !== 'approved') {
-      return [createEdictMessage('shangshu', message.from, message.type, { edict_id: rc.edict_id, content: { acknowledged: true } })];
+      return [
+        createEdictMessage('shangshu', message.from, message.type, {
+          edict_id: rc.edict_id,
+          content: { acknowledged: true },
+        }),
+      ];
     }
     const edictId = rc.edict_id;
-    return [createEdictMessage('shangshu', 'shangshu', 'dispatch', {
-      edict_id: edictId, content: { edict_id: edictId, tasks: [] },
-      metadata: { source_review: rc },
-    })];
+    return [
+      createEdictMessage('shangshu', 'shangshu', 'dispatch', {
+        edict_id: edictId,
+        content: { edict_id: edictId, tasks: [] },
+        metadata: { source_review: rc },
+      }),
+    ];
   }
 
   private handleReport(message: EdictMessage): EdictMessage[] {
@@ -134,11 +194,19 @@ export class ShangshuAgent extends DynastyBaseAgent {
       const finalReport = this.aggregateReports(edictId, reports);
       this.pendingReports.delete(edictId);
       this.expectedReports.delete(edictId);
-      return [createEdictMessage('shangshu', 'emperor', 'report', { edict_id: edictId, content: finalReport })];
+      return [
+        createEdictMessage('shangshu', 'emperor', 'report', {
+          edict_id: edictId,
+          content: finalReport,
+        }),
+      ];
     }
 
-    return [createEdictMessage('shangshu', message.from, message.type, {
-      edict_id: edictId, content: { acknowledged: true, note: `已收到 ${reports.length}/${expected} 回奏` },
-    })];
+    return [
+      createEdictMessage('shangshu', message.from, message.type, {
+        edict_id: edictId,
+        content: { acknowledged: true, note: `已收到 ${reports.length}/${expected} 回奏` },
+      }),
+    ];
   }
 }

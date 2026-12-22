@@ -140,7 +140,9 @@ export class ThemeManager extends EventEmitter {
     try {
       if (typeof localStorage === 'undefined') return;
       localStorage.setItem(STORAGE_KEY, id);
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
   }
 
   private loadCustomThemes(): void {
@@ -154,25 +156,33 @@ export class ThemeManager extends EventEmitter {
             try {
               const theme = JSON.parse(raw) as ThemeConfig;
               this.customThemes.set(theme.id, theme);
-            } catch { /* skip corrupt */ }
+            } catch {
+              /* skip corrupt */
+            }
           }
         }
       }
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
   }
 
   private saveCustomTheme(theme: ThemeConfig): void {
     try {
       if (typeof localStorage === 'undefined') return;
       localStorage.setItem(`${CUSTOM_PREFIX}${theme.id}`, JSON.stringify(theme));
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
   }
 
   private removeCustomThemeStorage(themeId: string): void {
     try {
       if (typeof localStorage === 'undefined') return;
       localStorage.removeItem(`${CUSTOM_PREFIX}${themeId}`);
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
   }
 
   destroy(): void {

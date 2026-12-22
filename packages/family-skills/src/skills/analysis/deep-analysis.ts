@@ -20,7 +20,8 @@ export const deepAnalysisSkill = defineSkill(
     name: 'Deep Analysis',
     version: '1.0.0',
     owner: 'thinker',
-    description: 'Deep analysis engine — multi-dimensional analysis with root cause identification and insight extraction.',
+    description:
+      'Deep analysis engine — multi-dimensional analysis with root cause identification and insight extraction.',
     category: 'analysis',
     parameters: [
       {
@@ -40,9 +41,14 @@ export const deepAnalysisSkill = defineSkill(
   },
   async (params) => {
     const data = (params.data as Record<string, unknown>) ?? {};
-    const dimensions = (params.dimensions as string[]) ?? ['performance', 'reliability', 'usability', 'security'];
+    const dimensions = (params.dimensions as string[]) ?? [
+      'performance',
+      'reliability',
+      'usability',
+      'security',
+    ];
 
-    const analysisResults = dimensions.map(dim => {
+    const analysisResults = dimensions.map((dim) => {
       const score = analyzeDimension(data, dim);
       return {
         dimension: dim,
@@ -52,19 +58,28 @@ export const deepAnalysisSkill = defineSkill(
       };
     });
 
-    const overallScore = analysisResults.reduce((sum, r) => sum + r.score, 0) / analysisResults.length;
+    const overallScore =
+      analysisResults.reduce((sum, r) => sum + r.score, 0) / analysisResults.length;
 
-    const rootCauses = identifyRootCauses(analysisResults.filter(r => r.score < 0.5));
+    const rootCauses = identifyRootCauses(analysisResults.filter((r) => r.score < 0.5));
 
     return {
       overallScore,
-      overallLevel: overallScore >= 0.8 ? 'excellent' : overallScore >= 0.6 ? 'good' : overallScore >= 0.4 ? 'fair' : 'poor',
+      overallLevel:
+        overallScore >= 0.8
+          ? 'excellent'
+          : overallScore >= 0.6
+            ? 'good'
+            : overallScore >= 0.4
+              ? 'fair'
+              : 'poor',
       dimensions: analysisResults,
       rootCauses,
       insights: generateInsights(analysisResults),
-      recommendation: overallScore >= 0.7
-        ? 'System performing well. Focus on areas below threshold.'
-        : 'Critical issues detected. Immediate attention required.',
+      recommendation:
+        overallScore >= 0.7
+          ? 'System performing well. Focus on areas below threshold.'
+          : 'Critical issues detected. Immediate attention required.',
     };
   },
   (params) => {
@@ -80,26 +95,31 @@ function analyzeDimension(data: Record<string, unknown>, dimension: string): num
   const keys = Object.keys(data);
   if (keys.length === 0) return 0.5;
 
-  const dimKey = keys.find(k => k.toLowerCase().includes(dimension));
+  const dimKey = keys.find((k) => k.toLowerCase().includes(dimension));
   if (dimKey) {
     const val = Number(data[dimKey]);
     if (!isNaN(val)) return Math.max(0, Math.min(1, val));
   }
 
-  const relevantKeys = keys.filter(k => {
+  const relevantKeys = keys.filter((k) => {
     const kl = k.toLowerCase();
     return kl.includes('score') || kl.includes('metric') || kl.includes(dimension);
   });
 
   if (relevantKeys.length > 0) {
-    const avg = relevantKeys.reduce((sum, k) => sum + (Number(data[k]) || 0.5), 0) / relevantKeys.length;
+    const avg =
+      relevantKeys.reduce((sum, k) => sum + (Number(data[k]) || 0.5), 0) / relevantKeys.length;
     return Math.max(0, Math.min(1, avg));
   }
 
-  return 0.5 + (data.description ? String(data.description).length % 20 / 100 : 0);
+  return 0.5 + (data.description ? (String(data.description).length % 20) / 100 : 0);
 }
 
-function extractFindings(data: Record<string, unknown>, dimension: string, score: number): string[] {
+function extractFindings(
+  data: Record<string, unknown>,
+  dimension: string,
+  score: number,
+): string[] {
   const findings: string[] = [];
   if (score < 0.4) findings.push(`${dimension} score is critically low (${score.toFixed(2)})`);
   else if (score < 0.6) findings.push(`${dimension} score needs improvement (${score.toFixed(2)})`);
@@ -113,7 +133,10 @@ function extractFindings(data: Record<string, unknown>, dimension: string, score
 }
 
 function identifyRootCauses(weakDimensions: Array<{ dimension: string; score: number }>): string[] {
-  return weakDimensions.map(d => `Root cause candidate: ${d.dimension} (score: ${d.score.toFixed(2)}) — investigate contributing factors.`);
+  return weakDimensions.map(
+    (d) =>
+      `Root cause candidate: ${d.dimension} (score: ${d.score.toFixed(2)}) — investigate contributing factors.`,
+  );
 }
 
 function generateInsights(results: Array<{ dimension: string; score: number }>): string[] {
@@ -124,11 +147,15 @@ function generateInsights(results: Array<{ dimension: string; score: number }>):
     insights.push(`Weakest area: ${sorted[0]!.dimension} (${sorted[0]!.score.toFixed(2)})`);
   }
   if (sorted.length > 1) {
-    insights.push(`Strongest area: ${sorted[sorted.length - 1]!.dimension} (${sorted[sorted.length - 1]!.score.toFixed(2)})`);
+    insights.push(
+      `Strongest area: ${sorted[sorted.length - 1]!.dimension} (${sorted[sorted.length - 1]!.score.toFixed(2)})`,
+    );
   }
   if (sorted.length > 2) {
     const spread = sorted[sorted.length - 1]!.score - sorted[0]!.score;
-    insights.push(`Performance spread: ${(spread * 100).toFixed(0)}% — ${spread > 0.5 ? 'significant variance' : 'relatively balanced'}`);
+    insights.push(
+      `Performance spread: ${(spread * 100).toFixed(0)}% — ${spread > 0.5 ? 'significant variance' : 'relatively balanced'}`,
+    );
   }
 
   return insights;

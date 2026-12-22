@@ -47,10 +47,13 @@ export class OpenAIAdapter extends BaseModelAdapter {
   private cacheTTL: number;
 
   constructor(config: ModelAdapterConfig, modelInfo?: ModelInfo) {
-    super(config, modelInfo ?? {
-      limits: { maxInputTokens: 128000 },
-      pricing: { inputPrice: 0.00003 },
-    });
+    super(
+      config,
+      modelInfo ?? {
+        limits: { maxInputTokens: 128000 },
+        pricing: { inputPrice: 0.00003 },
+      },
+    );
 
     this.baseUrl = config.baseUrl ?? DEFAULT_OPENAI_BASE_URL;
     this.apiKey = config.apiKey ?? '';
@@ -112,7 +115,7 @@ export class OpenAIAdapter extends BaseModelAdapter {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`,
+          Authorization: `Bearer ${this.apiKey}`,
           ...request.headers,
         },
         body: JSON.stringify(body),
@@ -129,12 +132,18 @@ export class OpenAIAdapter extends BaseModelAdapter {
       const raw = await response.json();
       const normalized = this.normalizeOpenAIResponse(raw, original);
 
-      metrics.increment('model_adapter.openai.api_call', 1, { model: config.model, status: 'success' });
+      metrics.increment('model_adapter.openai.api_call', 1, {
+        model: config.model,
+        status: 'success',
+      });
 
       return { raw, normalized };
     } catch (error) {
       clearTimeout(timeoutId);
-      metrics.increment('model_adapter.openai.api_call', 1, { model: config.model, status: 'error' });
+      metrics.increment('model_adapter.openai.api_call', 1, {
+        model: config.model,
+        status: 'error',
+      });
       throw error;
     }
   }
@@ -147,9 +156,8 @@ export class OpenAIAdapter extends BaseModelAdapter {
       throw new Error('Streaming only supported for completion and chat requests');
     }
 
-    const endpoint = 'messages' in original
-      ? `${this.baseUrl}/chat/completions`
-      : `${this.baseUrl}/completions`;
+    const endpoint =
+      'messages' in original ? `${this.baseUrl}/chat/completions` : `${this.baseUrl}/completions`;
 
     const body: Record<string, unknown> = {
       model: config.model,
@@ -168,7 +176,7 @@ export class OpenAIAdapter extends BaseModelAdapter {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${this.apiKey}`,
       },
       body: JSON.stringify(body),
     });
@@ -198,7 +206,9 @@ export class OpenAIAdapter extends BaseModelAdapter {
             try {
               yield JSON.parse(data);
             } catch (e) {
-              logger.warn('Malformed stream chunk in OpenAI response', 'OpenAIAdapter', { error: e instanceof Error ? e.message : String(e) });
+              logger.warn('Malformed stream chunk in OpenAI response', 'OpenAIAdapter', {
+                error: e instanceof Error ? e.message : String(e),
+              });
             }
           }
         }
@@ -235,7 +245,7 @@ export class OpenAIAdapter extends BaseModelAdapter {
     }
 
     const response = await fetch(`${this.baseUrl}/models`, {
-      headers: { 'Authorization': `Bearer ${this.apiKey}` },
+      headers: { Authorization: `Bearer ${this.apiKey}` },
       signal: AbortSignal.timeout(5000),
     });
 
@@ -281,7 +291,10 @@ export class OpenAIAdapter extends BaseModelAdapter {
     logger.info('OpenAI adapter cache cleared', 'OpenAIAdapter');
   }
 
-  private normalizeOpenAIResponse(raw: Record<string, any>, original: CompletionRequest | ChatRequest | EmbeddingRequest): CompletionResponse | ChatResponse | EmbeddingResponse {
+  private normalizeOpenAIResponse(
+    raw: Record<string, any>,
+    original: CompletionRequest | ChatRequest | EmbeddingRequest,
+  ): CompletionResponse | ChatResponse | EmbeddingResponse {
     const config = this.getConfig();
 
     if ('input' in original) {

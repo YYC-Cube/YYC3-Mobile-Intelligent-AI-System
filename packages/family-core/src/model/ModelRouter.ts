@@ -39,7 +39,7 @@ export enum RoutingStrategy {
   COST_OPTIMIZED = 'cost_optimized',
   QUALITY_FIRST = 'quality_first',
   CAPABILITY_BASED = 'capability_based',
-  MANUAL = 'manual'
+  MANUAL = 'manual',
 }
 
 /**
@@ -166,7 +166,7 @@ export class ModelRouter {
     logger.info('模型路由器初始化', 'ModelRouter', {
       strategy: config.strategy,
       defaultProvider: config.defaultProvider,
-      routesCount: config.routes.length
+      routesCount: config.routes.length,
     });
   }
 
@@ -190,18 +190,18 @@ export class ModelRouter {
           successRequests: 0,
           failedRequests: 0,
           averageLatency: 0,
-          lastUsed: new Date()
+          lastUsed: new Date(),
         });
 
         logger.info('模型适配器已初始化', 'ModelRouter', {
           provider: route.provider,
-          model: route.model
+          model: route.model,
         });
       } catch (error) {
         logger.error('模型适配器初始化失败', 'ModelRouter', {
           provider: route.provider,
           model: route.model,
-          error
+          error,
         });
 
         if (!this.config.fallbackEnabled) {
@@ -211,7 +211,7 @@ export class ModelRouter {
     }
 
     logger.info('模型路由器初始化完成', 'ModelRouter', {
-      adaptersCount: this.adapters.size
+      adaptersCount: this.adapters.size,
     });
   }
 
@@ -235,7 +235,7 @@ export class ModelRouter {
 
       metrics.increment('model_router.success', 1, {
         provider: selectedRoute.provider,
-        model: selectedRoute.model
+        model: selectedRoute.model,
       });
 
       return response;
@@ -247,7 +247,7 @@ export class ModelRouter {
 
       metrics.increment('model_router.error', 1, {
         provider: selectedRoute.provider,
-        model: selectedRoute.model
+        model: selectedRoute.model,
       });
 
       if (this.config.fallbackEnabled) {
@@ -282,11 +282,19 @@ export class ModelRouter {
     return undefined;
   }
 
-  private async chatWithFallback(request: ChatRequest, failedAdapterKey: string): Promise<ChatResponse> {
-    const availableRoutes = this.config.routes.filter(route => {
+  private async chatWithFallback(
+    request: ChatRequest,
+    failedAdapterKey: string,
+  ): Promise<ChatResponse> {
+    const availableRoutes = this.config.routes.filter((route) => {
       const key = this.getAdapterKey(route.provider, route.model);
       const cb = this.circuitBreakers.get(key);
-      return route.enabled && this.adapters.has(key) && key !== failedAdapterKey && (!cb || cb.isAvailable());
+      return (
+        route.enabled &&
+        this.adapters.has(key) &&
+        key !== failedAdapterKey &&
+        (!cb || cb.isAvailable())
+      );
     });
 
     if (availableRoutes.length === 0) {
@@ -301,7 +309,7 @@ export class ModelRouter {
 
     metrics.increment('model_router.fallback', 1, {
       fromProvider: this.getProviderFromKey(failedAdapterKey),
-      toProvider: fallbackRoute.provider
+      toProvider: fallbackRoute.provider,
     });
 
     return response;
@@ -310,7 +318,7 @@ export class ModelRouter {
   private selectModel(request: ChatRequest): ModelRouteConfig {
     if (request.provider && request.model) {
       const route = this.config.routes.find(
-        r => r.provider === request.provider && r.model === request.model && r.enabled
+        (r) => r.provider === request.provider && r.model === request.model && r.enabled,
       );
 
       if (route) {
@@ -337,13 +345,13 @@ export class ModelRouter {
   }
 
   private selectRoundRobin(): ModelRouteConfig {
-    const enabledRoutes = this.config.routes.filter(r => r.enabled);
+    const enabledRoutes = this.config.routes.filter((r) => r.enabled);
     this.roundRobinIndex = (this.roundRobinIndex + 1) % enabledRoutes.length;
     return enabledRoutes[this.roundRobinIndex]!;
   }
 
   private selectLeastLatency(): ModelRouteConfig {
-    const enabledRoutes = this.config.routes.filter(r => r.enabled);
+    const enabledRoutes = this.config.routes.filter((r) => r.enabled);
 
     let bestRoute: ModelRouteConfig | undefined;
     let bestLatency = Infinity;
@@ -364,18 +372,18 @@ export class ModelRouter {
   }
 
   private selectCostOptimized(): ModelRouteConfig {
-    const enabledRoutes = this.config.routes.filter(r => r.enabled);
+    const enabledRoutes = this.config.routes.filter((r) => r.enabled);
     return enabledRoutes.sort((a, b) => a.priority - b.priority)[0]!;
   }
 
   private selectQualityFirst(): ModelRouteConfig {
-    const enabledRoutes = this.config.routes.filter(r => r.enabled);
+    const enabledRoutes = this.config.routes.filter((r) => r.enabled);
     return enabledRoutes.sort((a, b) => b.priority - a.priority)[0]!;
   }
 
   private selectManual(): ModelRouteConfig {
     const route = this.config.routes.find(
-      r => r.provider === this.config.defaultProvider && r.enabled
+      (r) => r.provider === this.config.defaultProvider && r.enabled,
     );
 
     if (!route) {
@@ -386,10 +394,10 @@ export class ModelRouter {
   }
 
   private selectCapabilityBased(request: ChatRequest): ModelRouteConfig {
-    const enabledRoutes = this.config.routes.filter(r => r.enabled);
+    const enabledRoutes = this.config.routes.filter((r) => r.enabled);
 
     // 根据请求特征选择最适合的模型
-    const hasSystemPrompt = request.messages?.some(m => m.role === 'system') ?? false;
+    const hasSystemPrompt = request.messages?.some((m) => m.role === 'system') ?? false;
     const isLongContext = JSON.stringify(request.messages).length > 8000;
     const isCreative = (request.temperature ?? 0.7) > 0.8;
 
@@ -450,7 +458,9 @@ export class ModelRouter {
           port: route.config?.port,
         });
       default:
-        throw new Error(`Unsupported model provider: ${route.provider}. Please register a custom adapter.`);
+        throw new Error(
+          `Unsupported model provider: ${route.provider}. Please register a custom adapter.`,
+        );
     }
   }
 
@@ -467,8 +477,7 @@ export class ModelRouter {
     if (success) {
       stats.successRequests++;
       stats.averageLatency =
-        (stats.averageLatency * (stats.successRequests - 1) + latency) /
-        stats.successRequests;
+        (stats.averageLatency * (stats.successRequests - 1) + latency) / stats.successRequests;
     } else {
       stats.failedRequests++;
     }
@@ -488,7 +497,9 @@ export class ModelRouter {
     return Object.fromEntries(this.stats);
   }
 
-  async getHealthStatus(): Promise<Record<string, { status: string; latency?: number; message?: string }>> {
+  async getHealthStatus(): Promise<
+    Record<string, { status: string; latency?: number; message?: string }>
+  > {
     const healthStatus: Record<string, { status: string; latency?: number; message?: string }> = {};
 
     for (const [key, adapter] of this.adapters) {
@@ -497,7 +508,7 @@ export class ModelRouter {
       } catch (error) {
         healthStatus[key] = {
           status: 'unhealthy',
-          message: error instanceof Error ? error.message : 'Unknown error'
+          message: error instanceof Error ? error.message : 'Unknown error',
         };
       }
     }

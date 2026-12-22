@@ -31,7 +31,7 @@ import {
   AgentResponse,
   AgentConfig,
   AgentCapability,
-  AgentStats
+  AgentStats,
 } from '../types/AgentProtocol';
 import { logger } from '../deps/logger';
 
@@ -39,7 +39,7 @@ export enum AgentStatusType {
   IDLE = 'idle',
   PROCESSING = 'processing',
   ERROR = 'error',
-  STOPPED = 'stopped'
+  STOPPED = 'stopped',
 }
 
 export interface AgentRoute {
@@ -54,10 +54,7 @@ export interface AgentRoute {
 }
 
 import { BaseAgent } from './BaseAgent';
-import {
-  ConflictError,
-  TimeoutError
-} from '../deps/errors';
+import { ConflictError, TimeoutError } from '../deps/errors';
 import { ErrorHandler, ErrorBoundary } from '../deps/error-handler';
 
 export interface AgentManagerConfig {
@@ -112,15 +109,15 @@ export class AgentManager extends EventEmitter {
       retryPolicy: config.retryPolicy || {
         maxRetries: 3,
         retryDelay: 1000,
-        backoffMultiplier: 2
-      }
+        backoffMultiplier: 2,
+      },
     };
 
     this.errorHandler = new ErrorHandler({ enableAutoRecovery: true });
     this.errorBoundary = new ErrorBoundary(this.errorHandler, {
       enableRecovery: true,
       maxRetries: this.config.retryPolicy.maxRetries,
-      retryDelay: this.config.retryPolicy.retryDelay
+      retryDelay: this.config.retryPolicy.retryDelay,
     });
 
     this.setupErrorHandling();
@@ -146,7 +143,7 @@ export class AgentManager extends EventEmitter {
 
   registerAgent(agent: BaseAgent, config: AgentConfig): string {
     const agentId = config.id || `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
-    
+
     if (this.agents.has(agentId)) {
       throw new ConflictError(`智能体 ${agentId} 已存在`);
     }
@@ -168,8 +165,8 @@ export class AgentManager extends EventEmitter {
         activeAgents: 0,
         totalAgents: 0,
         queueLength: 0,
-        isQueueProcessing: false
-      }
+        isQueueProcessing: false,
+      },
     };
 
     this.agents.set(agentId, registration);
@@ -181,7 +178,7 @@ export class AgentManager extends EventEmitter {
     this.emit('agent:registered', {
       agentId,
       config,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
 
     if (this.config.enableLogging) {
@@ -193,7 +190,7 @@ export class AgentManager extends EventEmitter {
 
   unregisterAgent(agentId: string): boolean {
     const registration = this.agents.get(agentId);
-    
+
     if (!registration) {
       return false;
     }
@@ -203,7 +200,7 @@ export class AgentManager extends EventEmitter {
 
     this.emit('agent:unregistered', {
       agentId,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
 
     if (this.config.enableLogging) {
@@ -219,7 +216,7 @@ export class AgentManager extends EventEmitter {
   }
 
   getAllAgents(): BaseAgent[] {
-    return Array.from(this.agents.values()).map(reg => reg.agent);
+    return Array.from(this.agents.values()).map((reg) => reg.agent);
   }
 
   getAgentIds(): string[] {
@@ -228,15 +225,15 @@ export class AgentManager extends EventEmitter {
 
   async sendMessage(message: AgentMessage): Promise<AgentResponse> {
     const registration = this.agents.get(message.to);
-    
+
     if (!registration) {
       return {
         success: false,
         error: {
           code: 'AGENT_NOT_FOUND',
-          message: `智能体 ${message.to} 不存在`
+          message: `智能体 ${message.to} 不存在`,
         },
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
     }
 
@@ -249,19 +246,20 @@ export class AgentManager extends EventEmitter {
     try {
       const response = await Promise.race([
         registration.agent.handleMessage(message),
-        this.createTimeoutPromise(this.config.defaultTimeout)
+        this.createTimeoutPromise(this.config.defaultTimeout),
       ]);
 
       registration.status = AgentStatusType.IDLE;
       registration.statistics.messagesProcessed++;
-      registration.statistics.avgResponseTime = 
-        (registration.statistics.avgResponseTime * (registration.statistics.messagesProcessed - 1) + 
-         (response.executionTime || 0)) / registration.statistics.messagesProcessed;
+      registration.statistics.avgResponseTime =
+        (registration.statistics.avgResponseTime * (registration.statistics.messagesProcessed - 1) +
+          (response.executionTime || 0)) /
+        registration.statistics.messagesProcessed;
 
       this.emit('message:sent', {
         message,
         response,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
 
       return response;
@@ -271,32 +269,32 @@ export class AgentManager extends EventEmitter {
       registration.statistics.lastError = {
         code: 'PROCESSING_ERROR',
         message: String(error),
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
 
       this.emit('message:failed', {
         message,
         error,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
 
       return {
         success: false,
         error: {
           code: 'PROCESSING_ERROR',
-          message: String(error)
+          message: String(error),
         },
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
     }
   }
 
   broadcastMessage(message: Omit<AgentMessage, 'to'>): Promise<AgentResponse[]> {
-    const promises = this.getAgentIds().map(agentId => 
+    const promises = this.getAgentIds().map((agentId) =>
       this.sendMessage({
         ...message,
-        to: agentId
-      })
+        to: agentId,
+      }),
     );
 
     return Promise.all(promises);
@@ -306,7 +304,7 @@ export class AgentManager extends EventEmitter {
     if (this.messageQueue.length >= this.config.maxQueueSize) {
       this.emit('queue:full', {
         message,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
       return;
     }
@@ -315,7 +313,7 @@ export class AgentManager extends EventEmitter {
       message,
       priority,
       timestamp: Date.now(),
-      retries: 0
+      retries: 0,
     };
 
     this.messageQueue.push(queueItem);
@@ -328,7 +326,7 @@ export class AgentManager extends EventEmitter {
     this.emit('message:queued', {
       messageId: message.id,
       queueSize: this.messageQueue.length,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
@@ -340,14 +338,15 @@ export class AgentManager extends EventEmitter {
 
       try {
         const response = await this.sendMessage(queueItem.message);
-        
+
         if (!response.success && queueItem.retries < this.config.retryPolicy.maxRetries) {
-          const delay = this.config.retryPolicy.retryDelay * 
-                       Math.pow(this.config.retryPolicy.backoffMultiplier, queueItem.retries);
-          
+          const delay =
+            this.config.retryPolicy.retryDelay *
+            Math.pow(this.config.retryPolicy.backoffMultiplier, queueItem.retries);
+
           queueItem.retries++;
           queueItem.nextRetryTime = Date.now() + delay;
-          
+
           setTimeout(() => {
             this.messageQueue.push(queueItem);
             this.messageQueue.sort((a, b) => b.priority - a.priority);
@@ -357,7 +356,7 @@ export class AgentManager extends EventEmitter {
         this.emit('queue:error', {
           queueItem,
           error,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         });
       }
     }
@@ -375,18 +374,18 @@ export class AgentManager extends EventEmitter {
 
     this.emit('route:added', {
       route,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
   removeRoute(routeId: string): void {
     for (const routes of this.routes.values()) {
-      const index = routes.findIndex(r => r.id === routeId);
+      const index = routes.findIndex((r) => r.id === routeId);
       if (index !== -1) {
         routes.splice(index, 1);
         this.emit('route:removed', {
           routeId,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         });
         return;
       }
@@ -402,7 +401,7 @@ export class AgentManager extends EventEmitter {
         const routedMessage: AgentMessage = {
           ...message,
           to: route.to,
-          id: `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`
+          id: `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`,
         };
 
         const response = await this.sendMessage(routedMessage);
@@ -414,13 +413,11 @@ export class AgentManager extends EventEmitter {
   }
 
   private shouldRoute(message: AgentMessage, route: AgentRoute): boolean {
-    if (route.conditions?.messageTypes && 
-        !route.conditions.messageTypes.includes(message.type)) {
+    if (route.conditions?.messageTypes && !route.conditions.messageTypes.includes(message.type)) {
       return false;
     }
 
-    if (route.conditions?.priority && 
-        message.metadata?.priority !== route.conditions.priority) {
+    if (route.conditions?.priority && message.metadata?.priority !== route.conditions.priority) {
       return false;
     }
 
@@ -474,7 +471,7 @@ export class AgentManager extends EventEmitter {
 
   private updateAgentStatistics(agentId: string, _data: any): void {
     const registration = this.agents.get(agentId);
-    
+
     if (registration) {
       registration.lastActive = Date.now();
       registration.statistics.uptime = Date.now() - registration.registeredAt;
@@ -493,9 +490,7 @@ export class AgentManager extends EventEmitter {
 
   getMessageHistory(agentId?: string): AgentMessage[] {
     if (agentId) {
-      return this.messageHistory.filter(msg => 
-        msg.from === agentId || msg.to === agentId
-      );
+      return this.messageHistory.filter((msg) => msg.from === agentId || msg.to === agentId);
     }
 
     return [...this.messageHistory];
@@ -515,7 +510,7 @@ export class AgentManager extends EventEmitter {
         statistics: this.getAllStatistics(),
         queueSize: this.messageQueue.length,
         historySize: this.messageHistory.length,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     }, 60000);
   }
@@ -540,7 +535,7 @@ export class AgentManager extends EventEmitter {
     this.routes.clear();
 
     this.emit('manager:shutdown', {
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
 
     if (this.config.enableLogging) {

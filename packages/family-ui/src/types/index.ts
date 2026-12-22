@@ -27,10 +27,10 @@
  * ============================================================
  */
 
-import type { ElementType } from "react";
+import type { ElementType } from 'react';
 
 /** 系统角色 */
-export type UserRole = "admin" | "developer";
+export type UserRole = 'admin' | 'developer';
 
 /** 认证用户 */
 export interface AppUser {
@@ -51,7 +51,7 @@ export interface AppSession {
 export interface AuthContextValue {
   logout: () => void;
   userEmail: string;
-  userRole: UserRole | "";
+  userRole: UserRole | '';
   isGhost?: boolean;
 }
 
@@ -62,7 +62,7 @@ export interface AuthContextValue {
  */
 
 /** 节点运行状态 */
-export type NodeStatusType = "active" | "warning" | "inactive";
+export type NodeStatusType = 'active' | 'warning' | 'inactive';
 
 /**
  * 实时节点数据（WebSocket 推送 / 前端展示）
@@ -71,11 +71,11 @@ export type NodeStatusType = "active" | "warning" | "inactive";
 export interface NodeData {
   id: string;
   status: NodeStatusType;
-  gpu: number;       // GPU 利用率 0-100
-  mem: number;       // 内存利用率 0-100
-  temp: number;      // 温度 °C
-  model: string;     // 当前部署模型
-  tasks: number;     // 活跃任务数
+  gpu: number; // GPU 利用率 0-100
+  mem: number; // 内存利用率 0-100
+  temp: number; // 温度 °C
+  model: string; // 当前部署模型
+  tasks: number; // 活跃任务数
 }
 
 /**
@@ -113,10 +113,10 @@ export function toNodeData(record: NodeStatusRecord): NodeData {
  */
 
 /** 模型层级 */
-export type ModelTier = "primary" | "secondary" | "standby";
+export type ModelTier = 'primary' | 'secondary' | 'standby';
 
 /** 模型状态 */
-export type ModelStatus = "active" | "inactive" | "error";
+export type ModelStatus = 'active' | 'inactive' | 'error';
 
 /** 模型配置（DB Schema: core.models） */
 export interface Model {
@@ -141,7 +141,7 @@ export interface Agent {
 }
 
 /** 推理日志状态 */
-export type InferenceStatus = "success" | "error" | "timeout";
+export type InferenceStatus = 'success' | 'error' | 'timeout';
 
 /** 推理日志（DB Schema: telemetry.inference_logs） */
 export interface InferenceLog {
@@ -173,18 +173,18 @@ export interface ModelStats {
 
 /** WebSocket 连接状态 */
 export type ConnectionState =
-  | "connecting"
-  | "connected"
-  | "disconnected"
-  | "reconnecting"
-  | "simulated";
+  | 'connecting'
+  | 'connected'
+  | 'disconnected'
+  | 'reconnecting'
+  | 'simulated';
 
 /**
  * RF-005: 统一基础严重级别类型
  * 所有模块的 severity 类型应基于此定义，确保跨模块类型兼容
  * 注意: PatternSeverity (low/medium/high/critical) 语义不同，保持独立
  */
-export type BaseSeverity = "info" | "warning" | "error" | "critical";
+export type BaseSeverity = 'info' | 'warning' | 'error' | 'critical';
 
 /** 告警严重级别 — RF-005: BaseSeverity 别名 */
 export type AlertLevel = BaseSeverity;
@@ -216,13 +216,13 @@ export interface SystemStats {
 
 /** WebSocket 消息类型联合 */
 export type WSMessage =
-  | { type: "qps_update"; payload: { qps: number; trend: string } }
-  | { type: "latency_update"; payload: { latency: number; trend: string } }
-  | { type: "node_status"; payload: NodeData[] }
-  | { type: "alert"; payload: AlertData }
-  | { type: "throughput_history"; payload: ThroughputPoint[] }
-  | { type: "system_stats"; payload: SystemStats }
-  | { type: "heartbeat_ack" };
+  | { type: 'qps_update'; payload: { qps: number; trend: string } }
+  | { type: 'latency_update'; payload: { latency: number; trend: string } }
+  | { type: 'node_status'; payload: NodeData[] }
+  | { type: 'alert'; payload: AlertData }
+  | { type: 'throughput_history'; payload: ThroughputPoint[] }
+  | { type: 'system_stats'; payload: SystemStats }
+  | { type: 'heartbeat_ack' };
 
 /** useWebSocketData Hook 返回的完整数据状态 */
 export interface WebSocketDataState {
@@ -268,11 +268,11 @@ export interface NetworkInterface {
   name: string;
   type: string;
   ip: string;
-  status: "active" | "inactive" | "unknown";
+  status: 'active' | 'inactive' | 'unknown';
 }
 
 /** 网络配置模式 */
-export type NetworkMode = "auto" | "wifi" | "manual";
+export type NetworkMode = 'auto' | 'wifi' | 'manual';
 
 /** 网络配置项 */
 export interface NetworkConfig {
@@ -284,7 +284,7 @@ export interface NetworkConfig {
 }
 
 /** 连接测试状态 */
-export type TestStatus = "idle" | "testing" | "success" | "failed";
+export type TestStatus = 'idle' | 'testing' | 'success' | 'failed';
 
 /** 连接测试结果 */
 export interface ConnectionTestResult {
@@ -311,7 +311,7 @@ export interface NetworkConfigState {
  */
 
 /** 同步项类型 */
-export type SyncItemType = "config_update" | "audit_log" | "user_action";
+export type SyncItemType = 'config_update' | 'audit_log' | 'user_action';
 
 /** 同步队列项 */
 export interface SyncItem {
@@ -344,13 +344,13 @@ export interface SyncProcessResult {
 
 /** 错误分类 */
 export type ErrorCategory =
-  | "NETWORK"
-  | "PARSE"
-  | "AUTH"
-  | "RUNTIME"
-  | "VALIDATION"
-  | "STORAGE"
-  | "UNKNOWN";
+  | 'NETWORK'
+  | 'PARSE'
+  | 'AUTH'
+  | 'RUNTIME'
+  | 'VALIDATION'
+  | 'STORAGE'
+  | 'UNKNOWN';
 
 /** 错误严重级别 — RF-005: BaseSeverity 别名 */
 export type ErrorSeverity = BaseSeverity;
@@ -385,7 +385,7 @@ export interface ErrorStats {
  */
 
 /** 响应式断点 */
-export type Breakpoint = "sm" | "md" | "lg" | "xl" | "2xl";
+export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 /** 视口状态 */
 export interface ViewState {
@@ -404,12 +404,12 @@ export interface ViewState {
  */
 
 /** ErrorBoundary 级别 */
-export type ErrorBoundaryLevel = "page" | "module" | "widget";
+export type ErrorBoundaryLevel = 'page' | 'module' | 'widget';
 
 /** AI 助理聊天消息 */
 export interface ChatMessage {
   id: string;
-  role: "user" | "assistant" | "system";
+  role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: number;
   model?: string;
@@ -418,12 +418,12 @@ export interface ChatMessage {
 }
 
 /** AI 助理系统命令类别 */
-export type CommandCategory = "cluster" | "model" | "data" | "security" | "monitor";
+export type CommandCategory = 'cluster' | 'model' | 'data' | 'security' | 'monitor';
 
 /** PWA beforeinstallprompt 事件接口 */
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
 /**
@@ -436,22 +436,22 @@ export interface BeforeInstallPromptEvent extends Event {
 export type FollowUpSeverity = BaseSeverity;
 
 /** 告警状态 */
-export type FollowUpStatus = "active" | "investigating" | "resolved" | "ignored";
+export type FollowUpStatus = 'active' | 'investigating' | 'resolved' | 'ignored';
 
 /** 操作链路条目类型 */
 export type ChainEventType =
-  | "model_load"
-  | "task_start"
-  | "alert_trigger"
-  | "auto_action"
-  | "manual_action"
-  | "resolved"
-  | "system_event";
+  | 'model_load'
+  | 'task_start'
+  | 'alert_trigger'
+  | 'auto_action'
+  | 'manual_action'
+  | 'resolved'
+  | 'system_event';
 
 /** 操作链路单条事件 */
 export interface ChainEvent {
   id: string;
-  time: string;           // HH:mm:ss
+  time: string; // HH:mm:ss
   type: ChainEventType;
   label: string;
   detail: string;
@@ -463,22 +463,22 @@ export interface FollowUpItem {
   id: string;
   severity: FollowUpSeverity;
   title: string;
-  source: string;         // 节点/模型/服务 来源
-  metric?: string;        // 关键指标 e.g. "2,450ms > 2,000ms"
+  source: string; // 节点/模型/服务 来源
+  metric?: string; // 关键指标 e.g. "2,450ms > 2,000ms"
   status: FollowUpStatus;
   timestamp: number;
-  chain: ChainEvent[];    // 关联操作链路
+  chain: ChainEvent[]; // 关联操作链路
   relatedAlerts?: string[]; // 关联告警 ID
-  assignee?: string;      // 当前负责人
-  tags?: string[];        // 标签
+  assignee?: string; // 当前负责人
+  tags?: string[]; // 标签
 }
 
 /** 快速操作定 */
 export interface QuickAction {
   id: string;
   label: string;
-  icon: string;           // lucide icon name
-  variant: "default" | "primary" | "warning" | "danger" | "success";
+  icon: string; // lucide icon name
+  variant: 'default' | 'primary' | 'warning' | 'danger' | 'success';
   action: () => void;
 }
 
@@ -489,12 +489,7 @@ export interface QuickAction {
  */
 
 /** 操作分类 */
-export type OperationCategoryType =
-  | "node"
-  | "model"
-  | "task"
-  | "system"
-  | "custom";
+export type OperationCategoryType = 'node' | 'model' | 'task' | 'system' | 'custom';
 
 /** 操作分类元信息 */
 export interface OperationCategoryMeta {
@@ -505,7 +500,7 @@ export interface OperationCategoryMeta {
 }
 
 /** 操作状态 */
-export type OperationStatus = "pending" | "running" | "success" | "failed" | "cancelled";
+export type OperationStatus = 'pending' | 'running' | 'success' | 'failed' | 'cancelled';
 
 /** 操作项 */
 export interface OperationItem {
@@ -538,11 +533,11 @@ export interface OperationLogEntry {
   user: string;
   status: OperationStatus;
   detail?: string;
-  duration?: number;        // ms
+  duration?: number; // ms
 }
 
 /** 操作日志筛选 */
-export type LogFilterType = "all" | "byCategory" | "byUser" | "search";
+export type LogFilterType = 'all' | 'byCategory' | 'byUser' | 'search';
 
 /**
  * ============================================================
@@ -556,11 +551,11 @@ export interface TerminalHistoryEntry {
   input: string;
   output: string;
   timestamp: number;
-  status: "success" | "error" | "info";
+  status: 'success' | 'error' | 'info';
 }
 
 /** IDE 面板 Tab */
-export type IDEPanelTab = "monitor" | "alerts" | "operations" | "logs";
+export type IDEPanelTab = 'monitor' | 'alerts' | 'operations' | 'logs';
 
 /**
  * ============================================================
@@ -569,22 +564,22 @@ export type IDEPanelTab = "monitor" | "alerts" | "operations" | "logs";
  */
 
 /** 文件类型 */
-export type FileItemType = "file" | "directory";
+export type FileItemType = 'file' | 'directory';
 
 /** 文件条目 */
 export interface FileItem {
   id: string;
   name: string;
   type: FileItemType;
-  size?: number;          // bytes
+  size?: number; // bytes
   modifiedAt: number;
-  path: string;           // 完整路径
-  extension?: string;     // 文件扩展名
-  children?: FileItem[];  // 子目录
+  path: string; // 完整路径
+  extension?: string; // 文件扩展名
+  children?: FileItem[]; // 子目录
 }
 
 /** 日志级别 */
-export type LogLevel = "debug" | "info" | "warn" | "error" | "fatal";
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
 /** 日志条目 */
 export interface LogEntry {
@@ -597,16 +592,16 @@ export interface LogEntry {
 }
 
 /** 报告类型 */
-export type ReportType = "performance" | "health" | "security" | "custom";
+export type ReportType = 'performance' | 'health' | 'security' | 'custom';
 
 /** 报告格式 */
-export type ReportFormat = "json" | "markdown" | "csv";
+export type ReportFormat = 'json' | 'markdown' | 'csv';
 
 /** 报告配置 */
 export interface ReportConfig {
   type: ReportType;
   format: ReportFormat;
-  dateRange: "today" | "week" | "month" | "custom";
+  dateRange: 'today' | 'week' | 'month' | 'custom';
   includeCharts: boolean;
   includeRawData: boolean;
 }
@@ -630,7 +625,7 @@ export interface ReportResult {
 /** 快捷键绑定 */
 export interface KeyboardShortcut {
   id: string;
-  keys: string;          // 显示用 e.g. "⌘+Shift+O"
+  keys: string; // 显示用 e.g. "⌘+Shift+O"
   description: string;
   category: string;
   action: () => void;
@@ -644,15 +639,15 @@ export interface KeyboardShortcut {
 
 /** 异常模式类型 */
 export type AnomalyPatternType =
-  | "latency_spike"
-  | "memory_pressure"
-  | "gpu_overheat"
-  | "throughput_drop"
-  | "error_burst"
-  | "storage_near_full";
+  | 'latency_spike'
+  | 'memory_pressure'
+  | 'gpu_overheat'
+  | 'throughput_drop'
+  | 'error_burst'
+  | 'storage_near_full';
 
 /** 异常模式严重级别 */
-export type PatternSeverity = "low" | "medium" | "high" | "critical";
+export type PatternSeverity = 'low' | 'medium' | 'high' | 'critical';
 
 /** 检测到的异常模式 */
 export interface DetectedPattern {
@@ -664,19 +659,19 @@ export interface DetectedPattern {
   source: string;
   metric: string;
   detectedAt: number;
-  occurrences: number;      // 近期出现次数
-  trend: "rising" | "stable" | "declining";
+  occurrences: number; // 近期出现次数
+  trend: 'rising' | 'stable' | 'declining';
 }
 
 /** AI 推荐操作 */
 export interface AIRecommendation {
   id: string;
-  patternId: string;        // 关联的异常模式
+  patternId: string; // 关联的异常模式
   action: string;
   description: string;
-  impact: "low" | "medium" | "high";
-  confidence: number;       // 0-100 置信度
-  autoExecutable: boolean;  // 是否可自动执行
+  impact: 'low' | 'medium' | 'high';
+  confidence: number; // 0-100 置信度
+  autoExecutable: boolean; // 是否可自动执行
   applied?: boolean;
 }
 
@@ -684,8 +679,8 @@ export interface AIRecommendation {
 export interface AIAnalysisResult {
   patterns: DetectedPattern[];
   recommendations: AIRecommendation[];
-  overallHealth: number;     // 0-100
-  analysisTime: number;      // ms
+  overallHealth: number; // 0-100
+  analysisTime: number; // ms
   lastAnalyzedAt: number;
 }
 
@@ -713,13 +708,13 @@ export interface CommandPaletteItem {
  */
 
 /** Service Worker 状态 */
-export type SWStatus = "idle" | "installing" | "waiting" | "active" | "error" | "unsupported";
+export type SWStatus = 'idle' | 'installing' | 'waiting' | 'active' | 'error' | 'unsupported';
 
 /** 缓存条目 */
 export interface CacheEntry {
   name: string;
-  size: number;       // bytes
-  count: number;      // 缓存请求数
+  size: number; // bytes
+  count: number; // 缓存请求数
   lastUpdated: number;
 }
 
@@ -741,7 +736,7 @@ export interface PWAState {
  */
 
 /** 支持的语言 */
-export type Locale = "zh-CN" | "en-US";
+export type Locale = 'zh-CN' | 'en-US';
 
 /** 语言元信息 */
 export interface LocaleInfo {
@@ -758,15 +753,15 @@ export interface LocaleInfo {
 
 /** 闭环阶段 */
 export type LoopStage =
-  | "monitor"   // 监测层
-  | "analyze"   // 分析层
-  | "decide"    // 决策层
-  | "execute"   // 执行层
-  | "verify"    // 验证层
-  | "optimize"; // 优化层
+  | 'monitor' // 监测层
+  | 'analyze' // 分析层
+  | 'decide' // 决策层
+  | 'execute' // 执行层
+  | 'verify' // 验证层
+  | 'optimize'; // 优化层
 
 /** 阶段运行状态 */
-export type StageStatus = "idle" | "running" | "completed" | "error" | "skipped";
+export type StageStatus = 'idle' | 'running' | 'completed' | 'error' | 'skipped';
 
 /** 单阶段结果 */
 export interface StageResult {
@@ -774,7 +769,7 @@ export interface StageResult {
   status: StageStatus;
   startedAt: number | null;
   completedAt: number | null;
-  duration: number | null;    // ms
+  duration: number | null; // ms
   summary: string;
   details: string[];
   metrics?: Record<string, number>;
@@ -785,21 +780,21 @@ export interface LoopRun {
   id: string;
   startedAt: number;
   completedAt: number | null;
-  trigger: "manual" | "auto" | "alert";
+  trigger: 'manual' | 'auto' | 'alert';
   currentStage: LoopStage;
   stages: StageResult[];
   overallStatus: StageStatus;
 }
 
 /** 数据流节点 */
-export type DataFlowNodeType = "device" | "storage" | "dashboard" | "terminal";
+export type DataFlowNodeType = 'device' | 'storage' | 'dashboard' | 'terminal';
 
 /** 数据流连线 */
 export interface DataFlowEdge {
   from: DataFlowNodeType;
   to: DataFlowNodeType;
   label: string;
-  bandwidth: string;          // e.g. "2.4 GB/s"
+  bandwidth: string; // e.g. "2.4 GB/s"
   active: boolean;
 }
 
@@ -817,14 +812,14 @@ export interface ModelProviderDef {
   id: ModelProviderId;
   label: string;
   baseUrl: string;
-  authType: "bearer" | "api-key" | "none";
+  authType: 'bearer' | 'api-key' | 'none';
   models: string[];
   requiresApiKey: boolean;
-  isLocal: boolean;           // Ollama = true
-  isBuiltin?: boolean;        // 内置服务商标记（不可删除）
-  isCustom?: boolean;         // 用户自定义服务商标记
-  createdAt?: number;         // 创建时间
-  updatedAt?: number;         // 更新时间
+  isLocal: boolean; // Ollama = true
+  isBuiltin?: boolean; // 内置服务商标记（不可删除）
+  isCustom?: boolean; // 用户自定义服务商标记
+  createdAt?: number; // 创建时间
+  updatedAt?: number; // 更新时间
 }
 
 /** 已配置的模型实例 */
@@ -833,13 +828,13 @@ export interface ConfiguredModel {
   providerId: ModelProviderId;
   providerLabel: string;
   model: string;
-  apiKey: string;             // 加密存储
+  apiKey: string; // 加密存储
   baseUrl: string;
-  proxyUrl?: string;          // CORS 代理 URL (可选, 解决浏览器跨域限制)
+  proxyUrl?: string; // CORS 代理 URL (可选, 解决浏览器跨域限制)
   createdAt: number;
   lastUsed: number | null;
-  status: "active" | "error" | "unchecked" | "checking";
-  latency?: number;           // 连接延迟 (ms)
+  status: 'active' | 'error' | 'unchecked' | 'checking';
+  latency?: number; // 连接延迟 (ms)
 }
 
 /** Ollama 本地模型标签 (来自 /api/tags) */
@@ -870,16 +865,16 @@ export interface OllamaTagsResponse {
  */
 
 /** SDK 连接状态 */
-export type SDKConnectionStatus = "idle" | "connecting" | "connected" | "error";
+export type SDKConnectionStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
 /** 聊天消息角色 */
-export type ChatRole = "system" | "user" | "assistant";
+export type ChatRole = 'system' | 'user' | 'assistant';
 
 /** 聊天会话 */
 export interface ChatSession {
   id: string;
   title: string;
-  modelId: string;           // ConfiguredModel.id
+  modelId: string; // ConfiguredModel.id
   messages: ChatMessage[];
   createdAt: number;
   updatedAt: number;
@@ -887,15 +882,15 @@ export interface ChatSession {
 
 /** SDK 能力枚举 */
 export type SDKCapability =
-  | "chat"
-  | "chat-stream"
-  | "file-upload"
-  | "knowledge-base"
-  | "image-gen"
-  | "tts"
-  | "stt"
-  | "video-gen"
-  | "code-gen";
+  | 'chat'
+  | 'chat-stream'
+  | 'file-upload'
+  | 'knowledge-base'
+  | 'image-gen'
+  | 'tts'
+  | 'stt'
+  | 'video-gen'
+  | 'code-gen';
 
 /** SDK 使用统计 */
 export interface SDKUsageStats {
@@ -946,7 +941,7 @@ export interface SDKChatResponse {
 export interface HostFileEntry {
   id: string;
   name: string;
-  kind: "file" | "directory";
+  kind: 'file' | 'directory';
   path: string;
   size?: number;
   lastModified?: number;
@@ -988,10 +983,10 @@ export interface HostFSState {
  */
 
 /** 数据库类型 */
-export type DatabaseType = "postgresql" | "mysql" | "redis";
+export type DatabaseType = 'postgresql' | 'mysql' | 'redis';
 
 /** 数据库连接状态 */
-export type DBConnectionStatus = "disconnected" | "connecting" | "connected" | "error";
+export type DBConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
 
 /** 数据库连接配置 */
 export interface DBConnection {
@@ -1049,7 +1044,7 @@ export interface DBBackup {
   fileName: string;
   sizeBytes: number;
   createdAt: number;
-  status: "completed" | "failed" | "in_progress";
+  status: 'completed' | 'failed' | 'in_progress';
 }
 
 /**
@@ -1059,10 +1054,10 @@ export interface DBBackup {
  */
 
 /** 巡查运行状态 */
-export type PatrolStatus = "idle" | "running" | "completed" | "failed";
+export type PatrolStatus = 'idle' | 'running' | 'completed' | 'failed';
 
 /** 巡查项状态 */
-export type CheckStatus = "pass" | "warning" | "critical" | "skipped";
+export type CheckStatus = 'pass' | 'warning' | 'critical' | 'skipped';
 
 /** 自动巡查间隔 (分钟) */
 export type PatrolInterval = 5 | 10 | 15 | 30 | 60;
@@ -1082,22 +1077,22 @@ export interface PatrolCheckItem {
 export interface PatrolResult {
   id: string;
   timestamp: number;
-  duration: number;          // seconds
+  duration: number; // seconds
   status: PatrolStatus;
-  healthScore: number;       // 0-100
+  healthScore: number; // 0-100
   totalChecks: number;
   passCount: number;
   warningCount: number;
   criticalCount: number;
   skippedCount: number;
   checks: PatrolCheckItem[];
-  triggeredBy: "manual" | "auto" | "scheduled";
+  triggeredBy: 'manual' | 'auto' | 'scheduled';
 }
 
 /** 巡查计划 */
 export interface PatrolSchedule {
   enabled: boolean;
-  interval: PatrolInterval;  // minutes
+  interval: PatrolInterval; // minutes
   lastRun: number | null;
   nextRun: number | null;
 }
@@ -1109,21 +1104,21 @@ export interface PatrolSchedule {
  */
 
 /** 安全监控标签页 */
-export type SecurityTab = "security" | "performance" | "diagnostics" | "dataManagement";
+export type SecurityTab = 'security' | 'performance' | 'diagnostics' | 'dataManagement';
 
 /** 扫描状态 */
-export type ScanStatus = "idle" | "scanning" | "complete";
+export type ScanStatus = 'idle' | 'scanning' | 'complete';
 
 /** 风险等级 */
-export type RiskLevel = "safe" | "warning" | "danger";
+export type RiskLevel = 'safe' | 'warning' | 'danger';
 
 /** Web Vitals 评级 */
-export type VitalRating = "good" | "needs-improvement" | "poor";
+export type VitalRating = 'good' | 'needs-improvement' | 'poor';
 
 /** CSP 检测结果 */
 export interface CSPResult {
   enabled: boolean;
-  directives: { name: string; value: string; status: "pass" | "warn" | "fail" }[];
+  directives: { name: string; value: string; status: 'pass' | 'warn' | 'fail' }[];
   inlineBlocked: boolean;
   recommendations: string[];
   score: number;
@@ -1132,7 +1127,7 @@ export interface CSPResult {
 /** Cookie 检查结果 */
 export interface CookieResult {
   count: number;
-  checks: { name: string; status: "pass" | "warn" | "fail"; detail: string }[];
+  checks: { name: string; status: 'pass' | 'warn' | 'fail'; detail: string }[];
   score: number;
 }
 
@@ -1323,7 +1318,7 @@ export interface SQLTemplate {
   id: string;
   label: string;
   sql: string;
-  dbType: DatabaseType | "all";
+  dbType: DatabaseType | 'all';
   category: string;
 }
 
@@ -1334,7 +1329,7 @@ export interface SQLTemplate {
  */
 
 /** 变更操作类型 */
-export type ChangeType = "update" | "delete";
+export type ChangeType = 'update' | 'delete';
 
 /** 单元格编辑变更记录 */
 export interface EditableCellChange {
@@ -1369,13 +1364,21 @@ export interface CommittedChange {
  */
 
 /** 告警严重级别 (规则引擎) — RF-005: 补充 'error' 级别，与 BaseSeverity 对齐 */
-export type AlertSeverity = "info" | "warning" | "error" | "critical";
+export type AlertSeverity = 'info' | 'warning' | 'error' | 'critical';
 
 /** 告警指标类型 */
-export type AlertMetric = "cpu" | "gpu" | "memory" | "latency" | "disk" | "network" | "error_rate" | "throughput";
+export type AlertMetric =
+  | 'cpu'
+  | 'gpu'
+  | 'memory'
+  | 'latency'
+  | 'disk'
+  | 'network'
+  | 'error_rate'
+  | 'throughput';
 
 /** 告警比较条件 */
-export type AlertCondition = "gt" | "lt" | "gte" | "lte" | "eq" | "neq";
+export type AlertCondition = 'gt' | 'lt' | 'gte' | 'lte' | 'eq' | 'neq';
 
 /** 升级等级 */
 export type EscalationLevel = 1 | 2 | 3;
@@ -1450,19 +1453,19 @@ export interface AlertRulesOptions {
  */
 
 /** 导出报告类型 (区别于 Section 13 的 ReportType) */
-export type ExportReportType = "performance" | "security" | "audit" | "comprehensive";
+export type ExportReportType = 'performance' | 'security' | 'audit' | 'comprehensive';
 
 /** 导出格式 */
-export type ExportFormat = "json" | "csv" | "print";
+export type ExportFormat = 'json' | 'csv' | 'print';
 
 /** 时间范围 */
-export type TimeRange = "1h" | "6h" | "24h" | "7d" | "30d" | "custom";
+export type TimeRange = '1h' | '6h' | '24h' | '7d' | '30d' | 'custom';
 
 /** 报表指标 */
 export interface ReportMetric {
   label: string;
   value: string;
-  trend: "up" | "down" | "stable";
+  trend: 'up' | 'down' | 'stable';
   change: string;
 }
 
@@ -1499,7 +1502,13 @@ export interface ReportData {
   performanceHistory: PerformanceSnapshot[];
   securityHistory: SecuritySnapshot[];
   recommendations: string[];
-  nodeBreakdown: { nodeId: string; avgCpu: number; avgGpu: number; avgLatency: number; errorRate: number }[];
+  nodeBreakdown: {
+    nodeId: string;
+    avgCpu: number;
+    avgGpu: number;
+    avgLatency: number;
+    errorRate: number;
+  }[];
 }
 
 /** 报告历史条目 (可持久化) */
@@ -1517,16 +1526,16 @@ export interface ReportHistoryEntry {
  */
 
 /** 诊断状态 */
-export type DiagnosticStatus = "idle" | "analyzing" | "complete" | "error";
+export type DiagnosticStatus = 'idle' | 'analyzing' | 'complete' | 'error';
 
 /** 模式类型 */
-export type PatternType = "recurring" | "gradual" | "spike" | "correlation" | "seasonal";
+export type PatternType = 'recurring' | 'gradual' | 'spike' | 'correlation' | 'seasonal';
 
 /** 置信度等级 */
-export type ConfidenceLevel = "high" | "medium" | "low";
+export type ConfidenceLevel = 'high' | 'medium' | 'low';
 
 /** 操作优先级 */
-export type ActionPriority = "urgent" | "recommended" | "optional";
+export type ActionPriority = 'urgent' | 'recommended' | 'optional';
 
 /** 诊断检测模式 (区别于 Section 15 的 DetectedPattern) */
 export interface DiagnosticPattern {
@@ -1540,7 +1549,7 @@ export interface DiagnosticPattern {
   dataPoints: number[];
   metric: string;
   /** RF-005: 使用 BaseSeverity 子集 */
-  severity: "critical" | "warning" | "error" | "info";
+  severity: 'critical' | 'warning' | 'error' | 'info';
 }
 
 /** 异常记录 */
@@ -1575,8 +1584,8 @@ export interface PredictiveForecast {
   currentValue: number;
   predictedValue: number;
   timeframe: string;
-  trend: "up" | "down" | "stable";
-  riskLevel: "safe" | "warning" | "danger";
+  trend: 'up' | 'down' | 'stable';
+  riskLevel: 'safe' | 'warning' | 'danger';
   explanation: string;
 }
 
@@ -1621,7 +1630,7 @@ export interface DiagnosticHistoryEntry {
 }
 
 /** 诊断视图类型 */
-export type DiagnosticView = "patterns" | "anomalies" | "actions" | "forecasts";
+export type DiagnosticView = 'patterns' | 'anomalies' | 'actions' | 'forecasts';
 
 /**
  * ============================================================
@@ -1648,20 +1657,20 @@ export interface RecentFile {
  *  RF-004: 新增 store 时需同步更新 yyc3-storage.ts 中的 ALL_STORES 常量数组
  */
 export type StoreName =
-  | "alertRules"
-  | "alertEvents"
-  | "patrolHistory"
-  | "loopHistory"
-  | "operationTemplates"
-  | "operationLogs"
-  | "diagnosisHistory"
-  | "reports"
-  | "errorLog"
-  | "dashboardSnapshots"
-  | "fileVersions"
-  | "dbConnections"
-  | "queryHistory"
-  | "committedChanges";
+  | 'alertRules'
+  | 'alertEvents'
+  | 'patrolHistory'
+  | 'loopHistory'
+  | 'operationTemplates'
+  | 'operationLogs'
+  | 'diagnosisHistory'
+  | 'reports'
+  | 'errorLog'
+  | 'dashboardSnapshots'
+  | 'fileVersions'
+  | 'dbConnections'
+  | 'queryHistory'
+  | 'committedChanges';
 
 /** 存储变更事件 (BroadcastChannel) */
 export interface StorageChangeEvent {
@@ -1759,7 +1768,7 @@ export interface StatusDef {
 /** 组件注册表条目 */
 export interface ComponentEntry {
   name: string;
-  tier: "atom" | "molecule" | "organism" | "template";
+  tier: 'atom' | 'molecule' | 'organism' | 'template';
   path: string;
   description: string;
   props: string[];
@@ -1777,14 +1786,14 @@ export interface InteractionSpec {
 }
 
 /** 阶段审核状态 */
-export type ChapterStatus = "completed" | "partial" | "pending" | "deferred";
+export type ChapterStatus = 'completed' | 'partial' | 'pending' | 'deferred';
 
 /** 章节审核 */
 export interface ChapterReview {
   chapter: number;
   title: string;
   status: ChapterStatus;
-  progress: number;        // 0-100
+  progress: number; // 0-100
   deliverables: string[];
   notes: string;
 }
@@ -1809,7 +1818,7 @@ export interface AcceptanceItem {
  */
 
 /** 家庭成员状态 */
-export type FamilyMemberStatus = "online" | "speaking" | "idle";
+export type FamilyMemberStatus = 'online' | 'speaking' | 'idle';
 
 /** 家庭成员类型 */
 export interface FamilyMember {
@@ -1837,7 +1846,7 @@ export interface FamilyMember {
 }
 
 /** 家庭活动类型 */
-export type FamilyActivityType = "game" | "learning" | "music" | "chat" | "achievement";
+export type FamilyActivityType = 'game' | 'learning' | 'music' | 'chat' | 'achievement';
 
 /** 家庭活动 */
 export interface FamilyActivity {
@@ -1853,7 +1862,7 @@ export interface FamilyActivity {
 }
 
 /** 家庭消息类型 */
-export type FamilyMessageType = "text" | "image" | "voice" | "file";
+export type FamilyMessageType = 'text' | 'image' | 'voice' | 'file';
 
 /** 家庭消息 */
 export interface FamilyMessage {
@@ -1869,8 +1878,8 @@ export interface FamilyMessage {
 
 /** 家庭设置 */
 export interface FamilySettings {
-  theme: "dark" | "light";
-  language: "zh-CN" | "en-US";
+  theme: 'dark' | 'light';
+  language: 'zh-CN' | 'en-US';
   notifications: boolean;
   soundEnabled: boolean;
   autoSync: boolean;
@@ -1878,7 +1887,7 @@ export interface FamilySettings {
 }
 
 /** 学习课程等级 */
-export type CourseLevel = "beginner" | "intermediate" | "advanced";
+export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
 
 /** 学习课程 */
 export interface LearningCourse {

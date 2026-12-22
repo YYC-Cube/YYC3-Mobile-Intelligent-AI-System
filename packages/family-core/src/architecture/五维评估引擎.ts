@@ -187,7 +187,9 @@ export class 五维评估器 {
     // 5. 关联维评估
     dimensions.push(this.评估关联维(i.relations));
 
-    const overallScore = Math.round(dimensions.reduce((s, d) => s + d.score, 0) / dimensions.length);
+    const overallScore = Math.round(
+      dimensions.reduce((s, d) => s + d.score, 0) / dimensions.length,
+    );
 
     return {
       timestamp: Date.now(),
@@ -202,11 +204,46 @@ export class 五维评估器 {
   /** 根据五维评分推导五高成熟度 */
   static 推导五高(报告: 五维评估报告): 五高评估[] {
     return [
-      { goal: 五高目标.高可用, maturity: this.评分到等级(报告.dimensions.find(d => d.dimension === 五维维度.关联维)?.score ?? 0), score: 报告.dimensions.find(d => d.dimension === 五维维度.关联维)?.score ?? 0, gaps: [] },
-      { goal: 五高目标.高性能, maturity: this.评分到等级(报告.dimensions.find(d => d.dimension === 五维维度.时间维)?.score ?? 0), score: 报告.dimensions.find(d => d.dimension === 五维维度.时间维)?.score ?? 0, gaps: [] },
-      { goal: 五高目标.高安全, maturity: this.评分到等级(报告.dimensions.find(d => d.dimension === 五维维度.事件维)?.score ?? 0), score: 报告.dimensions.find(d => d.dimension === 五维维度.事件维)?.score ?? 0, gaps: [] },
-      { goal: 五高目标.高扩展, maturity: this.评分到等级(报告.dimensions.find(d => d.dimension === 五维维度.空间维)?.score ?? 0), score: 报告.dimensions.find(d => d.dimension === 五维维度.空间维)?.score ?? 0, gaps: [] },
-      { goal: 五高目标.高智能, maturity: this.评分到等级(报告.dimensions.find(d => d.dimension === 五维维度.属性维)?.score ?? 0), score: 报告.dimensions.find(d => d.dimension === 五维维度.属性维)?.score ?? 0, gaps: [] },
+      {
+        goal: 五高目标.高可用,
+        maturity: this.评分到等级(
+          报告.dimensions.find((d) => d.dimension === 五维维度.关联维)?.score ?? 0,
+        ),
+        score: 报告.dimensions.find((d) => d.dimension === 五维维度.关联维)?.score ?? 0,
+        gaps: [],
+      },
+      {
+        goal: 五高目标.高性能,
+        maturity: this.评分到等级(
+          报告.dimensions.find((d) => d.dimension === 五维维度.时间维)?.score ?? 0,
+        ),
+        score: 报告.dimensions.find((d) => d.dimension === 五维维度.时间维)?.score ?? 0,
+        gaps: [],
+      },
+      {
+        goal: 五高目标.高安全,
+        maturity: this.评分到等级(
+          报告.dimensions.find((d) => d.dimension === 五维维度.事件维)?.score ?? 0,
+        ),
+        score: 报告.dimensions.find((d) => d.dimension === 五维维度.事件维)?.score ?? 0,
+        gaps: [],
+      },
+      {
+        goal: 五高目标.高扩展,
+        maturity: this.评分到等级(
+          报告.dimensions.find((d) => d.dimension === 五维维度.空间维)?.score ?? 0,
+        ),
+        score: 报告.dimensions.find((d) => d.dimension === 五维维度.空间维)?.score ?? 0,
+        gaps: [],
+      },
+      {
+        goal: 五高目标.高智能,
+        maturity: this.评分到等级(
+          报告.dimensions.find((d) => d.dimension === 五维维度.属性维)?.score ?? 0,
+        ),
+        score: 报告.dimensions.find((d) => d.dimension === 五维维度.属性维)?.score ?? 0,
+        gaps: [],
+      },
     ];
   }
 
@@ -215,22 +252,64 @@ export class 五维评估器 {
     const score = 报告.overallScore;
     return [
       { standard: 五标规范.标准化, implemented: score > 50, coverage: score, details: [] },
-      { standard: 五标规范.规范化, implemented: score > 40, coverage: Math.min(100, score + 10), details: [] },
-      { standard: 五标规范.自动化, implemented: score > 60, coverage: Math.max(0, score - 10), details: [] },
-      { standard: 五标规范.可视化, implemented: score > 30, coverage: Math.min(100, score + 20), details: [] },
-      { standard: 五标规范.智能化, implemented: score > 70, coverage: Math.max(0, score - 20), details: [] },
+      {
+        standard: 五标规范.规范化,
+        implemented: score > 40,
+        coverage: Math.min(100, score + 10),
+        details: [],
+      },
+      {
+        standard: 五标规范.自动化,
+        implemented: score > 60,
+        coverage: Math.max(0, score - 10),
+        details: [],
+      },
+      {
+        standard: 五标规范.可视化,
+        implemented: score > 30,
+        coverage: Math.min(100, score + 20),
+        details: [],
+      },
+      {
+        standard: 五标规范.智能化,
+        implemented: score > 70,
+        coverage: Math.max(0, score - 20),
+        details: [],
+      },
     ];
   }
 
   /** 根据五维评分推导五化转型阶段 */
-  static 推导五化(报告: 五维评估报告): { transition: 五化转型; stage: number; description: string }[] {
+  static 推导五化(
+    报告: 五维评估报告,
+  ): { transition: 五化转型; stage: number; description: string }[] {
     const s = 报告.overallScore;
     return [
-      { transition: 五化转型.流程化, stage: s > 80 ? 4 : s > 60 ? 3 : s > 40 ? 2 : s > 20 ? 1 : 0, description: s > 80 ? '全自动流程' : s > 60 ? '半自动流程' : '人工流程为主' },
-      { transition: 五化转型.数字化, stage: s > 70 ? 3 : s > 40 ? 2 : 1, description: s > 70 ? '数据驱动' : s > 40 ? '数据采集' : '手工记录' },
-      { transition: 五化转型.生态化, stage: s > 80 ? 3 : s > 50 ? 2 : 1, description: s > 80 ? '开放生态' : s > 50 ? '内部共享' : '独立运行' },
-      { transition: 五化转型.工具化, stage: s > 70 ? 3 : s > 40 ? 2 : 1, description: s > 70 ? '全工具链' : s > 40 ? '基础工具' : '无工具' },
-      { transition: 五化转型.服务化, stage: s > 80 ? 3 : s > 50 ? 2 : 1, description: s > 80 ? '微服务' : s > 50 ? '单体服务' : '未服务化' },
+      {
+        transition: 五化转型.流程化,
+        stage: s > 80 ? 4 : s > 60 ? 3 : s > 40 ? 2 : s > 20 ? 1 : 0,
+        description: s > 80 ? '全自动流程' : s > 60 ? '半自动流程' : '人工流程为主',
+      },
+      {
+        transition: 五化转型.数字化,
+        stage: s > 70 ? 3 : s > 40 ? 2 : 1,
+        description: s > 70 ? '数据驱动' : s > 40 ? '数据采集' : '手工记录',
+      },
+      {
+        transition: 五化转型.生态化,
+        stage: s > 80 ? 3 : s > 50 ? 2 : 1,
+        description: s > 80 ? '开放生态' : s > 50 ? '内部共享' : '独立运行',
+      },
+      {
+        transition: 五化转型.工具化,
+        stage: s > 70 ? 3 : s > 40 ? 2 : 1,
+        description: s > 70 ? '全工具链' : s > 40 ? '基础工具' : '无工具',
+      },
+      {
+        transition: 五化转型.服务化,
+        stage: s > 80 ? 3 : s > 50 ? 2 : 1,
+        description: s > 80 ? '微服务' : s > 50 ? '单体服务' : '未服务化',
+      },
     ];
   }
 
@@ -242,20 +321,39 @@ export class 五维评估器 {
     const details: string[] = [];
 
     // 响应时间评分
-    if (cfg.responseTimeMs.excellent <= 100) { metrics.responseTimeScore = 90; details.push(`首字节: <${cfg.responseTimeMs.excellent}ms ✅`); }
-    else if (cfg.responseTimeMs.good <= 500) { metrics.responseTimeScore = 70; details.push(`首字节: <${cfg.responseTimeMs.good}ms ⚠️`); }
-    else { metrics.responseTimeScore = 40; details.push(`首字节: >${cfg.responseTimeMs.acceptable}ms ❌`); }
+    if (cfg.responseTimeMs.excellent <= 100) {
+      metrics.responseTimeScore = 90;
+      details.push(`首字节: <${cfg.responseTimeMs.excellent}ms ✅`);
+    } else if (cfg.responseTimeMs.good <= 500) {
+      metrics.responseTimeScore = 70;
+      details.push(`首字节: <${cfg.responseTimeMs.good}ms ⚠️`);
+    } else {
+      metrics.responseTimeScore = 40;
+      details.push(`首字节: >${cfg.responseTimeMs.acceptable}ms ❌`);
+    }
 
     // 吞吐量评分
-    if (cfg.throughputQPS.excellent >= 10000) { metrics.throughputScore = 95; details.push(`吞吐量: >${cfg.throughputQPS.excellent} QPS ✅`); }
-    else if (cfg.throughputQPS.good >= 5000) { metrics.throughputScore = 70; }
-    else { metrics.throughputScore = 40; }
+    if (cfg.throughputQPS.excellent >= 10000) {
+      metrics.throughputScore = 95;
+      details.push(`吞吐量: >${cfg.throughputQPS.excellent} QPS ✅`);
+    } else if (cfg.throughputQPS.good >= 5000) {
+      metrics.throughputScore = 70;
+    } else {
+      metrics.throughputScore = 40;
+    }
 
     // P99 延迟评分
-    if (cfg.p99LatencyMs.excellent <= 100) { metrics.p99Score = 90; details.push(`P99: <${cfg.p99LatencyMs.excellent}ms ✅`); }
-    else { metrics.p99Score = 50; details.push(`P99: <${cfg.p99LatencyMs.good}ms ⚠️`); }
+    if (cfg.p99LatencyMs.excellent <= 100) {
+      metrics.p99Score = 90;
+      details.push(`P99: <${cfg.p99LatencyMs.excellent}ms ✅`);
+    } else {
+      metrics.p99Score = 50;
+      details.push(`P99: <${cfg.p99LatencyMs.good}ms ⚠️`);
+    }
 
-    const score = Math.round(Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length);
+    const score = Math.round(
+      Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length,
+    );
     return { dimension: 五维维度.时间维, score, metrics, details };
   }
 
@@ -264,13 +362,24 @@ export class 五维评估器 {
     const metrics: Record<string, number> = {};
     const details: string[] = [];
 
-    if (cfg.memoryMB.excellent <= 512) { metrics.memoryScore = 90; details.push(`运行时内存: <${cfg.memoryMB.excellent}MB ✅`); }
-    else { metrics.memoryScore = 50; details.push(`运行时内存: <${cfg.memoryMB.good}MB ⚠️`); }
+    if (cfg.memoryMB.excellent <= 512) {
+      metrics.memoryScore = 90;
+      details.push(`运行时内存: <${cfg.memoryMB.excellent}MB ✅`);
+    } else {
+      metrics.memoryScore = 50;
+      details.push(`运行时内存: <${cfg.memoryMB.good}MB ⚠️`);
+    }
 
-    if (cfg.cacheHitRate.excellent >= 95) { metrics.cacheScore = 95; details.push(`缓存命中率: >${cfg.cacheHitRate.excellent}% ✅`); }
-    else { metrics.cacheScore = 60; }
+    if (cfg.cacheHitRate.excellent >= 95) {
+      metrics.cacheScore = 95;
+      details.push(`缓存命中率: >${cfg.cacheHitRate.excellent}% ✅`);
+    } else {
+      metrics.cacheScore = 60;
+    }
 
-    const score = Math.round(Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length);
+    const score = Math.round(
+      Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length,
+    );
     return { dimension: 五维维度.空间维, score, metrics, details };
   }
 
@@ -279,13 +388,25 @@ export class 五维评估器 {
     const metrics: Record<string, number> = {};
     const details: string[] = [];
 
-    if (cfg.codeCoverage.excellent >= 80) { metrics.coverageScore = 90; details.push(`代码覆盖率: >${cfg.codeCoverage.excellent}% ✅`); }
-    else { metrics.coverageScore = 50; details.push(`代码覆盖率: <${cfg.codeCoverage.good}% ⚠️`); }
+    if (cfg.codeCoverage.excellent >= 80) {
+      metrics.coverageScore = 90;
+      details.push(`代码覆盖率: >${cfg.codeCoverage.excellent}% ✅`);
+    } else {
+      metrics.coverageScore = 50;
+      details.push(`代码覆盖率: <${cfg.codeCoverage.good}% ⚠️`);
+    }
 
-    if (cfg.techDebt.excellent <= 5) { metrics.debtScore = 85; details.push(`技术债务: <${cfg.techDebt.excellent}% ✅`); }
-    else { metrics.debtScore = 45; details.push(`技术债务: >${cfg.techDebt.acceptable}% ❌`); }
+    if (cfg.techDebt.excellent <= 5) {
+      metrics.debtScore = 85;
+      details.push(`技术债务: <${cfg.techDebt.excellent}% ✅`);
+    } else {
+      metrics.debtScore = 45;
+      details.push(`技术债务: >${cfg.techDebt.acceptable}% ❌`);
+    }
 
-    const score = Math.round(Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length);
+    const score = Math.round(
+      Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length,
+    );
     return { dimension: 五维维度.属性维, score, metrics, details };
   }
 
@@ -293,14 +414,21 @@ export class 五维评估器 {
     const metrics: Record<string, number> = {};
     const details: string[] = [];
     const required = ['tracing', 'audit', 'alert', 'version'];
-    const found = (events ?? []).map(e => e.toLowerCase());
+    const found = (events ?? []).map((e) => e.toLowerCase());
 
     for (const r of required) {
-      if (found.some(f => f.includes(r))) { metrics[`${r}Score`] = 90; details.push(`${r}: ✅`); }
-      else { metrics[`${r}Score`] = 20; details.push(`${r}: ❌ 缺失`); }
+      if (found.some((f) => f.includes(r))) {
+        metrics[`${r}Score`] = 90;
+        details.push(`${r}: ✅`);
+      } else {
+        metrics[`${r}Score`] = 20;
+        details.push(`${r}: ❌ 缺失`);
+      }
     }
 
-    const score = Math.round(Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length);
+    const score = Math.round(
+      Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length,
+    );
     return { dimension: 五维维度.事件维, score, metrics, details };
   }
 
@@ -308,14 +436,21 @@ export class 五维评估器 {
     const metrics: Record<string, number> = {};
     const details: string[] = [];
     const required = ['dependency', 'topology', 'tracing', 'impact'];
-    const found = (relations ?? []).map(e => e.toLowerCase());
+    const found = (relations ?? []).map((e) => e.toLowerCase());
 
     for (const r of required) {
-      if (found.some(f => f.includes(r))) { metrics[`${r}Score`] = 90; details.push(`${r}: ✅`); }
-      else { metrics[`${r}Score`] = 20; details.push(`${r}: ❌ 缺失`); }
+      if (found.some((f) => f.includes(r))) {
+        metrics[`${r}Score`] = 90;
+        details.push(`${r}: ✅`);
+      } else {
+        metrics[`${r}Score`] = 20;
+        details.push(`${r}: ❌ 缺失`);
+      }
     }
 
-    const score = Math.round(Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length);
+    const score = Math.round(
+      Object.values(metrics).reduce((a, b) => a + b, 0) / Object.keys(metrics).length,
+    );
     return { dimension: 五维维度.关联维, score, metrics, details };
   }
 
@@ -323,7 +458,9 @@ export class 五维评估器 {
     const recommendations: string[] = [];
     for (const d of dimensions) {
       if (d.score < 60) {
-        recommendations.push(`${五维标签[d.dimension]} 评分偏低(${d.score})：${d.details.filter(x => x.includes('❌')).join('; ')}`);
+        recommendations.push(
+          `${五维标签[d.dimension]} 评分偏低(${d.score})：${d.details.filter((x) => x.includes('❌')).join('; ')}`,
+        );
       } else if (d.score >= 85) {
         recommendations.push(`${五维标签[d.dimension]} 表现优秀(${d.score}) ✅ — 保持当前水平`);
       }

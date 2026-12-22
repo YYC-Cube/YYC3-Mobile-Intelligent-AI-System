@@ -91,7 +91,9 @@ export class MetricsBridge {
         this.pushToFile();
       }
     } catch (err) {
-      logger.error('Metrics push 失败', 'MetricsBridge', { error: err instanceof Error ? err.message : String(err) });
+      logger.error('Metrics push 失败', 'MetricsBridge', {
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 
@@ -118,10 +120,11 @@ export class MetricsBridge {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
-      const data = JSON.stringify({
-        timestamp: new Date().toISOString(),
-        metrics: metrics.exportJSON(),
-      }) + '\n';
+      const data =
+        JSON.stringify({
+          timestamp: new Date().toISOString(),
+          metrics: metrics.exportJSON(),
+        }) + '\n';
       fs.appendFileSync(this.config.filePath, data, 'utf-8');
     } catch (err) {
       logger.error('Metrics 文件写入失败', 'MetricsBridge', { error: String(err) });

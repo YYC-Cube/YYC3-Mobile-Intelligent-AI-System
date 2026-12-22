@@ -20,12 +20,23 @@ export const userProfilingSkill = defineSkill(
     name: 'User Profiling',
     version: '1.0.0',
     owner: 'bole',
-    description: 'Build multi-dimensional user profiles from behavior data — track interests, skill level, activity patterns, and preferences.',
+    description:
+      'Build multi-dimensional user profiles from behavior data — track interests, skill level, activity patterns, and preferences.',
     category: 'recommendation',
     parameters: [
       { name: 'userId', type: 'string', required: true, description: 'User identifier.' },
-      { name: 'behaviors', type: 'array', required: true, description: 'Behavior events [{ action, target, timestamp, metadata }].' },
-      { name: 'existingProfile', type: 'object', required: false, description: 'Existing profile to merge with.' },
+      {
+        name: 'behaviors',
+        type: 'array',
+        required: true,
+        description: 'Behavior events [{ action, target, timestamp, metadata }].',
+      },
+      {
+        name: 'existingProfile',
+        type: 'object',
+        required: false,
+        description: 'Existing profile to merge with.',
+      },
     ],
   },
   async (params) => {
@@ -52,7 +63,7 @@ export const userProfilingSkill = defineSkill(
 
       const target = String(b.target ?? '').toLowerCase();
       for (const [cat, keywords] of Object.entries(categoryMap)) {
-        if (keywords.some(kw => target.includes(kw))) {
+        if (keywords.some((kw) => target.includes(kw))) {
           targetCategories[cat] = (targetCategories[cat] ?? 0) + 1;
           interests[cat] = (interests[cat] ?? 0) + 1;
         }
@@ -63,12 +74,23 @@ export const userProfilingSkill = defineSkill(
       hourlyActivity[hour]!++;
     }
 
-    const topActions = Object.entries(actionFreq).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const topInterests = Object.entries(interests).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topActions = Object.entries(actionFreq)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+    const topInterests = Object.entries(interests)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
     const peakHour = hourlyActivity.indexOf(Math.max(...hourlyActivity));
     const totalActions = Object.values(actionFreq).reduce((a, b) => a + b, 0);
 
-    const skillLevel = totalActions > 100 ? 'expert' : totalActions > 30 ? 'intermediate' : totalActions > 5 ? 'beginner' : 'newcomer';
+    const skillLevel =
+      totalActions > 100
+        ? 'expert'
+        : totalActions > 30
+          ? 'intermediate'
+          : totalActions > 5
+            ? 'beginner'
+            : 'newcomer';
 
     const existingInterests = (existing.interests as Record<string, number>) ?? {};
     const mergedInterests = { ...existingInterests };
@@ -89,8 +111,10 @@ export const userProfilingSkill = defineSkill(
   },
   (params) => {
     const errors: string[] = [];
-    if (!params.userId || typeof params.userId !== 'string') errors.push('Parameter "userId" is required');
-    if (!Array.isArray(params.behaviors)) errors.push('Parameter "behaviors" is required and must be an array');
+    if (!params.userId || typeof params.userId !== 'string')
+      errors.push('Parameter "userId" is required');
+    if (!Array.isArray(params.behaviors))
+      errors.push('Parameter "behaviors" is required and must be an array');
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };
   },
 );
@@ -101,27 +125,43 @@ export const skillMatchingSkill = defineSkill(
     name: 'Skill Matching',
     version: '1.0.0',
     owner: 'bole',
-    description: 'Match user needs to the best-fit skills or agents — score compatibility and rank candidates.',
+    description:
+      'Match user needs to the best-fit skills or agents — score compatibility and rank candidates.',
     category: 'recommendation',
     parameters: [
-      { name: 'needs', type: 'array', required: true, description: 'User need descriptors [{ keywords, priority, domain }].' },
-      { name: 'candidates', type: 'array', required: true, description: 'Skill/agent candidates [{ id, capabilities, domain }].' },
+      {
+        name: 'needs',
+        type: 'array',
+        required: true,
+        description: 'User need descriptors [{ keywords, priority, domain }].',
+      },
+      {
+        name: 'candidates',
+        type: 'array',
+        required: true,
+        description: 'Skill/agent candidates [{ id, capabilities, domain }].',
+      },
     ],
   },
   async (params) => {
     const needs = (params.needs as Array<Record<string, unknown>>) ?? [];
     const candidates = (params.candidates as Array<Record<string, unknown>>) ?? [];
 
-    const matches: Array<{ candidateId: string; score: number; matchedNeeds: string[]; reasoning: string }> = [];
+    const matches: Array<{
+      candidateId: string;
+      score: number;
+      matchedNeeds: string[];
+      reasoning: string;
+    }> = [];
 
     for (const candidate of candidates) {
-      const capabilities = ((candidate.capabilities as string[]) ?? []).map(c => c.toLowerCase());
+      const capabilities = ((candidate.capabilities as string[]) ?? []).map((c) => c.toLowerCase());
       const candidateDomain = String(candidate.domain ?? '').toLowerCase();
       let totalScore = 0;
       const matchedNeeds: string[] = [];
 
       for (const need of needs) {
-        const keywords = ((need.keywords as string[]) ?? []).map(k => k.toLowerCase());
+        const keywords = ((need.keywords as string[]) ?? []).map((k) => k.toLowerCase());
         const needDomain = String(need.domain ?? '').toLowerCase();
         let needScore = 0;
 
@@ -154,15 +194,17 @@ export const skillMatchingSkill = defineSkill(
     return {
       topMatch: matches[0] ?? null,
       allMatches: matches,
-      unmatchedNeeds: needs.length - new Set(matches.flatMap(m => m.matchedNeeds)).size,
+      unmatchedNeeds: needs.length - new Set(matches.flatMap((m) => m.matchedNeeds)).size,
       totalCandidates: candidates.length,
       matchRate: candidates.length > 0 ? matches.length / candidates.length : 0,
     };
   },
   (params) => {
     const errors: string[] = [];
-    if (!Array.isArray(params.needs) || params.needs.length === 0) errors.push('Parameter "needs" is required and non-empty');
-    if (!Array.isArray(params.candidates) || params.candidates.length === 0) errors.push('Parameter "candidates" is required and non-empty');
+    if (!Array.isArray(params.needs) || params.needs.length === 0)
+      errors.push('Parameter "needs" is required and non-empty');
+    if (!Array.isArray(params.candidates) || params.candidates.length === 0)
+      errors.push('Parameter "candidates" is required and non-empty');
     return { valid: errors.length === 0, errors: errors.length > 0 ? errors : undefined };
   },
 );

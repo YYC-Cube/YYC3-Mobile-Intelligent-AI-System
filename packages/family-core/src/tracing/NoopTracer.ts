@@ -28,8 +28,12 @@ class NoopSpan implements Span {
   addEvent(_name: string, _attributes?: Record<string, string | number | boolean>): void {}
   setStatus(_status: 'ok' | 'error' | 'unset', _description?: string): void {}
   recordException(_error: Error): void {}
-  end(): void { this.ended = true; }
-  isRecording(): boolean { return !this.ended; }
+  end(): void {
+    this.ended = true;
+  }
+  isRecording(): boolean {
+    return !this.ended;
+  }
 }
 
 export class NoopTracer implements Tracer {

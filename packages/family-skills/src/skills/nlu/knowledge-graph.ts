@@ -20,7 +20,8 @@ export const knowledgeGraphSkill = defineSkill(
     name: 'Knowledge Graph',
     version: '1.0.0',
     owner: 'qianhang',
-    description: 'Knowledge graph construction — entity extraction, relationship mapping, and graph query from text.',
+    description:
+      'Knowledge graph construction — entity extraction, relationship mapping, and graph query from text.',
     category: 'nlu',
     parameters: [
       {
@@ -80,9 +81,16 @@ interface KGResult {
 const ENTITY_PATTERNS: Array<{ pattern: RegExp; type: KGEntity['type'] }> = [
   { pattern: /[A-Z][a-z]+(?:\s[A-Z][a-z]+)+/g, type: 'person' },
   { pattern: /[\u4e00-\u9fff]{2,4}(?=说|表示|认为|指出|强调|表示)/g, type: 'person' },
-  { pattern: /(?:公司|集团|机构|组织|部门|协会|研究院|实验室|大学|Inc\.|Corp\.|Ltd\.)/g, type: 'org' },
+  {
+    pattern: /(?:公司|集团|机构|组织|部门|协会|研究院|实验室|大学|Inc\.|Corp\.|Ltd\.)/g,
+    type: 'org',
+  },
   { pattern: /[\u4e00-\u9fff]{1,3}(?:市|省|区|县|镇|路|街|道)/g, type: 'location' },
-  { pattern: /(?:Python|TypeScript|JavaScript|React|Vue|Node\.js|Docker|Kubernetes|AI|ML|API|REST|GraphQL|SQL|NoSQL|Redis|MongoDB)/g, type: 'tech' },
+  {
+    pattern:
+      /(?:Python|TypeScript|JavaScript|React|Vue|Node\.js|Docker|Kubernetes|AI|ML|API|REST|GraphQL|SQL|NoSQL|Redis|MongoDB)/g,
+    type: 'tech',
+  },
 ];
 
 function extractEntities(text: string): KGEntity[] {
@@ -122,8 +130,8 @@ function extractRelations(text: string, entities: KGEntity[]): KGRelation[] {
       const sourceText = match[1]!.trim();
       const targetText = match[2]!.trim();
 
-      const sourceEntity = entities.find(e => sourceText.includes(e.text));
-      const targetEntity = entities.find(e => targetText.includes(e.text));
+      const sourceEntity = entities.find((e) => sourceText.includes(e.text));
+      const targetEntity = entities.find((e) => targetText.includes(e.text));
 
       if (sourceEntity && targetEntity && sourceEntity.id !== targetEntity.id) {
         relations.push({
@@ -150,7 +158,11 @@ function extractKnowledgeGraph(text: string): KGResult {
   };
 }
 
-function queryKnowledgeGraph(query: string): { query: string; results: KGEntity[]; message: string } {
+function queryKnowledgeGraph(query: string): {
+  query: string;
+  results: KGEntity[];
+  message: string;
+} {
   return {
     query,
     results: [],

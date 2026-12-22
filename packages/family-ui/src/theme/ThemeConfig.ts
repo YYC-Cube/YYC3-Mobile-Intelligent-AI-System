@@ -99,7 +99,14 @@ export interface ThemeConfig {
   memberColors: Record<string, string>;
 }
 
-export type ThemeVariableKey = keyof ThemeColors | keyof ThemeSpacing | keyof ThemeBorderRadius | keyof ThemeTypography | keyof ThemeShadows | keyof ThemeTransitions | keyof ThemeLayout;
+export type ThemeVariableKey =
+  | keyof ThemeColors
+  | keyof ThemeSpacing
+  | keyof ThemeBorderRadius
+  | keyof ThemeTypography
+  | keyof ThemeShadows
+  | keyof ThemeTransitions
+  | keyof ThemeLayout;
 
 export const LIGHT_THEME: ThemeConfig = {
   id: 'light',
@@ -123,8 +130,15 @@ export const LIGHT_THEME: ThemeConfig = {
   borderRadius: { sm: 4, md: 8, lg: 12, xl: 16, full: 9999 },
   typography: {
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    fontSizeXs: 10, fontSizeSm: 12, fontSizeMd: 14, fontSizeLg: 16, fontSizeXl: 20, fontSizeXxl: 28,
-    lineHeight: 1.5, headingWeight: 700, bodyWeight: 400,
+    fontSizeXs: 10,
+    fontSizeSm: 12,
+    fontSizeMd: 14,
+    fontSizeLg: 16,
+    fontSizeXl: 20,
+    fontSizeXxl: 28,
+    lineHeight: 1.5,
+    headingWeight: 700,
+    bodyWeight: 400,
   },
   shadows: {
     sm: '0 1px 2px rgba(0,0,0,0.05)',

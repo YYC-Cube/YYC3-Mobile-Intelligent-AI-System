@@ -20,7 +20,8 @@ export const comparativeAnalysisSkill = defineSkill(
     name: 'Comparative Analysis',
     version: '1.0.0',
     owner: 'thinker',
-    description: 'Comparative analysis — benchmarks multiple datasets or systems against each other with statistical significance testing.',
+    description:
+      'Comparative analysis — benchmarks multiple datasets or systems against each other with statistical significance testing.',
     category: 'analysis',
     parameters: [
       {
@@ -46,7 +47,7 @@ export const comparativeAnalysisSkill = defineSkill(
       return { comparison: [], winner: null, message: 'Need at least 2 datasets for comparison.' };
     }
 
-    const comparison = datasets.map(ds => {
+    const comparison = datasets.map((ds) => {
       const data = ds.data;
       const mean = data.reduce((a, b) => a + b, 0) / data.length;
       const std = Math.sqrt(data.reduce((s, v) => s + (v - mean) ** 2, 0) / data.length);
@@ -57,7 +58,7 @@ export const comparativeAnalysisSkill = defineSkill(
         min: Math.min(...data),
         max: Math.max(...data),
         count: data.length,
-        ci95: std > 0 ? 1.96 * std / Math.sqrt(data.length) : 0,
+        ci95: std > 0 ? (1.96 * std) / Math.sqrt(data.length) : 0,
       };
     });
 
@@ -68,9 +69,11 @@ export const comparativeAnalysisSkill = defineSkill(
       comparison,
       winner: winner?.name ?? null,
       metric,
-      significance: comparison.length >= 2
-        ? Math.abs(comparison[0]!.mean - comparison[comparison.length - 1]!.mean) > (comparison[0]!.ci95 + comparison[comparison.length - 1]!.ci95)
-        : false,
+      significance:
+        comparison.length >= 2
+          ? Math.abs(comparison[0]!.mean - comparison[comparison.length - 1]!.mean) >
+            comparison[0]!.ci95 + comparison[comparison.length - 1]!.ci95
+          : false,
     };
   },
   (params) => {

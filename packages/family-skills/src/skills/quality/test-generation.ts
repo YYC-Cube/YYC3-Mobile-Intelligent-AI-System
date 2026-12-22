@@ -20,7 +20,8 @@ export const testGenerationSkill = defineSkill(
     name: 'Test Generation',
     version: '1.0.0',
     owner: 'grandmaster',
-    description: 'Automated test case generation — analyzes functions and generates test scenarios covering happy path, edge cases, and error conditions.',
+    description:
+      'Automated test case generation — analyzes functions and generates test scenarios covering happy path, edge cases, and error conditions.',
     category: 'quality',
     parameters: [
       {
@@ -73,23 +74,58 @@ export const testGenerationSkill = defineSkill(
 
     if (/\bnumber\b/.test(functionCode)) {
       testCases.push(
-        { name: `${functionName} - zero`, type: 'edge-case', input: '0', expected: '// Should handle zero' },
-        { name: `${functionName} - negative`, type: 'edge-case', input: '-1', expected: '// Should handle negative values' },
-        { name: `${functionName} - very large`, type: 'edge-case', input: 'Number.MAX_SAFE_INTEGER', expected: '// Should handle large numbers' },
+        {
+          name: `${functionName} - zero`,
+          type: 'edge-case',
+          input: '0',
+          expected: '// Should handle zero',
+        },
+        {
+          name: `${functionName} - negative`,
+          type: 'edge-case',
+          input: '-1',
+          expected: '// Should handle negative values',
+        },
+        {
+          name: `${functionName} - very large`,
+          type: 'edge-case',
+          input: 'Number.MAX_SAFE_INTEGER',
+          expected: '// Should handle large numbers',
+        },
       );
     }
 
     if (/array|Array|\[\]/.test(functionCode)) {
       testCases.push(
-        { name: `${functionName} - empty array`, type: 'edge-case', input: '[]', expected: '// Should handle empty array' },
-        { name: `${functionName} - single element`, type: 'edge-case', input: '[1]', expected: '// Should handle single element' },
+        {
+          name: `${functionName} - empty array`,
+          type: 'edge-case',
+          input: '[]',
+          expected: '// Should handle empty array',
+        },
+        {
+          name: `${functionName} - single element`,
+          type: 'edge-case',
+          input: '[1]',
+          expected: '// Should handle single element',
+        },
       );
     }
 
     if (/async|await|Promise/.test(functionCode)) {
       testCases.push(
-        { name: `${functionName} - async rejection`, type: 'error', input: '// Trigger rejection', expected: '// Should catch rejection' },
-        { name: `${functionName} - timeout`, type: 'error', input: '// Trigger timeout', expected: '// Should handle timeout' },
+        {
+          name: `${functionName} - async rejection`,
+          type: 'error',
+          input: '// Trigger rejection',
+          expected: '// Should catch rejection',
+        },
+        {
+          name: `${functionName} - timeout`,
+          type: 'error',
+          input: '// Trigger timeout',
+          expected: '// Should handle timeout',
+        },
       );
     }
 
@@ -100,17 +136,20 @@ export const testGenerationSkill = defineSkill(
       expected: '// Should throw or return error',
     });
 
-    const testCode = `describe('${functionName}', () => {\n${testCases.map(tc =>
-      `  it('${tc.name}', () => {\n    // ${tc.type}\n    const result = ${functionName}(${tc.input});\n    // expect(result).${tc.expected};\n  });`
-    ).join('\n\n')}\n});`;
+    const testCode = `describe('${functionName}', () => {\n${testCases
+      .map(
+        (tc) =>
+          `  it('${tc.name}', () => {\n    // ${tc.type}\n    const result = ${functionName}(${tc.input});\n    // expect(result).${tc.expected};\n  });`,
+      )
+      .join('\n\n')}\n});`;
 
     return {
       testCases,
       testCaseCount: testCases.length,
       coverage: {
-        unit: testCases.filter(t => t.type === 'unit').length,
-        edgeCase: testCases.filter(t => t.type === 'edge-case').length,
-        error: testCases.filter(t => t.type === 'error').length,
+        unit: testCases.filter((t) => t.type === 'unit').length,
+        edgeCase: testCases.filter((t) => t.type === 'edge-case').length,
+        error: testCases.filter((t) => t.type === 'error').length,
       },
       generatedTestCode: testCode,
       functionName,

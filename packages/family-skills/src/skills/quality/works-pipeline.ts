@@ -20,7 +20,8 @@ export const pipelineSkill = defineSkill(
     name: 'Works Pipeline',
     version: '1.0.0',
     owner: 'grandmaster',
-    description: 'Ministry of Works (工部) — CI/CD pipeline management with build, deploy, test, and tool setup capabilities.',
+    description:
+      'Ministry of Works (工部) — CI/CD pipeline management with build, deploy, test, and tool setup capabilities.',
     category: 'quality',
     parameters: [
       {
@@ -84,7 +85,7 @@ export const pipelineSkill = defineSkill(
       action,
       stages,
       totalDuration,
-      status: stages.every(s => s.status === 'success') ? 'success' : 'failed',
+      status: stages.every((s) => s.status === 'success') ? 'success' : 'failed',
       environment: String(config.environment ?? 'production'),
       timestamp: Date.now(),
     };

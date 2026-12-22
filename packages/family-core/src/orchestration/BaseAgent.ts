@@ -31,7 +31,7 @@ import {
   AgentCommand,
   AgentResponse,
   AgentContext,
-  AgentCapability
+  AgentCapability,
 } from '../types/AgentProtocol';
 import EventEmitter from 'eventemitter3';
 import { InternalError } from '../deps/errors';
@@ -83,16 +83,16 @@ export abstract class BaseAgent extends EventEmitter {
         screenSize: this.platform.getScreenSize(),
         deviceType: this.platform.getDeviceType(),
         platform: this.platform.getPlatform(),
-        language: this.platform.getLanguage()
+        language: this.platform.getLanguage(),
       },
       preferences: {},
-      history: []
+      history: [],
     };
 
     this.emit('agent:bound', {
       popupId: popup.id,
       agentId: this.config.id,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
 
     logger.warn(`智能体 ${this.config.id} 已绑定到弹窗 ${popup.id}`, 'BaseAgent');
@@ -125,9 +125,9 @@ export abstract class BaseAgent extends EventEmitter {
             success: false,
             error: {
               code: 'UNSUPPORTED_MESSAGE_TYPE',
-              message: `不支持的消息类型: ${message.type}`
+              message: `不支持的消息类型: ${message.type}`,
             },
-            timestamp: Date.now()
+            timestamp: Date.now(),
           };
       }
 
@@ -136,11 +136,10 @@ export abstract class BaseAgent extends EventEmitter {
       this.emit('message:processed', {
         messageId: message.id,
         response,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
 
       return response;
-
     } catch (error) {
       logger.error(`智能体处理消息失败:`, 'BaseAgent', { error }, error as Error);
 
@@ -148,10 +147,10 @@ export abstract class BaseAgent extends EventEmitter {
         success: false,
         error: {
           code: 'INTERNAL_ERROR',
-          message: `智能体内部错误: ${error}`
+          message: `智能体内部错误: ${error}`,
         },
         executionTime: Date.now() - startTime,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
     }
   }
@@ -164,9 +163,9 @@ export abstract class BaseAgent extends EventEmitter {
         success: false,
         error: {
           code: 'COMMAND_NOT_SUPPORTED',
-          message: `命令不支持: ${payload.action}`
+          message: `命令不支持: ${payload.action}`,
         },
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
     }
 
@@ -176,16 +175,16 @@ export abstract class BaseAgent extends EventEmitter {
       return {
         success: true,
         data: result,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
     } catch (error) {
       return {
         success: false,
         error: {
           code: 'COMMAND_EXECUTION_FAILED',
-          message: `命令执行失败: ${error}`
+          message: `命令执行失败: ${error}`,
         },
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
     }
   }
@@ -195,9 +194,9 @@ export abstract class BaseAgent extends EventEmitter {
       success: false,
       error: {
         code: 'QUERY_NOT_SUPPORTED',
-        message: '查询功能未实现'
+        message: '查询功能未实现',
       },
-      timestamp: Date.now()
+      timestamp: Date.now(),
     };
   }
 
@@ -208,7 +207,7 @@ export abstract class BaseAgent extends EventEmitter {
     this.emit('capability:added', {
       capabilityId: capability.id,
       agentId: this.config.id,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
@@ -217,21 +216,16 @@ export abstract class BaseAgent extends EventEmitter {
     if (!capability) return;
 
     this.capabilities.delete(capabilityId);
-    this.config.capabilities = this.config.capabilities.filter(
-      c => c.id !== capabilityId
-    );
+    this.config.capabilities = this.config.capabilities.filter((c) => c.id !== capabilityId);
 
     this.emit('capability:removed', {
       capabilityId,
       agentId: this.config.id,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
-  protected registerCommandHandler(
-    command: string,
-    handler: (params: any) => Promise<any>
-  ): void {
+  protected registerCommandHandler(command: string, handler: (params: any) => Promise<any>): void {
     this.commandHandlers.set(command, handler);
   }
 
@@ -243,7 +237,7 @@ export abstract class BaseAgent extends EventEmitter {
     this.emit('popup:updated', {
       popupId: this.popup!.id,
       changes: data.changes,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
@@ -252,7 +246,7 @@ export abstract class BaseAgent extends EventEmitter {
 
     this.emit('popup:closed', {
       popupId: this.popup.id,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
 
     this.destroy();
@@ -261,7 +255,7 @@ export abstract class BaseAgent extends EventEmitter {
   protected async sendMessageToAgent(
     target: string,
     type: AgentMessage['type'],
-    payload: any
+    payload: any,
   ): Promise<AgentResponse> {
     const message: AgentMessage = {
       id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -269,7 +263,7 @@ export abstract class BaseAgent extends EventEmitter {
       from: this.config.id,
       to: target,
       timestamp: Date.now(),
-      payload
+      payload,
     };
 
     const agentManager = this.platform.getAgentManager() as any;
@@ -282,7 +276,7 @@ export abstract class BaseAgent extends EventEmitter {
 
   protected async broadcastMessage(
     type: AgentMessage['type'],
-    payload: any
+    payload: any,
   ): Promise<AgentResponse> {
     const message: AgentMessage = {
       id: `broadcast-${Date.now()}`,
@@ -290,7 +284,7 @@ export abstract class BaseAgent extends EventEmitter {
       from: this.config.id,
       to: 'broadcast',
       timestamp: Date.now(),
-      payload
+      payload,
     };
 
     const agentManager = this.platform.getAgentManager() as any;
@@ -324,14 +318,14 @@ export abstract class BaseAgent extends EventEmitter {
       messageHistoryCount: this.messageHistory.length,
       isBound: !!this.popup,
       context: this.context,
-      config: this.config
+      config: this.config,
     };
   }
 
   destroy(): void {
     this.emit('agent:destroyed', {
       agentId: this.config.id,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
 
     this.removeAllListeners();

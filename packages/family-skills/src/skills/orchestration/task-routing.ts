@@ -32,7 +32,8 @@ export const taskRoutingSkill = defineSkill(
     name: 'Task Routing',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Intelligent task routing — analyzes task requirements and routes to the best-fit family member.',
+    description:
+      'Intelligent task routing — analyzes task requirements and routes to the best-fit family member.',
     category: 'orchestration',
     parameters: [
       {
@@ -75,7 +76,8 @@ export const taskRoutingSkill = defineSkill(
     }
 
     const maxScore = Math.max(...Object.values(scores));
-    const candidates: Array<{ memberId: FamilyMemberId; score: number; capabilities: string[] }> = [];
+    const candidates: Array<{ memberId: FamilyMemberId; score: number; capabilities: string[] }> =
+      [];
 
     for (const [member, score] of Object.entries(scores)) {
       if (score > 0) {

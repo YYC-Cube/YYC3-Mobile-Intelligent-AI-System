@@ -20,7 +20,8 @@ export const designSuggestionSkill = defineSkill(
     name: 'Design Suggestion',
     version: '1.0.0',
     owner: 'grace',
-    description: 'UI/UX design suggestions — provides layout, color, typography, and accessibility recommendations.',
+    description:
+      'UI/UX design suggestions — provides layout, color, typography, and accessibility recommendations.',
     category: 'creative',
     parameters: [
       {
@@ -46,44 +47,86 @@ export const designSuggestionSkill = defineSkill(
 
     suggestions.push({
       category: 'layout',
-      suggestion: platform === 'mobile'
-        ? 'Use single-column layout with bottom navigation for mobile.'
-        : 'Use responsive grid with max-width container (1200px).',
+      suggestion:
+        platform === 'mobile'
+          ? 'Use single-column layout with bottom navigation for mobile.'
+          : 'Use responsive grid with max-width container (1200px).',
       priority: 'high',
     });
 
-    if (context.includes('form') || context.includes('input') || context.includes('登录') || context.includes('注册')) {
+    if (
+      context.includes('form') ||
+      context.includes('input') ||
+      context.includes('登录') ||
+      context.includes('注册')
+    ) {
       suggestions.push(
-        { category: 'ux', suggestion: 'Group related form fields. Use inline validation.', priority: 'high' },
-        { category: 'accessibility', suggestion: 'Label all inputs. Support keyboard navigation.', priority: 'high' },
+        {
+          category: 'ux',
+          suggestion: 'Group related form fields. Use inline validation.',
+          priority: 'high',
+        },
+        {
+          category: 'accessibility',
+          suggestion: 'Label all inputs. Support keyboard navigation.',
+          priority: 'high',
+        },
       );
     }
 
     if (context.includes('dashboard') || context.includes('数据') || context.includes('chart')) {
       suggestions.push(
-        { category: 'data-viz', suggestion: 'Use consistent color scales. Provide drill-down capability.', priority: 'high' },
-        { category: 'layout', suggestion: 'Card-based layout with KPI summary at top.', priority: 'medium' },
+        {
+          category: 'data-viz',
+          suggestion: 'Use consistent color scales. Provide drill-down capability.',
+          priority: 'high',
+        },
+        {
+          category: 'layout',
+          suggestion: 'Card-based layout with KPI summary at top.',
+          priority: 'medium',
+        },
       );
     }
 
     if (context.includes('list') || context.includes('table') || context.includes('列表')) {
       suggestions.push(
-        { category: 'ux', suggestion: 'Add sorting, filtering, pagination. Support bulk actions.', priority: 'high' },
-        { category: 'performance', suggestion: 'Use virtual scrolling for large datasets.', priority: 'medium' },
+        {
+          category: 'ux',
+          suggestion: 'Add sorting, filtering, pagination. Support bulk actions.',
+          priority: 'high',
+        },
+        {
+          category: 'performance',
+          suggestion: 'Use virtual scrolling for large datasets.',
+          priority: 'medium',
+        },
       );
     }
 
     suggestions.push(
-      { category: 'color', suggestion: 'Use 60-30-10 rule: 60% primary, 30% secondary, 10% accent.', priority: 'medium' },
-      { category: 'typography', suggestion: 'Limit to 2 typefaces. Use consistent scale (1.25 ratio).', priority: 'medium' },
-      { category: 'accessibility', suggestion: 'Ensure WCAG 2.1 AA compliance. Min contrast ratio 4.5:1.', priority: 'high' },
+      {
+        category: 'color',
+        suggestion: 'Use 60-30-10 rule: 60% primary, 30% secondary, 10% accent.',
+        priority: 'medium',
+      },
+      {
+        category: 'typography',
+        suggestion: 'Limit to 2 typefaces. Use consistent scale (1.25 ratio).',
+        priority: 'medium',
+      },
+      {
+        category: 'accessibility',
+        suggestion: 'Ensure WCAG 2.1 AA compliance. Min contrast ratio 4.5:1.',
+        priority: 'high',
+      },
     );
 
     return {
       platform,
       suggestions,
       suggestionCount: suggestions.length,
-      highPriorityCount: suggestions.filter(s => s.priority === 'high').length,
+      highPriorityCount: suggestions.filter((s) => s.priority === 'high').length,
     };
   },
   (params) => {

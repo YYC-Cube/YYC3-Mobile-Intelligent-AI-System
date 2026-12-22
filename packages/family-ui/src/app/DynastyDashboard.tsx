@@ -52,28 +52,36 @@ export const DynastyDashboard: React.FC<DynastyDashboardProps> = ({ binding }) =
     return unsub;
   }, [binding]);
 
-  return React.createElement('div', {
-    className: 'dynasty-dashboard',
-    'data-testid': 'dynasty-dashboard',
-    style: {
-      padding: '24px',
-      backgroundColor: '#1a1a2e',
-      color: '#e0e0e0',
-      borderRadius: '12px',
-      minHeight: '400px',
-    },
-  },
-    React.createElement('h2', {
-      style: { textAlign: 'center', color: '#ffd700', marginBottom: '24px' },
-    }, '🏛️ 朝堂总览'),
-    React.createElement('div', {
+  return React.createElement(
+    'div',
+    {
+      className: 'dynasty-dashboard',
+      'data-testid': 'dynasty-dashboard',
       style: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-        gap: '16px',
-        marginBottom: '24px',
+        padding: '24px',
+        backgroundColor: '#1a1a2e',
+        color: '#e0e0e0',
+        borderRadius: '12px',
+        minHeight: '400px',
       },
     },
+    React.createElement(
+      'h2',
+      {
+        style: { textAlign: 'center', color: '#ffd700', marginBottom: '24px' },
+      },
+      '🏛️ 朝堂总览',
+    ),
+    React.createElement(
+      'div',
+      {
+        style: {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: '16px',
+          marginBottom: '24px',
+        },
+      },
       React.createElement(StatCard, {
         title: '运行模式',
         value: MODE_LABELS[state.mode] ?? state.mode,
@@ -95,13 +103,15 @@ export const DynastyDashboard: React.FC<DynastyDashboardProps> = ({ binding }) =
         color: state.isBridgeActive ? '#4caf50' : '#757575',
       }),
     ),
-    React.createElement('div', {
-      style: {
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '16px',
+    React.createElement(
+      'div',
+      {
+        style: {
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '16px',
+        },
       },
-    },
       React.createElement(TaskList, {
         title: '📋 最近任务',
         tasks: state.recentTasks,
@@ -121,17 +131,27 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ title, value, color }) => {
-  return React.createElement('div', {
-    style: {
-      backgroundColor: '#16213e',
-      borderRadius: '8px',
-      padding: '16px',
-      textAlign: 'center',
-      border: `1px solid ${color}40`,
+  return React.createElement(
+    'div',
+    {
+      style: {
+        backgroundColor: '#16213e',
+        borderRadius: '8px',
+        padding: '16px',
+        textAlign: 'center',
+        border: `1px solid ${color}40`,
+      },
     },
-  },
-    React.createElement('div', { style: { fontSize: '0.85em', color: '#999', marginBottom: '4px' } }, title),
-    React.createElement('div', { style: { fontSize: '1.5em', fontWeight: 'bold', color } }, String(value)),
+    React.createElement(
+      'div',
+      { style: { fontSize: '0.85em', color: '#999', marginBottom: '4px' } },
+      title,
+    ),
+    React.createElement(
+      'div',
+      { style: { fontSize: '1.5em', fontWeight: 'bold', color } },
+      String(value),
+    ),
   );
 };
 
@@ -141,33 +161,43 @@ interface TaskListProps {
 }
 
 const TaskList: React.FC<TaskListProps> = ({ title, tasks }) => {
-  return React.createElement('div', {
-    style: { backgroundColor: '#16213e', borderRadius: '8px', padding: '16px' },
-  },
+  return React.createElement(
+    'div',
+    {
+      style: { backgroundColor: '#16213e', borderRadius: '8px', padding: '16px' },
+    },
     React.createElement('h4', { style: { color: '#ffd700', marginBottom: '12px' } }, title),
     tasks.length === 0
       ? React.createElement('div', { style: { color: '#666', textAlign: 'center' } }, '暂无任务')
-      : React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
-          ...tasks.slice(0, 10).map(task =>
-            React.createElement('div', {
-              key: task.id,
-              style: {
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '6px 8px',
-                borderRadius: '4px',
-                backgroundColor: '#0f3460',
-                fontSize: '0.85em',
-              },
-            },
-              React.createElement('span', null, task.id.substring(0, 20)),
-              React.createElement('span', {
+      : React.createElement(
+          'div',
+          { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+          ...tasks.slice(0, 10).map((task) =>
+            React.createElement(
+              'div',
+              {
+                key: task.id,
                 style: {
-                  color: STATUS_COLORS[task.status],
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 8px',
+                  borderRadius: '4px',
+                  backgroundColor: '#0f3460',
                   fontSize: '0.85em',
                 },
-              }, STATUS_LABELS[task.status] ?? task.status),
+              },
+              React.createElement('span', null, task.id.substring(0, 20)),
+              React.createElement(
+                'span',
+                {
+                  style: {
+                    color: STATUS_COLORS[task.status],
+                    fontSize: '0.85em',
+                  },
+                },
+                STATUS_LABELS[task.status] ?? task.status,
+              ),
             ),
           ),
         ),
@@ -180,24 +210,30 @@ interface MappingListProps {
 }
 
 const MappingList: React.FC<MappingListProps> = ({ title, mappings }) => {
-  return React.createElement('div', {
-    style: { backgroundColor: '#16213e', borderRadius: '8px', padding: '16px' },
-  },
+  return React.createElement(
+    'div',
+    {
+      style: { backgroundColor: '#16213e', borderRadius: '8px', padding: '16px' },
+    },
     React.createElement('h4', { style: { color: '#ffd700', marginBottom: '12px' } }, title),
-    React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
+    React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
       ...mappings.map((m, i) =>
-        React.createElement('div', {
-          key: i,
-          style: {
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '4px 8px',
-            borderRadius: '4px',
-            backgroundColor: '#0f3460',
-            fontSize: '0.85em',
+        React.createElement(
+          'div',
+          {
+            key: i,
+            style: {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              backgroundColor: '#0f3460',
+              fontSize: '0.85em',
+            },
           },
-        },
           React.createElement('span', null, m.familyMember),
           React.createElement('span', { style: { color: '#ffd700' } }, '↔'),
           React.createElement('span', null, m.dynastyAgent),

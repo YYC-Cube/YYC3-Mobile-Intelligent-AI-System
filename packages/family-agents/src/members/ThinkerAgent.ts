@@ -14,7 +14,13 @@
 
 import { FamilyBaseAgent } from '../base/FamilyBaseAgent';
 import { PDAMRCycle } from '../base/PDAMRCycle';
-import type { PerceptionResult, DecisionResult, ActionResult, MemoryEntry, ReflectionResult } from '../base/PDAMRCycle';
+import type {
+  PerceptionResult,
+  DecisionResult,
+  ActionResult,
+  MemoryEntry,
+  ReflectionResult,
+} from '../base/PDAMRCycle';
 import type { FamilyMessage } from '../base/FamilyTypes';
 import type { AgentResponse } from '@yyc3/family-core';
 import { FAMILY_PROFILES } from '../base/FamilyTypes';
@@ -35,7 +41,9 @@ export interface DocAnalysis {
 }
 
 class ThinkerPDAMR extends PDAMRCycle {
-  constructor() { super('thinker'); }
+  constructor() {
+    super('thinker');
+  }
 
   async perceive(input: unknown): Promise<PerceptionResult> {
     return { raw: input, filtered: input, metadata: { type: typeof input } };
@@ -43,7 +51,8 @@ class ThinkerPDAMR extends PDAMRCycle {
 
   async decide(perception: PerceptionResult): Promise<DecisionResult> {
     const input = perception.filtered;
-    const isData = typeof input === 'object' && input !== null && 'data' in (input as Record<string, unknown>);
+    const isData =
+      typeof input === 'object' && input !== null && 'data' in (input as Record<string, unknown>);
     return {
       action: isData ? 'data_insight' : 'doc_analyze',
       parameters: { input },
@@ -86,9 +95,27 @@ export class ThinkerAgent extends FamilyBaseAgent {
   }
 
   protected setupFamilyCapabilities(): void {
-    this.addCapability({ id: 'data-insight', name: '数据洞察', description: '分析数据并生成精辟洞察', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'doc-analyze', name: '文档分析', description: '提取、比较、总结文档内容', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'summary-generate', name: '摘要生成', description: '生成高质量内容摘要', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'data-insight',
+      name: '数据洞察',
+      description: '分析数据并生成精辟洞察',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'doc-analyze',
+      name: '文档分析',
+      description: '提取、比较、总结文档内容',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'summary-generate',
+      name: '摘要生成',
+      description: '生成高质量内容摘要',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupFamilyCommandHandlers(): void {

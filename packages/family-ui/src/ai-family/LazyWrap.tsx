@@ -19,7 +19,7 @@
  * 独立 .tsx 文件以支持 JSX 语法
  */
 
-import React, { Suspense } from "react";
+import React, { Suspense } from 'react';
 
 function LoadingSpinner() {
   return (

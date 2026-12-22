@@ -20,7 +20,8 @@ export const workflowOrchestratorSkill = defineSkill(
     name: 'Workflow Orchestrator',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Orchestrates multi-step workflows — builds execution DAG from task descriptions and coordinates agent collaboration.',
+    description:
+      'Orchestrates multi-step workflows — builds execution DAG from task descriptions and coordinates agent collaboration.',
     category: 'orchestration',
     parameters: [
       {
@@ -32,7 +33,7 @@ export const workflowOrchestratorSkill = defineSkill(
     ],
   },
   async (params) => {
-    const workflow = params.workflow as Record<string, unknown> ?? {};
+    const workflow = (params.workflow as Record<string, unknown>) ?? {};
     const steps = (workflow.steps as Array<Record<string, unknown>>) ?? [];
 
     const executionDAG = steps.map((step, idx) => ({
@@ -73,7 +74,7 @@ interface DAGNode {
 function topologicalSort(nodes: DAGNode[]): DAGNode[] {
   const visited = new Set<string>();
   const result: DAGNode[] = [];
-  const nodeMap = new Map(nodes.map(n => [n.id, n]));
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
 
   function visit(id: string) {
     if (visited.has(id)) return;
@@ -91,7 +92,7 @@ function topologicalSort(nodes: DAGNode[]): DAGNode[] {
 
 function findCriticalPath(nodes: DAGNode[]): string[] {
   const paths: string[][] = [];
-  const roots = nodes.filter(n => n.dependsOn.length === 0);
+  const roots = nodes.filter((n) => n.dependsOn.length === 0);
 
   for (const root of roots) {
     const path: string[] = [];
@@ -99,12 +100,12 @@ function findCriticalPath(nodes: DAGNode[]): string[] {
     paths.push(path);
   }
 
-  return paths.length > 0 ? paths.reduce((a, b) => a.length >= b.length ? a : b) : [];
+  return paths.length > 0 ? paths.reduce((a, b) => (a.length >= b.length ? a : b)) : [];
 }
 
 function buildPath(nodeId: string, nodes: DAGNode[], path: string[]) {
   path.push(nodeId);
-  const children = nodes.filter(n => n.dependsOn.includes(nodeId));
+  const children = nodes.filter((n) => n.dependsOn.includes(nodeId));
   if (children.length === 0) return;
   buildPath(children[0]!.id, nodes, path);
 }

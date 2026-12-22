@@ -20,7 +20,8 @@ export const styleTransferSkill = defineSkill(
     name: 'Style Transfer',
     version: '1.0.0',
     owner: 'grace',
-    description: 'Creative style transfer — transforms content between different styles (formal/casual/technical/poetic).',
+    description:
+      'Creative style transfer — transforms content between different styles (formal/casual/technical/poetic).',
     category: 'creative',
     parameters: [
       {
@@ -41,13 +42,19 @@ export const styleTransferSkill = defineSkill(
     const content = String(params.content ?? '');
     const targetStyle = String(params.targetStyle ?? 'formal').toLowerCase();
 
-    const styleTransforms: Record<string, (text: string) => { transformed: string; changes: string[] }> = {
+    const styleTransforms: Record<
+      string,
+      (text: string) => { transformed: string; changes: string[] }
+    > = {
       formal: (text) => ({
         transformed: text.replace(/咱们/g, '我们').replace(/咋/g, '如何').replace(/搞定/g, '完成'),
         changes: ['Replaced colloquial terms with formal equivalents'],
       }),
       casual: (text) => ({
-        transformed: text.replace(/因此/g, '所以').replace(/然而/g, '但是').replace(/此外/g, '还有'),
+        transformed: text
+          .replace(/因此/g, '所以')
+          .replace(/然而/g, '但是')
+          .replace(/此外/g, '还有'),
         changes: ['Replaced formal connectors with casual alternatives'],
       }),
       technical: (text) => ({
@@ -59,10 +66,12 @@ export const styleTransferSkill = defineSkill(
         changes: ['Added line breaks for poetic rhythm'],
       }),
       concise: (text) => {
-        const sentences = text.split(/[。！？.!?]+/).filter(s => s.trim());
+        const sentences = text.split(/[。！？.!?]+/).filter((s) => s.trim());
         return {
           transformed: sentences.slice(0, Math.ceil(sentences.length * 0.6)).join('。'),
-          changes: [`Reduced from ${sentences.length} to ${Math.ceil(sentences.length * 0.6)} sentences`],
+          changes: [
+            `Reduced from ${sentences.length} to ${Math.ceil(sentences.length * 0.6)} sentences`,
+          ],
         };
       },
       elaborate: (text) => ({

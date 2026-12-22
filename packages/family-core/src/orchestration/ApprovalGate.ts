@@ -80,8 +80,12 @@ export class ApprovalGate extends EventEmitter {
   /**
    * 提交一个需要审批的请求
    */
-  async submit(request: Omit<ApprovalRequest, 'id' | 'status' | 'requestedAt' | 'expiresAt'>): Promise<ApprovalRequest> {
-    const pendingCount = Array.from(this.requests.values()).filter(r => r.status === ApprovalStatus.PENDING).length;
+  async submit(
+    request: Omit<ApprovalRequest, 'id' | 'status' | 'requestedAt' | 'expiresAt'>,
+  ): Promise<ApprovalRequest> {
+    const pendingCount = Array.from(this.requests.values()).filter(
+      (r) => r.status === ApprovalStatus.PENDING,
+    ).length;
     if (pendingCount >= (this.config.maxPendingRequests ?? 100)) {
       throw new Error('Approval queue is full — too many pending requests');
     }
@@ -157,7 +161,12 @@ export class ApprovalGate extends EventEmitter {
     request.approvedAt = Date.now();
     request.reason = reason;
 
-    logger.warn('Request rejected', 'ApprovalGate', { id, approver, action: request.action, reason });
+    logger.warn('Request rejected', 'ApprovalGate', {
+      id,
+      approver,
+      action: request.action,
+      reason,
+    });
     this.emit('rejected', request);
     return request;
   }
@@ -171,21 +180,29 @@ export class ApprovalGate extends EventEmitter {
       throw new Error(`Approval request ${id} not found`);
     }
 
-    if (request.status === ApprovalStatus.APPROVED || request.status === ApprovalStatus.AUTO_APPROVED) {
+    if (
+      request.status === ApprovalStatus.APPROVED ||
+      request.status === ApprovalStatus.AUTO_APPROVED
+    ) {
       return request;
     }
     if (request.status === ApprovalStatus.REJECTED) {
-      throw new Error(`Approval request ${id} was rejected: ${request.reason ?? 'No reason given'}`);
+      throw new Error(
+        `Approval request ${id} was rejected: ${request.reason ?? 'No reason given'}`,
+      );
     }
     if (request.status === ApprovalStatus.EXPIRED) {
       throw new Error(`Approval request ${id} expired`);
     }
 
     return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        cleanup();
-        reject(new Error(`Approval request ${id} timed out`));
-      }, Math.max(request.expiresAt - Date.now(), 0));
+      const timeout = setTimeout(
+        () => {
+          cleanup();
+          reject(new Error(`Approval request ${id} timed out`));
+        },
+        Math.max(request.expiresAt - Date.now(), 0),
+      );
 
       const onApproved = (req: ApprovalRequest) => {
         if (req.id === id) {
@@ -199,7 +216,9 @@ export class ApprovalGate extends EventEmitter {
         if (req.id === id) {
           clearTimeout(timeout);
           cleanup();
-          reject(new Error(`Approval request ${id} was rejected: ${req.reason ?? 'No reason given'}`));
+          reject(
+            new Error(`Approval request ${id} was rejected: ${req.reason ?? 'No reason given'}`),
+          );
         }
       };
 
@@ -226,7 +245,7 @@ export class ApprovalGate extends EventEmitter {
   getPendingRequests(): ApprovalRequest[] {
     const now = Date.now();
     return Array.from(this.requests.values()).filter(
-      r => r.status === ApprovalStatus.PENDING && r.expiresAt > now
+      (r) => r.status === ApprovalStatus.PENDING && r.expiresAt > now,
     );
   }
 
@@ -244,8 +263,8 @@ export class ApprovalGate extends EventEmitter {
     if (this.config.autoApprove) return false;
     if (this.matchesAutoApprovePattern(action)) return false;
     if (!this.config.requireApprovalFor || this.config.requireApprovalFor.length === 0) return true;
-    return this.config.requireApprovalFor.some(pattern =>
-      action.toLowerCase().includes(pattern.toLowerCase())
+    return this.config.requireApprovalFor.some((pattern) =>
+      action.toLowerCase().includes(pattern.toLowerCase()),
     );
   }
 
@@ -262,10 +281,9 @@ export class ApprovalGate extends EventEmitter {
   }
 
   private matchesAutoApprovePattern(action: string): boolean {
-    if (!this.config.autoApprovePatterns || this.config.autoApprovePatterns.length === 0) return false;
-    return this.config.autoApprovePatterns.some(pattern =>
-      new RegExp(pattern, 'i').test(action)
-    );
+    if (!this.config.autoApprovePatterns || this.config.autoApprovePatterns.length === 0)
+      return false;
+    return this.config.autoApprovePatterns.some((pattern) => new RegExp(pattern, 'i').test(action));
   }
 
   private cleanupExpired(): void {

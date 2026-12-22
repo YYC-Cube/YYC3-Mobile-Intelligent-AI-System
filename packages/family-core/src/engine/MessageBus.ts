@@ -23,7 +23,13 @@
 import { EventEmitter } from 'node:events';
 import { logger } from '../deps/logger';
 import { metrics } from '../deps/metrics';
-import { AgentMessage, MessageType, MessageHandler, ProcessingContext, EngineStatus } from '../deps/engine-types';
+import {
+  AgentMessage,
+  MessageType,
+  MessageHandler,
+  ProcessingContext,
+  EngineStatus,
+} from '../deps/engine-types';
 
 /**
  * 消息总线配置接口
@@ -371,9 +377,7 @@ export class MessageBus extends EventEmitter {
     const startTime = Date.now();
 
     // 并发调用所有处理器
-    const results = await Promise.allSettled(
-      handlers.map((handler) => handler(message, context)),
-    );
+    const results = await Promise.allSettled(handlers.map((handler) => handler(message, context)));
 
     const processingTime = Date.now() - startTime;
     this.metrics.totalProcessingTime += processingTime;

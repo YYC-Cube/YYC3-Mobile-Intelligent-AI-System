@@ -20,7 +20,8 @@ export const dataInsightSkill = defineSkill(
     name: 'Data Insight',
     version: '1.0.0',
     owner: 'thinker',
-    description: 'Automated data insight generation — discovers patterns, correlations, and statistical summaries from datasets.',
+    description:
+      'Automated data insight generation — discovers patterns, correlations, and statistical summaries from datasets.',
     category: 'analysis',
     parameters: [
       {
@@ -52,7 +53,12 @@ export const dataInsightSkill = defineSkill(
     const outliers = findOutliers(dataset, allFields);
 
     return {
-      insights: [...patterns, ...correlations.map(c => `Correlation: ${c.field1} ↔ ${c.field2} (r=${c.coefficient.toFixed(3)})`)],
+      insights: [
+        ...patterns,
+        ...correlations.map(
+          (c) => `Correlation: ${c.field1} ↔ ${c.field2} (r=${c.coefficient.toFixed(3)})`,
+        ),
+      ],
       summary,
       correlations,
       patterns,
@@ -71,14 +77,15 @@ export const dataInsightSkill = defineSkill(
 );
 
 function generateSummary(dataset: Array<Record<string, unknown>>, fields: string[]) {
-  const fieldStats: Record<string, { type: string; count: number; unique: number; nulls: number }> = {};
+  const fieldStats: Record<string, { type: string; count: number; unique: number; nulls: number }> =
+    {};
 
   for (const field of fields) {
-    const values = dataset.map(r => r[field]);
-    const nonNull = values.filter(v => v !== null && v !== undefined);
+    const values = dataset.map((r) => r[field]);
+    const nonNull = values.filter((v) => v !== null && v !== undefined);
     const unique = new Set(nonNull).size;
 
-    const numericCount = nonNull.filter(v => typeof v === 'number' || !isNaN(Number(v))).length;
+    const numericCount = nonNull.filter((v) => typeof v === 'number' || !isNaN(Number(v))).length;
     const type = numericCount > nonNull.length * 0.5 ? 'numeric' : 'categorical';
 
     fieldStats[field] = {
@@ -92,10 +99,13 @@ function generateSummary(dataset: Array<Record<string, unknown>>, fields: string
   return { totalRecords: dataset.length, fields: fieldStats };
 }
 
-function findCorrelations(dataset: Array<Record<string, unknown>>, fields: string[]): Array<{ field1: string; field2: string; coefficient: number }> {
-  const numericFields = fields.filter(f => {
-    const values = dataset.map(r => Number(r[f]));
-    return values.filter(v => !isNaN(v)).length > dataset.length * 0.5;
+function findCorrelations(
+  dataset: Array<Record<string, unknown>>,
+  fields: string[],
+): Array<{ field1: string; field2: string; coefficient: number }> {
+  const numericFields = fields.filter((f) => {
+    const values = dataset.map((r) => Number(r[f]));
+    return values.filter((v) => !isNaN(v)).length > dataset.length * 0.5;
   });
 
   const correlations: Array<{ field1: string; field2: string; coefficient: number }> = [];
@@ -106,12 +116,15 @@ function findCorrelations(dataset: Array<Record<string, unknown>>, fields: strin
       const f2 = numericFields[j]!;
 
       const pairs = dataset
-        .map(r => [Number(r[f1]), Number(r[f2])])
+        .map((r) => [Number(r[f1]), Number(r[f2])])
         .filter(([a, b]) => !isNaN(a as number) && !isNaN(b as number)) as [number, number][];
 
       if (pairs.length < 3) continue;
 
-      const corr = pearsonCorrelation(pairs.map(p => p[0]!), pairs.map(p => p[1]!));
+      const corr = pearsonCorrelation(
+        pairs.map((p) => p[0]!),
+        pairs.map((p) => p[1]!),
+      );
       if (Math.abs(corr) > 0.3) {
         correlations.push({ field1: f1!, field2: f2!, coefficient: corr });
       }
@@ -141,31 +154,36 @@ function findPatterns(dataset: Array<Record<string, unknown>>, fields: string[])
   const patterns: string[] = [];
 
   for (const field of fields) {
-    const values = dataset.map(r => r[field]).filter(v => v !== null && v !== undefined);
+    const values = dataset.map((r) => r[field]).filter((v) => v !== null && v !== undefined);
     const uniqueRatio = new Set(values).size / values.length;
 
     if (uniqueRatio === 1) {
       patterns.push(`Field "${field}" has all unique values — likely an identifier.`);
     } else if (uniqueRatio < 0.05) {
-      patterns.push(`Field "${field}" has very low cardinality (${(uniqueRatio * 100).toFixed(1)}%) — likely a category/flag.`);
+      patterns.push(
+        `Field "${field}" has very low cardinality (${(uniqueRatio * 100).toFixed(1)}%) — likely a category/flag.`,
+      );
     }
   }
 
   return patterns;
 }
 
-function findOutliers(dataset: Array<Record<string, unknown>>, fields: string[]): Array<{ field: string; count: number; threshold: number }> {
+function findOutliers(
+  dataset: Array<Record<string, unknown>>,
+  fields: string[],
+): Array<{ field: string; count: number; threshold: number }> {
   const outliers: Array<{ field: string; count: number; threshold: number }> = [];
 
   for (const field of fields) {
-    const values = dataset.map(r => Number(r[field])).filter(v => !isNaN(v));
+    const values = dataset.map((r) => Number(r[field])).filter((v) => !isNaN(v));
     if (values.length < 4) continue;
 
     const mean = values.reduce((a, b) => a + b, 0) / values.length;
     const std = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length);
     if (std === 0) continue;
 
-    const count = values.filter(v => Math.abs((v - mean) / std) > 2).length;
+    const count = values.filter((v) => Math.abs((v - mean) / std) > 2).length;
     if (count > 0) {
       outliers.push({ field, count, threshold: 2 });
     }

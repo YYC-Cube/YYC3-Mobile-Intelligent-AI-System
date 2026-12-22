@@ -20,7 +20,8 @@ export const multiLangNluSkill = defineSkill(
     name: 'Multi-Language NLU',
     version: '1.0.0',
     owner: 'qianhang',
-    description: 'Multi-language natural language understanding — language detection, tokenization, and intent extraction.',
+    description:
+      'Multi-language natural language understanding — language detection, tokenization, and intent extraction.',
     category: 'nlu',
     parameters: [
       {
@@ -65,13 +66,13 @@ function detectLanguage(text: string): DetectedLanguage {
 
   for (const ch of text) {
     const code = ch.codePointAt(0)!;
-    if ((code >= 0x4E00 && code <= 0x9FFF) || (code >= 0x3400 && code <= 0x4DBF)) {
+    if ((code >= 0x4e00 && code <= 0x9fff) || (code >= 0x3400 && code <= 0x4dbf)) {
       zhCount++;
-    } else if ((code >= 0x3040 && code <= 0x309F) || (code >= 0x30A0 && code <= 0x30FF)) {
+    } else if ((code >= 0x3040 && code <= 0x309f) || (code >= 0x30a0 && code <= 0x30ff)) {
       jaCount++;
-    } else if (code >= 0xAC00 && code <= 0xD7AF) {
+    } else if (code >= 0xac00 && code <= 0xd7af) {
       koCount++;
-    } else if ((code >= 0x41 && code <= 0x5A) || (code >= 0x61 && code <= 0x7A)) {
+    } else if ((code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a)) {
       enCount++;
     }
   }
@@ -96,13 +97,18 @@ function tokenize(text: string, lang: DetectedLanguage): string[] {
   switch (lang) {
     case 'zh':
     case 'ja':
-      return Array.from(text).filter(ch => /\p{L}|\p{N}/u.test(ch));
+      return Array.from(text).filter((ch) => /\p{L}|\p{N}/u.test(ch));
     case 'ko':
-      return text.split(/\s+/).filter(t => t.length > 0);
+      return text.split(/\s+/).filter((t) => t.length > 0);
     case 'en':
-      return text.toLowerCase().split(/\s+/).filter(t => t.length > 0).map(t => t.replace(/[^a-z0-9]/g, '')).filter(t => t.length > 0);
+      return text
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((t) => t.length > 0)
+        .map((t) => t.replace(/[^a-z0-9]/g, ''))
+        .filter((t) => t.length > 0);
     default:
-      return text.split(/\s+/).filter(t => t.length > 0);
+      return text.split(/\s+/).filter((t) => t.length > 0);
   }
 }
 
@@ -114,11 +120,65 @@ interface ExtractedIntent {
 
 function extractIntent(text: string, tokens: string[]): ExtractedIntent {
   const intentPatterns: Array<{ intent: string; keywords: string[] }> = [
-    { intent: 'query', keywords: ['什么', '怎么', '如何', '为什么', 'where', 'what', 'how', 'why', 'when', 'who', '哪个', '吗'] },
-    { intent: 'command', keywords: ['请', '帮我', '执行', '运行', '创建', '删除', 'please', 'run', 'execute', 'create', 'delete', 'do', 'make'] },
-    { intent: 'greeting', keywords: ['你好', '嗨', '早上好', 'hello', 'hi', 'hey', 'good morning', '您好'] },
-    { intent: 'feedback', keywords: ['不好', '好', '差', '优秀', 'bad', 'good', 'great', 'terrible', 'improve', '改进', '建议'] },
-    { intent: 'request', keywords: ['需要', '想要', '能不能', '可以', 'need', 'want', 'can', 'could', 'would'] },
+    {
+      intent: 'query',
+      keywords: [
+        '什么',
+        '怎么',
+        '如何',
+        '为什么',
+        'where',
+        'what',
+        'how',
+        'why',
+        'when',
+        'who',
+        '哪个',
+        '吗',
+      ],
+    },
+    {
+      intent: 'command',
+      keywords: [
+        '请',
+        '帮我',
+        '执行',
+        '运行',
+        '创建',
+        '删除',
+        'please',
+        'run',
+        'execute',
+        'create',
+        'delete',
+        'do',
+        'make',
+      ],
+    },
+    {
+      intent: 'greeting',
+      keywords: ['你好', '嗨', '早上好', 'hello', 'hi', 'hey', 'good morning', '您好'],
+    },
+    {
+      intent: 'feedback',
+      keywords: [
+        '不好',
+        '好',
+        '差',
+        '优秀',
+        'bad',
+        'good',
+        'great',
+        'terrible',
+        'improve',
+        '改进',
+        '建议',
+      ],
+    },
+    {
+      intent: 'request',
+      keywords: ['需要', '想要', '能不能', '可以', 'need', 'want', 'can', 'could', 'would'],
+    },
   ];
 
   const lowerText = text.toLowerCase();
@@ -127,7 +187,7 @@ function extractIntent(text: string, tokens: string[]): ExtractedIntent {
   let matchedKeywords: string[] = [];
 
   for (const pattern of intentPatterns) {
-    const matched = pattern.keywords.filter(kw => lowerText.includes(kw));
+    const matched = pattern.keywords.filter((kw) => lowerText.includes(kw));
     if (matched.length > bestScore) {
       bestScore = matched.length;
       bestIntent = pattern.intent;

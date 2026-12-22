@@ -20,7 +20,8 @@ export const probabilityEstimationSkill = defineSkill(
     name: 'Probability Estimation',
     version: '1.0.0',
     owner: 'prophet',
-    description: 'Probability estimation using Bayesian updating — estimates event likelihood from observed data.',
+    description:
+      'Probability estimation using Bayesian updating — estimates event likelihood from observed data.',
     category: 'prediction',
     parameters: [
       {
@@ -39,7 +40,8 @@ export const probabilityEstimationSkill = defineSkill(
     ],
   },
   async (params) => {
-    const observations = (params.observations as Array<{ outcome: boolean; evidence?: number }>) ?? [];
+    const observations =
+      (params.observations as Array<{ outcome: boolean; evidence?: number }>) ?? [];
     let prior = Number(params.prior ?? 0.5);
     prior = Math.max(0.01, Math.min(0.99, prior));
 
@@ -62,11 +64,12 @@ export const probabilityEstimationSkill = defineSkill(
       updateCount: observations.length,
       posteriorHistory,
       confidence: Math.min(1 - Math.abs(current - prior), 0.95),
-      interpretation: current > 0.7
-        ? 'High probability — likely to occur'
-        : current > 0.4
-          ? 'Moderate probability — uncertain'
-          : 'Low probability — unlikely to occur',
+      interpretation:
+        current > 0.7
+          ? 'High probability — likely to occur'
+          : current > 0.4
+            ? 'Moderate probability — uncertain'
+            : 'Low probability — unlikely to occur',
     };
   },
   (params) => {

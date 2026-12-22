@@ -20,7 +20,8 @@ export const personnelManagementSkill = defineSkill(
     name: 'Personnel Management',
     version: '1.0.0',
     owner: 'tianshu',
-    description: 'Ministry of Personnel (吏部) — agent registration, performance assessment, and team management.',
+    description:
+      'Ministry of Personnel (吏部) — agent registration, performance assessment, and team management.',
     category: 'orchestration',
     parameters: [
       {
@@ -57,8 +58,10 @@ export const personnelManagementSkill = defineSkill(
           action: 'assess',
           agentId: agentData.id,
           score,
-          rating: score >= 0.9 ? 'S' : score >= 0.8 ? 'A' : score >= 0.7 ? 'B' : score >= 0.6 ? 'C' : 'D',
-          recommendations: score < 0.7 ? ['Needs improvement in core areas', 'Schedule additional training'] : [],
+          rating:
+            score >= 0.9 ? 'S' : score >= 0.8 ? 'A' : score >= 0.7 ? 'B' : score >= 0.6 ? 'C' : 'D',
+          recommendations:
+            score < 0.7 ? ['Needs improvement in core areas', 'Schedule additional training'] : [],
         };
       }
       default: {

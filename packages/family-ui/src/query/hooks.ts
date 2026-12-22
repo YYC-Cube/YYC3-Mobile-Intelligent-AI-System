@@ -29,13 +29,13 @@ import { useFamilyStore } from '../ai-family/store/FamilyStore';
 // ═══ 查询键常量 ═══
 
 export const QUERY_KEYS = {
-  members:        ['family', 'members'] as const,
-  activities:     ['family', 'activities'] as const,
-  messages:       ['family', 'messages'] as const,
-  memberDetail:   (id: string) => ['family', 'member', id] as const,
-  leaderboard:    ['family', 'leaderboard'] as const,
-  achievement:    ['family', 'achievement'] as const,
-  syncStatus:     ['family', 'sync'] as const,
+  members: ['family', 'members'] as const,
+  activities: ['family', 'activities'] as const,
+  messages: ['family', 'messages'] as const,
+  memberDetail: (id: string) => ['family', 'member', id] as const,
+  leaderboard: ['family', 'leaderboard'] as const,
+  achievement: ['family', 'achievement'] as const,
+  syncStatus: ['family', 'sync'] as const,
 } as const;
 
 // ═══ 模拟 API 函数（后续替换为真实后端调用）════
@@ -46,7 +46,9 @@ async function fetchMembers(): Promise<import('../ai-family/shared').FamilyMembe
   return res.json();
 }
 
-async function fetchActivities(): Promise<import('../ai-family/store/FamilyStore').FamilyActivity[]> {
+async function fetchActivities(): Promise<
+  import('../ai-family/store/FamilyStore').FamilyActivity[]
+> {
   const res = await fetch('/api/family/activities');
   if (!res.ok) throw new Error('Failed to fetch activities');
   return res.json();

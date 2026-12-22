@@ -12,17 +12,17 @@
  * ============================================================
  */
 
-import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
 
 export function WelcomePage(): React.ReactElement {
   const roles = [
-    { id: "emperor", name: "皇帝", desc: "天子" },
-    { id: "prince", name: "太子", desc: "储君" },
-    { id: "zhongshu", name: "中书", desc: "草拟" },
-    { id: "menxia", name: "门下", desc: "审议" },
-    { id: "shangshu", name: "尚书", desc: "派发" },
-    { id: "ministries", name: "六部", desc: "执行" }
+    { id: 'emperor', name: '皇帝', desc: '天子' },
+    { id: 'prince', name: '太子', desc: '储君' },
+    { id: 'zhongshu', name: '中书', desc: '草拟' },
+    { id: 'menxia', name: '门下', desc: '审议' },
+    { id: 'shangshu', name: '尚书', desc: '派发' },
+    { id: 'ministries', name: '六部', desc: '执行' },
   ];
 
   return (
@@ -40,7 +40,9 @@ export function WelcomePage(): React.ReactElement {
       >
         <div className="w-14 h-14 mb-6 text-[var(--color-accent-gold)] flex items-center justify-center">
           <div className="w-full h-full border-4 border-[var(--color-accent-vermillion)] flex items-center justify-center rounded-sm">
-            <span className="text-[var(--color-accent-vermillion)] font-serif font-bold text-2xl">受命</span>
+            <span className="text-[var(--color-accent-vermillion)] font-serif font-bold text-2xl">
+              受命
+            </span>
           </div>
         </div>
 
@@ -63,7 +65,9 @@ export function WelcomePage(): React.ReactElement {
                 to="/ai-family/dynasty/court"
                 className="group flex flex-col items-center justify-center w-32 h-16 rounded bg-[var(--color-bg-secondary)] border border-transparent hover:border-[var(--color-accent-gold)] transition-all hover:-translate-y-1 hover:shadow-[0_4px_20px_rgba(212,175,55,0.15)]"
               >
-                <span className="text-[var(--color-text-primary)] font-medium text-sm group-hover:text-[var(--color-accent-gold)] transition-colors">{role.name}</span>
+                <span className="text-[var(--color-text-primary)] font-medium text-sm group-hover:text-[var(--color-accent-gold)] transition-colors">
+                  {role.name}
+                </span>
                 <span className="text-xs text-[var(--color-text-secondary)] mt-1">{role.desc}</span>
               </Link>
             </motion.div>

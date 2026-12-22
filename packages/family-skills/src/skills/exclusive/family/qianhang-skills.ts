@@ -20,11 +20,22 @@ export const intentEnrichmentSkill = defineSkill(
     name: 'Intent Enrichment',
     version: '1.0.0',
     owner: 'qianhang',
-    description: 'Enrich classified intent with context awareness, entity linkage, sentiment overlay, and confidence boosting.',
+    description:
+      'Enrich classified intent with context awareness, entity linkage, sentiment overlay, and confidence boosting.',
     category: 'nlu',
     parameters: [
-      { name: 'intent', type: 'object', required: true, description: 'Raw intent result from QianHang classification.' },
-      { name: 'context', type: 'object', required: false, description: 'Dialogue context (history, sessionId, userPrefs).' },
+      {
+        name: 'intent',
+        type: 'object',
+        required: true,
+        description: 'Raw intent result from QianHang classification.',
+      },
+      {
+        name: 'context',
+        type: 'object',
+        required: false,
+        description: 'Dialogue context (history, sessionId, userPrefs).',
+      },
     ],
   },
   async (params) => {
@@ -37,9 +48,15 @@ export const intentEnrichmentSkill = defineSkill(
 
     const enrichedEntities: Record<string, string[]> = {};
     const entityPatterns: Array<[string, RegExp]> = [
-      ['time', /(今天|昨天|本周|上周|本月|上月|最近|tomorrow|yesterday|today|this week|this month)/gi],
+      [
+        'time',
+        /(今天|昨天|本周|上周|本月|上月|最近|tomorrow|yesterday|today|this week|this month)/gi,
+      ],
       ['metric', /(收入|利润|用户数|DAU|MAU|revenue|profit|users)/gi],
-      ['action', /(分析|预测|推荐|创建|修改|删除|analyze|predict|recommend|create|update|delete)/gi],
+      [
+        'action',
+        /(分析|预测|推荐|创建|修改|删除|analyze|predict|recommend|create|update|delete)/gi,
+      ],
       ['system', /(服务器|数据库|API|前端|后端|server|database|frontend|backend)/gi],
     ];
     for (const [name, regex] of entityPatterns) {
@@ -55,7 +72,7 @@ export const intentEnrichmentSkill = defineSkill(
     const sentiment: Record<string, number> = {};
     const lowerRaw = raw.toLowerCase();
     for (const [tone, keywords] of Object.entries(sentimentKeywords)) {
-      sentiment[tone] = keywords.filter(kw => lowerRaw.includes(kw)).length;
+      sentiment[tone] = keywords.filter((kw) => lowerRaw.includes(kw)).length;
     }
     const dominantSentiment = Object.entries(sentiment).sort((a, b) => b[1] - a[1])[0];
 
@@ -89,11 +106,23 @@ export const dialogueContextSkill = defineSkill(
     name: 'Dialogue Context Manager',
     version: '1.0.0',
     owner: 'qianhang',
-    description: 'Manage multi-turn dialogue context: track topic continuity, detect topic shifts, and maintain conversational state.',
+    description:
+      'Manage multi-turn dialogue context: track topic continuity, detect topic shifts, and maintain conversational state.',
     category: 'nlu',
     parameters: [
-      { name: 'messages', type: 'array', required: true, description: 'Array of messages [{ role, text, timestamp }].' },
-      { name: 'maxTurns', type: 'number', required: false, description: 'Max context window size.', default: 10 },
+      {
+        name: 'messages',
+        type: 'array',
+        required: true,
+        description: 'Array of messages [{ role, text, timestamp }].',
+      },
+      {
+        name: 'maxTurns',
+        type: 'number',
+        required: false,
+        description: 'Max context window size.',
+        default: 10,
+      },
     ],
   },
   async (params) => {
@@ -113,7 +142,7 @@ export const dialogueContextSkill = defineSkill(
     for (const msg of windowed) {
       const text = String(msg.text ?? '').toLowerCase();
       for (const [topic, keywords] of Object.entries(topicKeywords)) {
-        if (keywords.some(kw => text.includes(kw))) {
+        if (keywords.some((kw) => text.includes(kw))) {
           topics.push(topic);
         }
       }
@@ -127,9 +156,16 @@ export const dialogueContextSkill = defineSkill(
     if (windowed.length >= 2) {
       const lastText = String(windowed[windowed.length - 1]!.text ?? '').toLowerCase();
       const prevText = String(windowed[windowed.length - 2]!.text ?? '').toLowerCase();
-      const lastTopics = Object.entries(topicKeywords).filter(([, kws]) => kws.some(kw => lastText.includes(kw))).map(([t]) => t);
-      const prevTopics = Object.entries(topicKeywords).filter(([, kws]) => kws.some(kw => prevText.includes(kw))).map(([t]) => t);
-      topicShift = lastTopics.length > 0 && prevTopics.length > 0 && !lastTopics.some(t => prevTopics.includes(t));
+      const lastTopics = Object.entries(topicKeywords)
+        .filter(([, kws]) => kws.some((kw) => lastText.includes(kw)))
+        .map(([t]) => t);
+      const prevTopics = Object.entries(topicKeywords)
+        .filter(([, kws]) => kws.some((kw) => prevText.includes(kw)))
+        .map(([t]) => t);
+      topicShift =
+        lastTopics.length > 0 &&
+        prevTopics.length > 0 &&
+        !lastTopics.some((t) => prevTopics.includes(t));
     }
 
     return {
@@ -138,7 +174,8 @@ export const dialogueContextSkill = defineSkill(
       topicDistribution: topicFreq,
       topicShift,
       contextWindow: maxTurns,
-      coherence: topics.length > 0 ? (dominantTopic ? topicFreq[dominantTopic]! / topics.length : 0) : 0,
+      coherence:
+        topics.length > 0 ? (dominantTopic ? topicFreq[dominantTopic]! / topics.length : 0) : 0,
       summary: `${windowed.length} turns, dominant: ${dominantTopic ?? 'general'}${topicShift ? ' (shift detected)' : ''}`,
     };
   },

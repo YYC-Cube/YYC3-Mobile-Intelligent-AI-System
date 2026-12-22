@@ -47,7 +47,10 @@ export class AgentCardRegistry extends EventEmitter {
     this.config = { ...DEFAULT_CONFIG, ...config };
 
     if (this.config.autoCleanup) {
-      this.heartbeatTimer = setInterval(() => this.checkHeartbeats(), this.config.heartbeatInterval);
+      this.heartbeatTimer = setInterval(
+        () => this.checkHeartbeats(),
+        this.config.heartbeatInterval,
+      );
     }
   }
 
@@ -107,26 +110,26 @@ export class AgentCardRegistry extends EventEmitter {
 
   /** 按架构类型筛选 */
   getByArchetype(archetype: 'family' | 'dynasty'): AgentCard[] {
-    return this.getAll().filter(c => c.archetype === archetype);
+    return this.getAll().filter((c) => c.archetype === archetype);
   }
 
   /** 按能力搜索 */
   findByCapability(capabilityName: string): AgentCard[] {
-    return this.getAll().filter(c =>
-      c.capabilities.some(cap => cap.name.toLowerCase().includes(capabilityName.toLowerCase()))
+    return this.getAll().filter((c) =>
+      c.capabilities.some((cap) => cap.name.toLowerCase().includes(capabilityName.toLowerCase())),
     );
   }
 
   /** 按技能搜索 */
   findBySkill(skillName: string): AgentCard[] {
-    return this.getAll().filter(c =>
-      c.skills.some(s => s.name.toLowerCase().includes(skillName.toLowerCase()))
+    return this.getAll().filter((c) =>
+      c.skills.some((s) => s.name.toLowerCase().includes(skillName.toLowerCase())),
     );
   }
 
   /** 获取活跃 Agent 数量 */
   getActiveCount(): number {
-    return this.getAll().filter(c => c.status === 'active').length;
+    return this.getAll().filter((c) => c.status === 'active').length;
   }
 
   // ═══ 内部方法 ═══

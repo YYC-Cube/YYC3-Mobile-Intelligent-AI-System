@@ -70,8 +70,12 @@ class OTelSpanAdapter implements Span {
   recordException(error: Error): void {
     (this.inner as Record<string, (...a: unknown[]) => unknown>).recordException?.(error);
   }
-  end(): void { (this.inner as Record<string, (...a: unknown[]) => unknown>).end?.(); }
-  isRecording(): boolean { return !!(this.inner as Record<string, unknown>)['isRecording']; }
+  end(): void {
+    (this.inner as Record<string, (...a: unknown[]) => unknown>).end?.();
+  }
+  isRecording(): boolean {
+    return !!(this.inner as Record<string, unknown>)['isRecording'];
+  }
 }
 
 export class OTelTracer implements Tracer {
@@ -86,7 +90,9 @@ export class OTelTracer implements Tracer {
     if (!otel) return;
 
     const otelObj = otel as Record<string, unknown>;
-    const tracerProvider = otelObj['trace'] as Record<string, (...a: unknown[]) => unknown> | undefined;
+    const tracerProvider = otelObj['trace'] as
+      | Record<string, (...a: unknown[]) => unknown>
+      | undefined;
     if (tracerProvider?.getTracer) {
       this.innerTracer = tracerProvider.getTracer(
         config.serviceName ?? 'yyc3-family',
@@ -99,7 +105,9 @@ export class OTelTracer implements Tracer {
     if (!this.innerTracer) {
       return new NoopTracer().startSpan(name);
     }
-    const otelSpan = (this.innerTracer as Record<string, (...a: unknown[]) => unknown>).startSpan?.(name);
+    const otelSpan = (this.innerTracer as Record<string, (...a: unknown[]) => unknown>).startSpan?.(
+      name,
+    );
     if (otelSpan) return new OTelSpanAdapter(otelSpan);
     return new NoopTracer().startSpan(name);
   }

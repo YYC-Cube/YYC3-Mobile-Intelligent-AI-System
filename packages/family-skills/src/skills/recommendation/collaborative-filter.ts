@@ -20,7 +20,8 @@ export const collaborativeFilterSkill = defineSkill(
     name: 'Collaborative Filtering',
     version: '1.0.0',
     owner: 'bole',
-    description: 'Collaborative filtering — finds similar users and generates recommendations based on user-item interaction matrix.',
+    description:
+      'Collaborative filtering — finds similar users and generates recommendations based on user-item interaction matrix.',
     category: 'recommendation',
     parameters: [
       {
@@ -51,7 +52,11 @@ export const collaborativeFilterSkill = defineSkill(
 
     const targetRatings = matrix[targetUser];
     if (!targetRatings) {
-      return { recommendations: [], similarUsers: [], message: `User ${targetUser} not found in matrix.` };
+      return {
+        recommendations: [],
+        similarUsers: [],
+        message: `User ${targetUser} not found in matrix.`,
+      };
     }
 
     const similarUsers = findSimilarUsers(targetUser, matrix);
@@ -59,7 +64,9 @@ export const collaborativeFilterSkill = defineSkill(
 
     return {
       recommendations,
-      similarUsers: similarUsers.slice(0, 5).map(su => ({ userId: su.userId, similarity: su.similarity })),
+      similarUsers: similarUsers
+        .slice(0, 5)
+        .map((su) => ({ userId: su.userId, similarity: su.similarity })),
       targetUser,
       confidence: similarUsers.length > 0 ? 0.7 : 0.1,
     };
@@ -76,9 +83,15 @@ export const collaborativeFilterSkill = defineSkill(
   },
 );
 
-interface SimilarUser { userId: string; similarity: number }
+interface SimilarUser {
+  userId: string;
+  similarity: number;
+}
 
-function findSimilarUsers(target: string, matrix: Record<string, Record<string, number>>): SimilarUser[] {
+function findSimilarUsers(
+  target: string,
+  matrix: Record<string, Record<string, number>>,
+): SimilarUser[] {
   const targetRatings = matrix[target]!;
   if (!targetRatings) return [];
   const results: SimilarUser[] = [];
@@ -86,12 +99,12 @@ function findSimilarUsers(target: string, matrix: Record<string, Record<string, 
   for (const [userId, ratings] of Object.entries(matrix)) {
     if (userId === target) continue;
 
-    const commonItems = Object.keys(targetRatings).filter(k => k in ratings);
+    const commonItems = Object.keys(targetRatings).filter((k) => k in ratings);
     if (commonItems.length === 0) continue;
 
     const similarity = cosineSimilarity(
-      commonItems.map(k => targetRatings[k]!),
-      commonItems.map(k => ratings[k]!),
+      commonItems.map((k) => targetRatings[k]!),
+      commonItems.map((k) => ratings[k]!),
     );
 
     if (similarity > 0) {

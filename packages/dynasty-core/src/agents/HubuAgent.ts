@@ -32,9 +32,27 @@ export class HubuAgent extends DynastyBaseAgent {
   }
 
   protected setupDynastyCapabilities(): void {
-    this.addCapability({ id: 'analyze_data', name: '数据分析', description: '执行数据聚合、趋势分析和异常检测', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'resource_accounting', name: '资源核算', description: '资源使用统计和成本核算', version: '1.0.0', enabled: true });
-    this.addCapability({ id: 'generate_report', name: '生成报表', description: '生成数据报表', version: '1.0.0', enabled: true });
+    this.addCapability({
+      id: 'analyze_data',
+      name: '数据分析',
+      description: '执行数据聚合、趋势分析和异常检测',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'resource_accounting',
+      name: '资源核算',
+      description: '资源使用统计和成本核算',
+      version: '1.0.0',
+      enabled: true,
+    });
+    this.addCapability({
+      id: 'generate_report',
+      name: '生成报表',
+      description: '生成数据报表',
+      version: '1.0.0',
+      enabled: true,
+    });
   }
 
   protected setupDynastyCommandHandlers(): void {
@@ -45,7 +63,9 @@ export class HubuAgent extends DynastyBaseAgent {
 
   async handleEdict(message: EdictMessage): Promise<EdictMessage> {
     const edictId = message.payload.edict_id ?? '';
-    const content = message.payload.content as { tasks?: Array<{ id: string; description: string }> };
+    const content = message.payload.content as {
+      tasks?: Array<{ id: string; description: string }>;
+    };
     const tasks = content?.tasks ?? [];
     const results: DataAnalysisResult[] = [];
 
@@ -80,8 +100,13 @@ export class HubuAgent extends DynastyBaseAgent {
     else if (desc.includes('异常') || desc.includes('anomaly')) analysisType = 'anomaly_detection';
 
     return {
-      task_id: taskId, analysis_type: analysisType,
-      metrics: { records_processed: Math.floor(Math.random() * 10000) + 100, accuracy: 0.95 + Math.random() * 0.05, execution_time_ms: Math.floor(Math.random() * 500) + 50 },
+      task_id: taskId,
+      analysis_type: analysisType,
+      metrics: {
+        records_processed: Math.floor(Math.random() * 10000) + 100,
+        accuracy: 0.95 + Math.random() * 0.05,
+        execution_time_ms: Math.floor(Math.random() * 500) + 50,
+      },
       summary: `户部完成${analysisType}分析: ${description.substring(0, 80)}`,
       recommendations: ['数据质量良好，建议定期更新基线', '建议设置自动化监控告警'],
     };

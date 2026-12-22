@@ -20,7 +20,8 @@ export const complianceCheckSkill = defineSkill(
     name: 'Compliance Check',
     version: '1.0.0',
     owner: 'guardian',
-    description: 'Compliance verification — checks configurations and code against security standards (OWASP, CIS).',
+    description:
+      'Compliance verification — checks configurations and code against security standards (OWASP, CIS).',
     category: 'security',
     parameters: [
       {
@@ -42,17 +43,63 @@ export const complianceCheckSkill = defineSkill(
     const config = (params.config as Record<string, unknown>) ?? {};
     const standard = String(params.standard ?? 'owasp');
 
-    const checks: Array<{ rule: string; passed: boolean; severity: string; description: string }> = [];
+    const checks: Array<{ rule: string; passed: boolean; severity: string; description: string }> =
+      [];
 
-    const owaspChecks: Array<{ rule: string; check: (c: Record<string, unknown>) => boolean; severity: string; description: string }> = [
-      { rule: 'A01-access-control', check: c => !c.publicAccess, severity: 'high', description: 'Resources should not be publicly accessible by default.' },
-      { rule: 'A02-crypto', check: c => c.encryption !== 'none' && c.encryption !== false, severity: 'high', description: 'Data should be encrypted at rest and in transit.' },
-      { rule: 'A03-injection', check: c => c.parameterized === true, severity: 'high', description: 'Use parameterized queries to prevent injection.' },
-      { rule: 'A04-design', check: c => c.authMechanism !== 'none', severity: 'medium', description: 'Implement secure authentication.' },
-      { rule: 'A05-misconfig', check: c => c.debug !== true, severity: 'medium', description: 'Debug mode should be disabled in production.' },
-      { rule: 'A06-dependencies', check: c => c.dependencyAudit !== false, severity: 'medium', description: 'Dependencies should be regularly audited.' },
-      { rule: 'A07-auth', check: c => c.sessionTimeout !== 'none' && c.sessionTimeout !== false, severity: 'medium', description: 'Sessions should have reasonable timeouts.' },
-      { rule: 'A08-data-integrity', check: c => c.inputValidation !== false, severity: 'high', description: 'Validate all input data.' },
+    const owaspChecks: Array<{
+      rule: string;
+      check: (c: Record<string, unknown>) => boolean;
+      severity: string;
+      description: string;
+    }> = [
+      {
+        rule: 'A01-access-control',
+        check: (c) => !c.publicAccess,
+        severity: 'high',
+        description: 'Resources should not be publicly accessible by default.',
+      },
+      {
+        rule: 'A02-crypto',
+        check: (c) => c.encryption !== 'none' && c.encryption !== false,
+        severity: 'high',
+        description: 'Data should be encrypted at rest and in transit.',
+      },
+      {
+        rule: 'A03-injection',
+        check: (c) => c.parameterized === true,
+        severity: 'high',
+        description: 'Use parameterized queries to prevent injection.',
+      },
+      {
+        rule: 'A04-design',
+        check: (c) => c.authMechanism !== 'none',
+        severity: 'medium',
+        description: 'Implement secure authentication.',
+      },
+      {
+        rule: 'A05-misconfig',
+        check: (c) => c.debug !== true,
+        severity: 'medium',
+        description: 'Debug mode should be disabled in production.',
+      },
+      {
+        rule: 'A06-dependencies',
+        check: (c) => c.dependencyAudit !== false,
+        severity: 'medium',
+        description: 'Dependencies should be regularly audited.',
+      },
+      {
+        rule: 'A07-auth',
+        check: (c) => c.sessionTimeout !== 'none' && c.sessionTimeout !== false,
+        severity: 'medium',
+        description: 'Sessions should have reasonable timeouts.',
+      },
+      {
+        rule: 'A08-data-integrity',
+        check: (c) => c.inputValidation !== false,
+        severity: 'high',
+        description: 'Validate all input data.',
+      },
     ];
 
     for (const check of owaspChecks) {
@@ -64,8 +111,8 @@ export const complianceCheckSkill = defineSkill(
       });
     }
 
-    const passed = checks.filter(c => c.passed).length;
-    const failed = checks.filter(c => !c.passed);
+    const passed = checks.filter((c) => c.passed).length;
+    const failed = checks.filter((c) => !c.passed);
     const score = checks.length > 0 ? passed / checks.length : 0;
 
     return {
@@ -75,7 +122,7 @@ export const complianceCheckSkill = defineSkill(
       failedCount: failed.length,
       score,
       compliant: score >= 0.8,
-      criticalFailures: failed.filter(c => c.severity === 'high'),
+      criticalFailures: failed.filter((c) => c.severity === 'high'),
     };
   },
   (params) => {

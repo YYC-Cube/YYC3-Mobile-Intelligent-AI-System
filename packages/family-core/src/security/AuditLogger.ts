@@ -79,9 +79,10 @@ export class AuditLogger {
   private dirty = false;
 
   constructor(config: AuditLoggerConfig | number = {}) {
-    const cfg = typeof config === 'number'
-      ? { ...DEFAULT_CONFIG, maxEntries: config }
-      : { ...DEFAULT_CONFIG, ...config };
+    const cfg =
+      typeof config === 'number'
+        ? { ...DEFAULT_CONFIG, maxEntries: config }
+        : { ...DEFAULT_CONFIG, ...config };
     this.maxEntries = cfg.maxEntries;
     this.persistPath = cfg.persistPath;
     this.autoFlush = cfg.autoFlush;
@@ -118,7 +119,10 @@ export class AuditLogger {
 
     this.entries.push(entry);
     this.dirty = true;
-    metrics.increment('yyc3_audit_log_entries_total', 1, { level: entry.level, category: entry.category });
+    metrics.increment('yyc3_audit_log_entries_total', 1, {
+      level: entry.level,
+      category: entry.category,
+    });
 
     // FIFO 裁剪
     if (this.entries.length > this.maxEntries) {
@@ -127,46 +131,77 @@ export class AuditLogger {
 
     // 通知监听器
     for (const listener of this.listeners) {
-      try { listener(entry); } catch { /* ignore */ }
+      try {
+        listener(entry);
+      } catch {
+        /* ignore */
+      }
     }
 
     return entry;
   }
 
-  info(category: AuditCategory, action: string, actor: string, options?: { target?: string; details?: Record<string, unknown> }): AuditEntry {
+  info(
+    category: AuditCategory,
+    action: string,
+    actor: string,
+    options?: { target?: string; details?: Record<string, unknown> },
+  ): AuditEntry {
     return this.log('info', category, action, actor, 'success', options);
   }
 
-  warn(category: AuditCategory, action: string, actor: string, options?: { target?: string; details?: Record<string, unknown> }): AuditEntry {
+  warn(
+    category: AuditCategory,
+    action: string,
+    actor: string,
+    options?: { target?: string; details?: Record<string, unknown> },
+  ): AuditEntry {
     return this.log('warn', category, action, actor, 'failure', options);
   }
 
-  error(category: AuditCategory, action: string, actor: string, options?: { target?: string; details?: Record<string, unknown> }): AuditEntry {
+  error(
+    category: AuditCategory,
+    action: string,
+    actor: string,
+    options?: { target?: string; details?: Record<string, unknown> },
+  ): AuditEntry {
     return this.log('error', category, action, actor, 'failure', options);
   }
 
-  denied(category: AuditCategory, action: string, actor: string, options?: { target?: string; details?: Record<string, unknown> }): AuditEntry {
+  denied(
+    category: AuditCategory,
+    action: string,
+    actor: string,
+    options?: { target?: string; details?: Record<string, unknown> },
+  ): AuditEntry {
     return this.log('critical', category, action, actor, 'denied', options);
   }
 
   query(query: AuditQuery): AuditEntry[] {
     let results = this.entries;
-    if (query.level) results = results.filter(e => e.level === query.level);
-    if (query.category) results = results.filter(e => e.category === query.category);
-    if (query.actor) results = results.filter(e => e.actor === query.actor);
-    if (query.target) results = results.filter(e => e.target === query.target);
-    if (query.result) results = results.filter(e => e.result === query.result);
-    if (query.from) results = results.filter(e => e.timestamp >= query.from!);
-    if (query.to) results = results.filter(e => e.timestamp <= query.to!);
+    if (query.level) results = results.filter((e) => e.level === query.level);
+    if (query.category) results = results.filter((e) => e.category === query.category);
+    if (query.actor) results = results.filter((e) => e.actor === query.actor);
+    if (query.target) results = results.filter((e) => e.target === query.target);
+    if (query.result) results = results.filter((e) => e.result === query.result);
+    if (query.from) results = results.filter((e) => e.timestamp >= query.from!);
+    if (query.to) results = results.filter((e) => e.timestamp <= query.to!);
     results.sort((a, b) => b.timestamp - a.timestamp);
     if (query.limit) results = results.slice(0, query.limit);
     return results;
   }
 
-  getStats(): { total: number; byLevel: Record<AuditLogLevel, number>; byCategory: Record<AuditCategory, number> } {
+  getStats(): {
+    total: number;
+    byLevel: Record<AuditLogLevel, number>;
+    byCategory: Record<AuditCategory, number>;
+  } {
     const byLevel = { info: 0, warn: 0, error: 0, critical: 0 };
     const byCategory = { auth: 0, skill: 0, message: 0, bridge: 0, security: 0, system: 0 };
-    for (const entry of this.entries) { byLevel[entry.level]++; byCategory[entry.category]++; }
+    for (const entry of this.entries) {
+      byLevel[entry.level]++;
+      byCategory[entry.category]++;
+    }
     return { total: this.entries.length, byLevel, byCategory };
   }
 
@@ -188,8 +223,10 @@ export class AuditLogger {
   private flushToFileSync(): void {
     try {
       const dir = path.dirname(this.persistPath);
-      if (!fs.existsSync(dir)) { fs.mkdirSync(dir, { recursive: true }); }
-      const lines = this.entries.map(e => JSON.stringify(e)).join('\n') + '\n';
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      const lines = this.entries.map((e) => JSON.stringify(e)).join('\n') + '\n';
       fs.writeFileSync(this.persistPath, lines, 'utf-8');
       this.dirty = false;
     } catch (err) {
@@ -232,9 +269,15 @@ export class AuditLogger {
     try {
       const data = fs.readFileSync(this.persistPath, 'utf-8');
       const lines = data.split('\n').filter(Boolean);
-      this.entries = lines.map(line => {
-        try { return JSON.parse(line) as AuditEntry; } catch { return null; }
-      }).filter(Boolean) as AuditEntry[];
+      this.entries = lines
+        .map((line) => {
+          try {
+            return JSON.parse(line) as AuditEntry;
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean) as AuditEntry[];
       logger.info(`审计日志已从 ${this.persistPath} 恢复 ${this.entries.length} 条`, 'AuditLogger');
     } catch (err) {
       logger.error(`审计日志恢复失败: ${err}`, 'AuditLogger');
@@ -245,7 +288,9 @@ export class AuditLogger {
     if (!this.persistPath || !this.dirty) return;
     try {
       const dir = path.dirname(this.persistPath);
-      if (!fs.existsSync(dir)) { fs.mkdirSync(dir, { recursive: true }); }
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
       const stream = fs.createWriteStream(this.persistPath, { flags: 'w' });
       for (const entry of this.entries) {
         stream.write(JSON.stringify(entry) + '\n');
