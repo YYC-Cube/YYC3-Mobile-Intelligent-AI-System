@@ -8,7 +8,7 @@ overrides:
   # 对齐根 workspace 的 overrides 策略：全部带上界防跨 major
   # AI-Dev 嵌套 workspace 审计 50 漏洞（4 critical / 24 high / 21 moderate / 1 low）全部收敛
   'parse5@>=7 <9': '>=8.1.1 <9.0.0'
-  'minimatch@>=7 <12': '>=11.0.8 <12.0.0'
+  'minimatch@>=7 <12': '11.0.13'  # 对齐根 workspace 钉版（策略窗口安全）
   'semver@>=7 <8': '>=7.8.6 <8.0.0'
   'cross-spawn@>=7 <8': '>=7.1.1 <8.0.0'
   'brace-expansion@>=1 <2': '>=1.1.12 <2.0.0'   # 1.x 线 GHSA-4vmj... （ReDoS）
