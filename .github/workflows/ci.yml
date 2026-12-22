@@ -38,9 +38,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: TypeCheck all packages
         run: |
+          # 先按依赖序构建上游包（下游 tsc --noEmit 需要上游 dist/*.d.ts）
+          for pkg in family-core family-agents dynasty-core family-skills dynasty-bridge family-ui a2a-adapter; do
+            echo ">> Building $pkg"
+            (cd packages/$pkg && npx tsc)
+          done
           for pkg in family-core family-agents dynasty-core family-skills dynasty-bridge family-ui a2a-adapter; do
             echo ">> TypeChecking $pkg"
-            cd packages/$pkg && npx tsc --noEmit && cd ../..
+            (cd packages/$pkg && npx tsc --noEmit)
           done
 
   test:
@@ -70,7 +75,7 @@ jobs:
         run: |
           for pkg in family-core family-agents dynasty-core family-skills dynasty-bridge a2a-adapter; do
             echo ">> Building $pkg"
-            cd packages/$pkg && npx tsc && cd ../..
+            (cd packages/$pkg && npx tsc)
           done
       - name: Run tests
         working-directory: packages/${{ matrix.package }}
@@ -108,5 +113,5 @@ jobs:
         run: |
           for pkg in family-core family-agents dynasty-core family-skills dynasty-bridge family-ui a2a-adapter; do
             echo ">> Building $pkg"
-            cd packages/$pkg && npx tsc && cd ../..
+            (cd packages/$pkg && npx tsc)
           done
