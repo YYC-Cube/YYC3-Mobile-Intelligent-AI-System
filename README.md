@@ -1,6 +1,17 @@
 # YYC³ MovPlug-AI — 移动插拔式 Agent-Skills 生态系统
 
-![YYC³ AI Family](public/yyc3-family.png)
+<p align="center">
+  <img src="public/yyc3-family.png" alt="YYC³ Family" width="100%" />
+</p>
+<!-- yyc3:standard-badges -->
+<p align="center">
+  <a href="https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/YYC-Cube/YYC3-Mobile-Intelligent-AI-System/deploy-pages.yml?branch=main&style=flat-square&label=Pages" alt="Pages"></a>
+  <a href="https://mobile-ai.yyc3.top"><img src="https://img.shields.io/badge/site-mobile-ai.yyc3.top-00d4ff?style=flat-square&logo=githubpages&logoColor=white" alt="Live Site"></a>
+  <a href="https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System"><img src="https://img.shields.io/github/last-commit/YYC-Cube/YYC3-Mobile-Intelligent-AI-System?style=flat-square" alt="Last Commit"></a>
+  <a href="https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System"><img src="https://img.shields.io/github/languages/top/YYC-Cube/YYC3-Mobile-Intelligent-AI-System?style=flat-square" alt="Top Language"></a>
+  <a href="https://github.com/YYC-Cube/YYC3-Mobile-Intelligent-AI-System"><img src="https://img.shields.io/github/repo-size/YYC-Cube/YYC3-Mobile-Intelligent-AI-System?style=flat-square" alt="Repo Size"></a>
+</p>
+
 
 > 🌹 **人从众曌众从人 · 亦师亦友亦伯乐**
 > **_Words Initiate Quadrants, Language Serves as Core for Future_**
@@ -179,6 +190,29 @@ flowchart LR
 
 详见 [SECURITY.md](./SECURITY.md)。
 
+<!-- yyc3:architecture -->
+## 🧭 图标可视化架构
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│  🟢 family-ui         表现层 · React 组件 · i18n · Bindings      │
+├──────────────────────────────────────────────────────────────┤
+│  🟠 family-agents     Family Agents · PDAMR 认知循环            │
+│  🟡 family-skills     Skills 分类与能力库                        │
+├──────────────────────────────────────────────────────────────┤
+│  🟣 dynasty-bridge ──▶ 🔵 dynasty-core  王朝编排与圣旨协议       │
+│  ⚪ a2a-adapter       AgentCard 注册 · 任务管理                  │
+├──────────────────────────────────────────────────────────────┤
+│  🔴 family-core       MessageBus · AgentManager · ModelRouter    │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- **表现层**：`packages/family-ui` 提供组件、绑定与 i18n。
+- **能力层**：`family-agents` + `family-skills` 组织智能体与技能。
+- **编排层**：`dynasty-bridge` 连接 `dynasty-core`，`a2a-adapter` 提供 A2A 协议适配。
+- **基础层**：`family-core` 提供消息总线、Agent 管理、模型路由与安全模块。
+
+
 ## 📚 文档导航
 
 | 类别 | 文档 | 说明 |
@@ -214,6 +248,19 @@ flowchart LR
 
 欢迎贡献！请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)（开发流程/分支规范/新增 Agent·Skill·Binding 指南）与 [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)。
 
+<!-- yyc3:dev-docs -->
+## 📚 开发文档
+
+| 文档 | 说明 |
+| --- | --- |
+| [00-项目现状审核报告](docs/yyc3-top-20261224/00-项目现状审核报告.md) | 基线、文档/CI/安全现状审核 |
+| [01-任务规划与节点目标](docs/yyc3-top-20261224/01-任务规划与节点目标.md) | 目标、节点与验收标准 |
+| [02-执行日志与进度跟踪](docs/yyc3-top-20261224/02-执行日志与进度跟踪.md) | 实施记录与验证证据 |
+| [03-总结文档与状态同步](docs/yyc3-top-20261224/03-总结文档与状态同步.md) | 交付总结、残留与交接 |
+
+社区规范：[贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [安全政策](SECURITY.md) · [许可证](LICENSE)
+
+
 ## 📄 License
 
 [Apache-2.0](./LICENSE) © 2026 YanYuCloudCube™
@@ -225,3 +272,10 @@ flowchart LR
 永久开源 · 感恩前行 · [matrix.yyc3.top](https://matrix.yyc3.top)
 
 <!-- CHECKPOINT id="ckpt_mxyxrsub_nztm30" time="2026-12-22T16:46:41.603Z" note="auto" fixes=0 questions=0 highlights=0 sections="" -->
+
+---
+
+> ***YanYuCloudCube***
+> *言启象限 | 语枢未来*
+> *Words Initiate Quadrants, Language Serves as Core for Future*
+> *万象归元于云枢 | 深栈智启新纪元*
