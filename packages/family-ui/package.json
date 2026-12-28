@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.101.0",
     "@yyc3/dynasty-bridge": "workspace:*",
     "@yyc3/dynasty-core": "workspace:*",
