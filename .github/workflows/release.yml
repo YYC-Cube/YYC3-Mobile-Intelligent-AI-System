@@ -34,7 +34,7 @@ jobs:
       # - 若未来 Verdaccio 挂公网入口或引入 self-hosted runner，可恢复 publish 段：
       #     在此步骤加 publish: pnpm changeset publish + 项目级 .npmrc scope 映射 + VERDACCIO_TOKEN。
       - name: Create Release Version Pull Request
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           version: pnpm changeset version
           commit: "chore: release packages"
