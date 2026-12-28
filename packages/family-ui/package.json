@@ -18,7 +18,7 @@
     "@yyc3/family-agents": "workspace:*",
     "@yyc3/family-core": "workspace:*",
     "eventemitter3": "^5.0.4",
-    "lucide-react": "^1.17.0",
+    "lucide-react": "^1.96.0",
     "motion": "^12.42.2",
     "react": "^19.2.7",
     "react-dnd": "^16.0.1",
